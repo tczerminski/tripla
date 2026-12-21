@@ -13,7 +13,7 @@ A working mockup in a single file, `index.html`: plain HTML, CSS and JS, with no
 - The look is approved; don't change it without asking: ecru like a page of an old book, sepia, rubric red, the Cardo typeface. One light palette, in dark mode too.
 - Pointing at a word highlights its counterpart and draws a thread to it.
 - Own words are linked to Greek ones with the "Link" button on the bottom bar. The app does not mark unlinked Greek words.
-- The whole translation is hidden by default; the eye icon shows and hides each verse. Meanings are turned on separately. The app must not give hints before the author's own attempt.
+- The whole translation is hidden by default; the eye icon shows and hides each verse. Word meanings are turned on separately and are hidden again every time the page opens. The app must not give hints before the author's own attempt.
 
 ## Data and licences
 | File in `data/` | Source | Licence |

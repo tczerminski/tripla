@@ -167,6 +167,8 @@ let S={lang:'pl',open:[],mine:[],links:[],mean:false},lock={v:0,g:['4','5']};
 // last: słowo ostatnio wskazane kursorem albo klawiaturą.
 let demo=true,last=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
+// Znaczenia zawsze startują ukryte, także gdy ostatnio były włączone: nie mają podpowiadać przed własną próbą.
+S.mean=false;
 S.mine=T.map((_,i)=>S.mine[i]||'');
 // links[werset][n] to numery greckich słów dla n-tego słowa własnego przekładu, np. '4,5'; puste = niepołączone.
 S.links=T.map((_,i)=>S.links[i]||[]);
