@@ -1,4 +1,4 @@
-"""Składa dane J 1,1-18 (const T) i wstawia je do index.html. Uruchom: python3 tools/build_data.py"""
+"""Builds the John 1:1-18 data (const T) and inserts it into index.html. Run: python3 tools/build_data.py"""
 import csv,json,re,unicodedata
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent;D=str(R/'data')+'/'
@@ -31,7 +31,7 @@ NOTE={(1,2):'No article after the preposition; it is still usually translated as
 (6,1):'“There appeared”, in contrast to ἦν in verse 1.',(6,3):'The perfect stresses the state: he was sent and is a messenger.',(9,10):'The masculine accusative (with ἄνθρωπον, so UBG) looks the same here as the neuter nominative (with φῶς, so BSB). Compare the two translations.',(11,3):'Neuter: “what is one’s own”.',(11,7):'Masculine: “his own people”. Compare τὰ ἴδια.',(12,8):'Literally “children”: so BSB, while UBG has „synami” (“sons”). The nominative and accusative look the same here.',(12,12):'A participle with the article works like a noun: “those who believe”.',(13,4):'Plural, literally “of bloods”.',(14,7):'From σκηνή, “tent”: literally “pitched his tent”.',(14,17):'UBG: „jednorodzony” (“only begotten”), BSB: “one and only”.',(15,6):'A perfect with present meaning: “cries out”.',(15,15):'With the article ὁ: “the one who comes”.',(15,20):'A superlative used as a comparative, with the genitive: “earlier than I”.',(16,1):'UBG begins with „A” (“and”) because it follows a text with καί.',(18,6):'UBG has „Syn” (“Son”) because it follows a text with υἱός. BSB renders Θεός as “Himself God”.',(18,8):'A participle of εἰμί, with the article: “the one who is”.'}
 PL=open(D+'ubg-powiazania-jan1.txt').read().strip().split('\n')
 ubg=open(D+'ubg-jan1.txt').read().strip().split('\n')[:18]
-# BSB: ręczne powiązania Biblica/Clear; sąsiednie słowa o tym samym powiązaniu sklejone
+# BSB: manual Biblica/Clear alignments; neighbouring words with the same alignment are joined
 rd=lambda f:csv.DictReader(open(D+f,encoding='utf-8'),delimiter='	',quoting=3)
 T=[r for r in rd('bsb-jan1.tsv') if r['id'].startswith('43001')]
 src=[r for r in rd('sblgnt-jan1.tsv') if r['id'].startswith('n43001')]
@@ -44,7 +44,7 @@ EN=[]
 for v in range(1,19):
     s=[nf(r['lemma']) for r in src if r['id'][1:9]==f'43001{v:03d}'];n=[r[5] for r in V[v]]
     assert len(s)==len(n),v
-    if s!=n:print('lematy SBLGNT/Nestle',v,[(a,b) for a,b in zip(s,n) if a!=b])
+    if s!=n:print('SBLGNT/Nestle lemmas',v,[(a,b) for a,b in zip(s,n) if a!=b])
     txt=''.join(r['text']+('' if r['skip_space_after'] else ' ') for r in T if r['id'].startswith(f'43001{v:03d}')).strip();
     pos=0;sp=[]
     for r in [r for r in T if r['id'].startswith(f'43001{v:03d}')]:
@@ -67,8 +67,8 @@ for v in range(1,19):
     for k,X in(('UBG',PL),('BSB',EN)):
         u={int(x) for y in X[v-1].split('/') for x in y.rsplit('=',1)[1].split(',') if x};assert max(u)<=n
         m=[V[v][j-1][1] for j in range(1,n+1) if j not in u and V[v][j-1][5]!='ὁ']
-        if m:print(k,v,'bez odpowiednika',m)
+        if m:print(k,v,'no counterpart',m)
     out.append('{gr:'+json.dumps(gr,ensure_ascii=False)+',\npl:'+json.dumps(PL[v-1],ensure_ascii=False)+',\nen:'+json.dumps(EN[v-1],ensure_ascii=False)+'}')
 h=(R/'index.html').read_text();a=h.index('const T=[');b=h.index('const KEY=')
 (R/'index.html').write_text(h[:a]+'const T=[\n'+',\n'.join(out)+'\n];\n'+h[b:])
-print('Zapisano',len(out),'wersetów')
+print('Wrote',len(out),'verses')

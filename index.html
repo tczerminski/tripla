@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{color-scheme:light;--gr:#e9dabb;--a:#f8f0dd;--b:#f2e6cc;--en:#eddfc3;--dock:#dfcda8;--ink:#2f2117;--soft:#6f5942;--line:#bfa67e;--red:#9c2a1b}
-/* Jedna paleta w obu motywach: papier starej książki. */
+/* One palette in both themes: the paper of an old book. */
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--a);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -46,7 +46,7 @@ header button:hover{text-decoration-color:var(--red)}
 .w.on{background:var(--red);color:#fbf4e3}
 .cap{display:none}
 textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:linear-gradient(#0000 calc(100% - 1px),#d3bf98 0) 0 0/100% 1.72em local;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;padding:0}
-/* Lustro leży na polu i łamie wiersze tak samo; widać w nim tylko podświetlone słowa. */
+/* The mirror lies over the field and breaks lines the same way; only highlighted words are visible in it. */
 .own{position:relative}
 .own p{position:absolute;inset:0;margin:0;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;white-space:pre-wrap;overflow-wrap:break-word;color:#0000;pointer-events:none}
 .own.ln p{pointer-events:auto}
@@ -67,7 +67,7 @@ h1{flex:1 0 100%}header{gap:0 18px}
 </style>
 <main id="page"></main>
 <style>
-/* Te same trzy kolumny co strona: źródło stoi pod kolumną, której dotyczy. */
+/* The same three columns as the page: each source stands under the column it belongs to. */
 footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:26px 0 12px;background:var(--b);color:var(--soft);border-top:4px double var(--line);font-size:15px}
 footer section{padding:0 clamp(18px,2.6vw,44px)}
 footer h2{margin:0 0 10px;font:italic 400 21px/1.2 Cardo,serif;color:var(--ink)}
@@ -76,7 +76,7 @@ footer p{margin:0 0 16px;max-width:48ch}
 footer a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
 footer a:hover{text-decoration-color:var(--red)}
 @media(max-width:680px){footer{display:block}footer section+section{margin-top:12px}}
-/* sticky, nie fixed: na końcu strony pasek staje pod stopką i niczego nie zasłania, bez względu na wysokość. */
+/* sticky, not fixed: at the end of the page the bar stops below the footer and covers nothing, whatever its height. */
 #info{position:sticky;bottom:0;z-index:4;background:var(--dock);display:flex;align-items:center;gap:8px 28px;padding:12px clamp(16px,2.6vw,40px);box-shadow:0 -1px 0 var(--line),0 -8px 22px #5a3a1430;max-height:46vh;overflow:auto}
 #out{flex:1;display:flex;flex-wrap:wrap;gap:8px 40px}
 #out div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;max-width:620px}
@@ -104,7 +104,7 @@ footer a:hover{text-decoration-color:var(--red)}
 {
 const $=i=>document.getElementById(i);
 const LANGS={pl:['Polish','UBG'],en:['English','BSB']};
-// Greckie słowo: [tekst, 'hasło|forma|znaczenie|uwaga']. Przekład: 'słowa=numery greckich słów' rozdzielone /
+// Greek word: [text, 'lemma|form|meaning|note']. Translation: 'words=Greek word numbers' separated by /
 const T=[
 {gr:[["Ἐν", "ἐν|preposition with dative|in, on, among"], ["ἀρχῇ", "ἀρχή|noun, dative singular, feminine|beginning|No article after the preposition; it is still usually translated as definite."], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος,", "λόγος|noun, nominative singular, masculine|word"], ["καὶ", "καί|conjunction|and, also"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος", "λόγος|noun, nominative singular, masculine|word"], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["πρὸς", "πρός|preposition with accusative|with, at, toward"], ["τὸν", "ὁ, ἡ, τό|article, accusative singular, masculine|(article)"], ["Θεόν,", "θεός|noun, accusative singular, masculine|God"], ["καὶ", "καί|conjunction|and, also"], ["Θεὸς", "θεός|noun, nominative singular, masculine|God|No article and placed before the verb: this is the predicate. The subject is ὁ Λόγος."], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος.", "λόγος|noun, nominative singular, masculine|word"]],
 pl:"Na=1/początku=2/było=3/Słowo,=4,5/a=6/Słowo=7,8/było=9/u=10/Boga=11,12/i=13/Bogiem=14/było=15/Słowo.=16,17",
@@ -163,19 +163,19 @@ en:"No one=2/has ever seen=3,4/God,=1/but the one and only Son,=5/who is Himself
 ];
 const KEY='prolog-jana-v1';
 let S={lang:'pl',open:[],mine:[],links:[],mean:false},lock={v:0,g:['4','5']};
-// demo: słowo podświetlone na starcie nie jest wyborem użytkownika, więc pierwszy klik ma je wybrać, a nie odznaczyć.
-// last: słowo ostatnio wskazane kursorem albo klawiaturą.
+// demo: the word lit at start-up is not the user's choice, so the first click must choose it, not clear it.
+// last: the word last pointed at with the cursor or the keyboard.
 let demo=true,last=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
-// Znaczenia zawsze startują ukryte, także gdy ostatnio były włączone: nie mają podpowiadać przed własną próbą.
+// Meanings always start hidden, even if they were on last time: they must not give hints before the user's own attempt.
 S.mean=false;
 S.mine=T.map((_,i)=>S.mine[i]||'');
-// links[werset][n] to numery greckich słów dla n-tego słowa własnego przekładu, np. '4,5'; puste = niepołączone.
+// links[verse][n] holds the Greek word numbers for the n-th word of the own translation, e.g. '4,5'; empty = not linked.
 S.links=T.map((_,i)=>S.links[i]||[]);
 let linking=false,base=null;
 const WORD=/[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu,words=t=>t.match(WORD)||[];
-// Przenosi powiązania na poprawiony tekst: wspólne słowa (najdłuższy wspólny podciąg) je zachowują,
-// a między nimi równa liczba słów oznacza zamianę jeden do jednego.
+// Carries links over to the edited text: common words (longest common subsequence) keep them,
+// and an equal number of words between them means a one-for-one replacement.
 function carry(a,b,links){
   const n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0)),out=Array(m).fill('');
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -188,7 +188,7 @@ function carry(a,b,links){
   i=n;j=m;gap();return out;
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-// Słowo bez numeru greckiego (ids puste) nie ma odpowiednika w tym tekście greckim.
+// A word with no Greek number (empty ids) has no counterpart in this Greek text.
 const word=(v,ids,t)=>{
   if(!ids)return `<span class="x">${t}</span>`;
   const m=t.match(/^([“‘(]*)(.*?)([.,;:·)’”—]*)$/);
@@ -198,14 +198,14 @@ function cell(k,v){
   if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
   if(k==='my')return `<span class="cap">My translation</span><div class="own"><textarea id="mine${v}" data-m="${v}" rows="2" lang="pl" aria-label="My translation, verse ${v+1}" placeholder="Verse ${v+1}…"></textarea><p aria-hidden="true"></p></div>`;
   const ws=T[v][k].split('/').map(s=>s.split('='));
-  // Oko pokazuje, co zrobi kliknięcie: zwykłe odsłania, przekreślone zakrywa.
+  // The eye shows what a click will do: plain uncovers, crossed out covers.
   const shown=S.open.includes(v),name=`${shown?'Hide':'Show'} verse ${v+1}`;
   const eye=`<button class="eye" data-open="${v}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>${shown?'<path d="M4 20 20 4"/>':''}</svg></button>`;
   if(!shown)return `<button class="veil" data-open="${v}" tabindex="-1" aria-hidden="true">${no}${ws.map(w=>`<i style="width:${w[0].length*9+6}px"></i>`).join('')}</button>${eye}`;
   return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>${eye}`;
 }
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
-// Tekst użytkownika trafia do lustra jako węzły tekstowe, nigdy jako HTML.
+// The user's text goes into the mirror as text nodes, never as HTML.
 function mirror(v){
   const p=$('mine'+v).nextElementSibling,t=S.mine[v];let at=0,i=0;p.textContent='';
   for(const m of t.matchAll(WORD)){
@@ -226,7 +226,7 @@ function draw(){
   light(lock);
 }
 let cur=null;
-// Nić biegnie pod wierszem, przez margines między kolumnami, do odpowiednika.
+// The thread runs under the line, across the margin between columns, to the counterpart.
 function net(){
   const s=$('net');if(!s)return;const o=$('page').getBoundingClientRect();let d='';
   const cols=['gr',S.lang,'my'].map(k=>[...document.querySelectorAll(`.${k} .w.on`)]).filter(a=>a.length);
@@ -260,7 +260,7 @@ function light(h){
 const pick=e=>{const w=e.target.closest?.('.w');return w&&!w.dataset.i?{v:+w.dataset.v,g:w.dataset.g.split(',')}:null};
 const P=$('page');
 P.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')light(pick(e)||lock)});
-// Pole tekstowe nie zna słów pod kursorem, więc szukamy ich w lustrze po współrzędnych.
+// A text field does not know the words under the cursor, so they are looked up in the mirror by coordinates.
 P.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||!e.target.dataset.m)return;
   const w=[...e.target.nextElementSibling.children].find(s=>s.dataset.g&&[...s.getClientRects()].some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom));
@@ -273,7 +273,7 @@ const hold=p=>{
   if(linking){lock=p;linking=words(S.mine[p.v]).length>0;light(lock);return}
   lock=!demo&&lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;demo=false;light(lock)};
 const own=e=>linking&&e.target.closest?.('.own .w');
-// Podświetlone słowo odłączamy, niepodświetlone łączymy: klik zawsze odwraca to, co widać.
+// A highlighted word is unlinked, any other is linked: a click always reverses what is visible.
 function toggle(w){
   const v=lock.v,g=new Set(w.dataset.g.split(',').filter(Boolean)),on=lock.g.some(x=>g.has(x));
   lock.g.forEach(x=>on?g.delete(x):g.add(x));
@@ -287,12 +287,12 @@ P.addEventListener('click',e=>{
   if(o){const v=+o.dataset.open;S.open=S.open.includes(v)?S.open.filter(x=>x!==v):[...S.open,v];save();draw();P.querySelector(`.eye[data-open="${v}"]`).focus({preventScroll:true});return}
   const l=e.target.closest('[data-lang]');
   if(l){
-    // Kursor zszedł ze słowa na przycisk języka; bez tego wskazane słowo zgasłoby przy zmianie.
+    // The cursor has left the word for the language button; without this the word would go dark on the change.
     lock=demo?last||lock:lock||last;S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
   const p=pick(e);if(p)hold(p);
 });
 P.addEventListener('keydown',e=>{const mine=own(e);if(mine&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(mine);return}const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
-// Punkt odniesienia to tekst z chwili wejścia w pole, żeby skasowanie słowa litera po literze nie zrywało powiązania przed wpisaniem nowego.
+// The reference is the text at the moment the field got focus, so deleting a word letter by letter does not break its link before a new one is typed.
 P.addEventListener('focusin',e=>{const v=e.target.dataset.m;if(v)base={a:words(S.mine[v]),links:[...S.links[v]]}});
 P.addEventListener('input',e=>{const v=e.target.dataset.m;if(v){
   S.mine[v]=e.target.value;S.links[v]=carry(base.a,words(S.mine[v]),base.links);
