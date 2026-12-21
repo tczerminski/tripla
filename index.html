@@ -54,7 +54,10 @@ textarea::placeholder{color:var(--soft);font-style:italic;opacity:.8}
 .veil{display:block;width:100%;border:0;background:none;padding:6px 0;text-align:start;cursor:pointer;color:var(--soft)}
 .veil i{display:inline-block;height:11px;border-radius:6px;background:#d6c39d;margin:9px 8px 9px 0;transition:background .15s}
 .veil:hover i{background:var(--red)}
-.veil span{display:block;font-size:16px}
+.k:has(.eye){display:flex;align-items:flex-start}.k:has(.eye)>:first-child{flex:1}
+.eye{flex:none;width:44px;height:44px;margin:-4px -14px 0 0;border:0;background:none;padding:10px;cursor:pointer;color:var(--soft)}
+.eye:hover{color:var(--red)}
+.eye svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #net path{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 @media(max-width:680px){
@@ -173,8 +176,11 @@ function cell(k,v){
   if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
   if(k==='my')return `<span class="cap">My translation</span><div class="own"><textarea id="mine${v}" data-m="${v}" rows="2" lang="pl" aria-label="My translation, verse ${v+1}" placeholder="Verse ${v+1}…"></textarea><p aria-hidden="true"></p></div>`;
   const ws=T[v][k].split('/').map(s=>s.split('='));
-  if(!S.open.includes(v))return `<button class="veil" data-open="${v}"><span>Show verse ${v+1}</span>${ws.map(w=>`<i style="width:${w[0].length*9+6}px"></i>`).join('')}</button>`;
-  return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>`;
+  // Oko pokazuje, co zrobi kliknięcie: zwykłe odsłania, przekreślone zakrywa.
+  const shown=S.open.includes(v),name=`${shown?'Hide':'Show'} verse ${v+1}`;
+  const eye=`<button class="eye" data-open="${v}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>${shown?'<path d="M4 20 20 4"/>':''}</svg></button>`;
+  if(!shown)return `<button class="veil" data-open="${v}" tabindex="-1" aria-hidden="true">${no}${ws.map(w=>`<i style="width:${w[0].length*9+6}px"></i>`).join('')}</button>${eye}`;
+  return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>${eye}`;
 }
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 // Tekst użytkownika trafia do lustra jako węzły tekstowe, nigdy jako HTML.
@@ -256,7 +262,7 @@ $('link').onclick=()=>{linking=!linking;light(lock)};
 P.addEventListener('click',e=>{
   const mine=own(e);if(mine){toggle(mine);return}
   const o=e.target.closest('[data-open]');
-  if(o){S.open.push(+o.dataset.open);save();draw();return}
+  if(o){const v=+o.dataset.open;S.open=S.open.includes(v)?S.open.filter(x=>x!==v):[...S.open,v];save();draw();P.querySelector(`.eye[data-open="${v}"]`).focus({preventScroll:true});return}
   const l=e.target.closest('[data-lang]');
   if(l){S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
   const p=pick(e);if(p)hold(p);
