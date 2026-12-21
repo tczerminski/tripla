@@ -18,10 +18,10 @@ A working mockup in a single file, `index.html`: plain HTML, CSS and JS, with no
 ## Data and licences
 | File in `data/` | Source | Licence |
 |---|---|---|
-| nestle1904-jan1.tsv | github.com/biblicalhumanities/Nestle1904 (morph) | text in the public domain; check the repository for the licence of the parsing |
+| nestle1904-jan1.tsv | github.com/biblicalhumanities/Nestle1904 (morph) | text in the public domain, parsing CC0 1.0 |
 | ubg-jan1.txt | Uwspółcześniona Biblia Gdańska, (c) 2018 Fundacja Wrota Nadziei; file from github.com/scrollmapper/bible_databases | CC BY-ND 4.0: don't change words or punctuation, keep the notice |
 | bsb-jan1.tsv | Berean Standard Bible | public domain |
-| bsb-powiazania-jan1.json, sblgnt-jan1.tsv | github.com/Clear-Bible/Alignments | CC BY 4.0, credit the source |
+| bsb-powiazania-jan1.json, sblgnt-jan1.tsv | github.com/Clear-Bible/Alignments | CC BY 4.0, credit as the README does (MACULA formula, SBLGNT copyright) |
 | ubg-powiazania-jan1.txt | made by Claude, not checked by the teacher | - |
 
 The Biblia Warszawska and the NIV are under copyright. Don't put their text in the code or download it from websites.
