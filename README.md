@@ -29,7 +29,7 @@ The links between the Greek and the Polish text, the word meanings and the notes
 
 ## Sources and licences
 
-The texts and data keep their own licences:
+The code is under the [MIT licence](LICENSE). It does not cover the Bible texts and alignment data in `data/`, nor their copies inside `index.html`. Those keep their own licences:
 
 | Source | Used for | Licence |
 |---|---|---|
