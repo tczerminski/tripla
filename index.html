@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripla: Jan 1,1-18 w kolumnach</title>
+<meta name="claude:search" content="Czytnik J 1,1-18 w trzech kolumnach: tekst grecki, przekład polski lub angielski do wyboru i własny przekład. Wygląd strony starej książki: ecru, sepia i czerwień rubryk. Wybrane słowo jest czerwone, a nić łączy je z odpowiednikiem w przekładzie; na dole widać formę słownikową i gramatykę. Interlinearny Nowy Testament w duchu Heksapli.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--gr:#e9dabb;--a:#f8f0dd;--b:#f2e6cc;--en:#eddfc3;--dock:#dfcda8;--ink:#2f2117;--soft:#6f5942;--line:#bfa67e;--red:#9c2a1b}
+/* Jedna paleta w obu motywach: papier starej książki. */
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--a);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--b);border-bottom:4px double var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:10px clamp(16px,2.6vw,40px)}
+h1{font:400 32px/1.1 Cardo,Georgia,serif;margin:0 auto 0 0}
+header button{border:0;background:none;min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+header label{display:flex;align-items:center;gap:8px}
+#mark{min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;font:italic 19px Cardo,serif;cursor:pointer}#mark option{background:#f8f0dd}
+header button:hover{text-decoration-color:var(--red)}
+</style>
+<header><h1>Jan 1,1-18</h1><label for="mark">Zaznacz <select id="mark"><option value="">nic</option><option value="imiesłów">imiesłowy</option><option value="praesens">praesens</option><option value="imperfectum">imperfectum</option><option value="aoryst">aorysty</option><option value="perfectum">perfectum</option><option value="tryb łączący">tryb łączący</option></select></label><button id="all"></button><button id="copy">Kopiuj mój przekład</button></header>
+<style>
+#page{position:relative;min-height:calc(100vh - 64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
+.k{padding:14px clamp(18px,2.6vw,44px);background:var(--b)}
+.k.my{background:var(--a)}.k.gr{background:var(--gr)}
+.k.en{background:var(--en)}
+@media(min-width:681px){.k{border-inline-start:1px solid #bfa67e80;background-image:linear-gradient(90deg,#7a56281f,#7a562800 22px)}}
+.k.h{padding-top:10px;padding-bottom:4px;position:sticky;top:0;z-index:3;display:flex;align-items:center;min-height:64px;font:italic 400 21px/1.2 Cardo,serif}
+.k.end{min-height:120px}
+.h button{border:0;background:none;min-height:44px;padding:0;margin-inline-end:22px;font:inherit;cursor:pointer;color:var(--soft);border-bottom:2px solid #0000}
+.h button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+.h small{font:15px "Alegreya Sans",sans-serif;color:var(--soft);margin-inline-start:auto}
+.w.mk{box-shadow:inset 0 -.1em var(--red)}
+.x{color:var(--soft);font-style:italic}
+.t{font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;margin:0;text-wrap:pretty}
+.gr .t{font-size:clamp(25px,2.45vw,35px);line-height:1.62}
+.no{font:700 15px/1 "Alegreya Sans",sans-serif;color:var(--soft);vertical-align:.55em;margin-inline-end:7px}
+.gr .no{color:var(--red)}
+.w{cursor:pointer;border-radius:3px;padding:.02em .12em;margin:0 -.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s,color .15s}
+.w:hover{background:#9c2a1b24}
+.w.on{background:var(--red);color:#fbf4e3}
+.cap{display:none}
+textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:linear-gradient(#0000 calc(100% - 1px),#d3bf98 0) 0 0/100% 1.72em local;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;padding:0}
+textarea::placeholder{color:var(--soft);font-style:italic;opacity:.8}
+.veil{display:block;width:100%;border:0;background:none;padding:6px 0;text-align:start;cursor:pointer;color:var(--soft)}
+.veil i{display:inline-block;height:11px;border-radius:6px;background:#d6c39d;margin:9px 8px 9px 0;transition:background .15s}
+.veil:hover i{background:var(--red)}
+.veil span{display:block;font-size:16px}
+#net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#net path{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+@media(max-width:680px){
+h1{flex:1 0 100%}header{gap:0 18px}
+#page{display:block}.k{padding-block:12px}.k.h{padding-block:0;min-height:48px}.k.h.gr,.k.h.my{display:none}.k.end{display:none}#net{display:none}
+.k.gr:not(.h){padding-top:24px}.cap{display:block;font-size:14px;color:var(--soft)}.gr .cap{display:none}#page{padding-bottom:0}}
+</style>
+<main id="page"></main>
+<style>
+footer{padding:22px clamp(16px,2.6vw,40px) 150px;background:var(--b);color:var(--soft);border-top:4px double var(--line);font-size:15px}
+footer a{color:inherit}
+footer p{margin:0 0 8px;max-width:85ch}
+#info{position:fixed;inset:auto 0 0;background:var(--dock);display:flex;align-items:center;gap:8px 28px;padding:12px clamp(16px,2.6vw,40px);box-shadow:0 -1px 0 var(--line),0 -8px 22px #5a3a1430;max-height:46vh;overflow:auto}
+#out{flex:1;display:flex;flex-wrap:wrap;gap:8px 40px}
+#out div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;max-width:620px}
+#out strong{font:400 34px/1.1 Cardo,serif;color:var(--red);grid-row:span 2}
+#out em{font:italic 19px/1.2 Cardo,serif}
+#out p{margin:0;font-size:16px;line-height:1.3}
+#out .m{grid-column:1/-1;margin-top:4px}
+#mean{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
+#mean:hover{border-color:var(--red)}
+@media(max-width:680px){#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:27px}#mean{padding:0 12px}}
+</style>
+<footer><p>Grecki: Nestle 1904, z rozbiorem form Biblical Humanities. Polski: Uwspółcześniona Biblia Gdańska, © 2018 <a href="https://wrotanadziei.org/">Fundacja Wrota Nadziei</a>, licencja <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.pl">CC BY-ND 4.0</a>, tekst bez zmian. Angielski: Berean Standard Bible, domena publiczna; powiązania słów: <a href="https://github.com/Clear-Bible/Alignments">Biblica/Clear Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>, sąsiednie słowa scalone. Powiązania polskie, znaczenia i uwagi przygotował Claude; sprawdź je z nauczycielem.</p><p>Jaśniejsza kursywa oznacza słowa bez odpowiednika w tym tekście greckim. Twój przekład zapisuje się tylko w tej przeglądarce.</p></footer>
+<aside id="info"><div id="out" aria-live="polite"></div><button id="mean"></button></aside>
+<script>
+{
+const $=i=>document.getElementById(i);
+const LANGS={pl:['Polski','UBG'],en:['English','BSB']};
+// Greckie słowo: [tekst, 'hasło|forma|znaczenie|uwaga']. Przekład: 'słowa=numery greckich słów' rozdzielone /
+const T=[
+{gr:[["Ἐν", "ἐν|przyimek z celownikiem|w, na, wśród"], ["ἀρχῇ", "ἀρχή|rzeczownik, celownik lp., r. żeński|początek|Brak rodzajnika po przyimku; mimo to zwykle tłumaczy się określenie."], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["Λόγος,", "λόγος|rzeczownik, mianownik lp., r. męski|słowo"], ["καὶ", "καί|spójnik|i, a"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["Λόγος", "λόγος|rzeczownik, mianownik lp., r. męski|słowo"], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["πρὸς", "πρός|przyimek z biernikiem|u, przy, ku"], ["τὸν", "ὁ, ἡ, τό|rodzajnik, biernik lp., r. męski|(rodzajnik)"], ["Θεόν,", "θεός|rzeczownik, biernik lp., r. męski|Bóg"], ["καὶ", "καί|spójnik|i, a"], ["Θεὸς", "θεός|rzeczownik, mianownik lp., r. męski|Bóg|Bez rodzajnika i przed czasownikiem: to orzecznik. Podmiotem jest ὁ Λόγος."], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["Λόγος.", "λόγος|rzeczownik, mianownik lp., r. męski|słowo"]],
+pl:"Na=1/początku=2/było=3/Słowo,=4,5/a=6/Słowo=7,8/było=9/u=10/Boga=11,12/i=13/Bogiem=14/było=15/Słowo.=16,17",
+en:"In=1/the beginning=2/was=3/the=4/Word,=5/and=6/the=7/Word=8/was=9/with=10/God,=12/and=13/the=16/Word=17/was=15/God.=14"},
+{gr:[["Οὗτος", "οὗτος|zaimek wskazujący, mianownik lp., r. męski|ten|Rodzaj męski, bo odnosi się do ὁ Λόγος."], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["ἐν", "ἐν|przyimek z celownikiem|w, na, wśród"], ["ἀρχῇ", "ἀρχή|rzeczownik, celownik lp., r. żeński|początek"], ["πρὸς", "πρός|przyimek z biernikiem|u, przy, ku"], ["τὸν", "ὁ, ἡ, τό|rodzajnik, biernik lp., r. męski|(rodzajnik)"], ["Θεόν.", "θεός|rzeczownik, biernik lp., r. męski|Bóg"]],
+pl:"Ono=1/było=2/na=3/początku=4/u=5/Boga.=6,7",
+en:"He=1/was=2/with=5/God=7/in=3/the beginning.=4"},
+{gr:[["πάντα", "πᾶς|przymiotnik, mianownik lm., r. nijaki|każdy, wszystek|Podmiot w liczbie mnogiej rodzaju nijakiego łączy się z czasownikiem w liczbie pojedynczej."], ["δι’", "διά|przyimek z dopełniaczem|przez"], ["αὐτοῦ", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"], ["ἐγένετο,", "γίνομαι|aoryst II medialny (deponens), 3 os. lp.|stawać się, powstawać"], ["καὶ", "καί|spójnik|i, a"], ["χωρὶς", "χωρίς|przyimek z dopełniaczem|bez"], ["αὐτοῦ", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"], ["ἐγένετο", "γίνομαι|aoryst II medialny (deponens), 3 os. lp.|stawać się, powstawać"], ["οὐδὲ", "οὐδέ|spójnik przeczący|ani, nawet nie"], ["ἕν", "εἷς|liczebnik, mianownik lp., r. nijaki|jeden"], ["ὃ", "ὅς|zaimek względny, mianownik lp., r. nijaki|który"], ["γέγονεν.", "γίνομαι|perfectum czynne, 3 os. lp.|stawać się, powstawać|Część wydań stawia kropkę przed ὃ γέγονεν i łączy te słowa z wersetem 4."]],
+pl:"Wszystko=1/przez=2/nie=3/się stało,=4/a=5/bez=6/niego=7/nic=9,10/się=8/nie=9/stało,=8/co=11/się stało.=12",
+en:"Through=2/Him=3/all things=1/were made,=4/and=5/without=6/Him=7/nothing=9,10/was made=8/that=11/has been made.=12"},
+{gr:[["ἐν", "ἐν|przyimek z celownikiem|w, na, wśród"], ["αὐτῷ", "αὐτός|zaimek osobowy, celownik lp., r. męski|on, ona, ono"], ["ζωὴ", "ζωή|rzeczownik, mianownik lp., r. żeński|życie"], ["ἦν,", "εἰμί|imperfectum, 3 os. lp.|być"], ["καὶ", "καί|spójnik|i, a"], ["ἡ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. żeński|(rodzajnik)"], ["ζωὴ", "ζωή|rzeczownik, mianownik lp., r. żeński|życie"], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["τὸ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. nijaki|(rodzajnik)"], ["φῶς", "φῶς|rzeczownik, mianownik lp., r. nijaki|światło"], ["τῶν", "ὁ, ἡ, τό|rodzajnik, dopełniacz lm., r. męski|(rodzajnik)"], ["ἀνθρώπων.", "ἄνθρωπος|rzeczownik, dopełniacz lm., r. męski|człowiek"]],
+pl:"W=1/nim=2/było=4/życie,=3/a=5/życie=6,7/było=8/światłością=9,10/ludzi.=11,12",
+en:"In=1/Him=2/was=4/life,=3/and=5/that=6/life=7/was=8/the=9/light=10/of men.=12"},
+{gr:[["καὶ", "καί|spójnik|i, a"], ["τὸ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. nijaki|(rodzajnik)"], ["φῶς", "φῶς|rzeczownik, mianownik lp., r. nijaki|światło"], ["ἐν", "ἐν|przyimek z celownikiem|w, na, wśród"], ["τῇ", "ὁ, ἡ, τό|rodzajnik, celownik lp., r. żeński|(rodzajnik)"], ["σκοτίᾳ", "σκοτία|rzeczownik, celownik lp., r. żeński|ciemność"], ["φαίνει,", "φαίνω|praesens czynne, 3 os. lp.|świecić|Pierwszy czas teraźniejszy w tym fragmencie."], ["καὶ", "καί|spójnik|i, a"], ["ἡ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. żeński|(rodzajnik)"], ["σκοτία", "σκοτία|rzeczownik, mianownik lp., r. żeński|ciemność"], ["αὐτὸ", "αὐτός|zaimek osobowy, biernik lp., r. nijaki|on, ona, ono|Rodzaj nijaki, bo odnosi się do τὸ φῶς."], ["οὐ", "οὐ|partykuła przecząca|nie"], ["κατέλαβεν.", "καταλαμβάνω|aoryst II czynny, 3 os. lp.|ogarnąć, pochwycić|Może znaczyć „pokonać” albo „pojąć”. UBG ma „ogarnęła”, BSB wybiera „overcome”."]],
+pl:"A=1/ta=2/światłość=3/świeci=7/w=4/ciemności,=5,6/ale=8/ciemność=9,10/jej=11/nie=12/ogarnęła.=13",
+en:"The=2/Light=3/shines=7/in=4/the=5/darkness,=6/and=8/the=9/darkness=10/has not=12/overcome=13/it.=11"},
+{gr:[["Ἐγένετο", "γίνομαι|aoryst II medialny (deponens), 3 os. lp.|stawać się, powstawać|„Pojawił się”, w kontraście do ἦν z wersetu 1."], ["ἄνθρωπος,", "ἄνθρωπος|rzeczownik, mianownik lp., r. męski|człowiek"], ["ἀπεσταλμένος", "ἀποστέλλω|imiesłów, perfectum bierne, mianownik lp., r. męski|posyłać|Perfectum podkreśla stan: został posłany i jest posłańcem."], ["παρὰ", "παρά|przyimek z dopełniaczem|od"], ["Θεοῦ,", "θεός|rzeczownik, dopełniacz lp., r. męski|Bóg"], ["ὄνομα", "ὄνομα|rzeczownik, mianownik lp., r. nijaki|imię"], ["αὐτῷ", "αὐτός|zaimek osobowy, celownik lp., r. męski|on, ona, ono"], ["Ἰωάνης·", "Ἰωάννης|rzeczownik, mianownik lp., r. męski|Jan"]],
+pl:"Był=1/człowiek=2/posłany=3/od=4/Boga,=5/któremu=7/na=/imię=6/było=/Jan.=8",
+en:"There came=1/a man=2/who was sent=3/from=4/God.=5/His=7/name=6/was John.=8"},
+{gr:[["οὗτος", "οὗτος|zaimek wskazujący, mianownik lp., r. męski|ten"], ["ἦλθεν", "ἔρχομαι|aoryst II czynny, 3 os. lp.|przychodzić"], ["εἰς", "εἰς|przyimek z biernikiem|do, na, w"], ["μαρτυρίαν,", "μαρτυρία|rzeczownik, biernik lp., r. żeński|świadectwo"], ["ἵνα", "ἵνα|spójnik|aby"], ["μαρτυρήσῃ", "μαρτυρέω|aoryst I czynny, tryb łączący, 3 os. lp.|świadczyć"], ["περὶ", "περί|przyimek z dopełniaczem|o"], ["τοῦ", "ὁ, ἡ, τό|rodzajnik, dopełniacz lp., r. nijaki|(rodzajnik)"], ["φωτός,", "φῶς|rzeczownik, dopełniacz lp., r. nijaki|światło"], ["ἵνα", "ἵνα|spójnik|aby"], ["πάντες", "πᾶς|przymiotnik, mianownik lm., r. męski|każdy, wszystek"], ["πιστεύσωσιν", "πιστεύω|aoryst I czynny, tryb łączący, 3 os. lm.|wierzyć"], ["δι’", "διά|przyimek z dopełniaczem|przez"], ["αὐτοῦ.", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"]],
+pl:"Przyszedł=2/on=1/na=3/świadectwo,=4/aby=5/świadczyć=6/o=7/tej=8/światłości,=9/by=10/wszyscy=11/przez=13/niego=14/uwierzyli.=12",
+en:"He=1/came=2/as=3/a witness=4/to=5/testify=6/about=7/the=8/Light,=9/so that=10/through=13/him=14/everyone=11/might believe.=12"},
+{gr:[["οὐκ", "οὐ|partykuła przecząca|nie"], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["ἐκεῖνος", "ἐκεῖνος|zaimek wskazujący, mianownik lp., r. męski|tamten, ów"], ["τὸ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. nijaki|(rodzajnik)"], ["φῶς,", "φῶς|rzeczownik, mianownik lp., r. nijaki|światło"], ["ἀλλ’", "ἀλλά|spójnik|ale, lecz"], ["ἵνα", "ἵνα|spójnik|aby"], ["μαρτυρήσῃ", "μαρτυρέω|aoryst I czynny, tryb łączący, 3 os. lp.|świadczyć"], ["περὶ", "περί|przyimek z dopełniaczem|o"], ["τοῦ", "ὁ, ἡ, τό|rodzajnik, dopełniacz lp., r. nijaki|(rodzajnik)"], ["φωτός.", "φῶς|rzeczownik, dopełniacz lp., r. nijaki|światło"]],
+pl:"Nie=1/był=2/on=3/tą=4/światłością,=5/ale=6/przyszedł,=/aby=7/świadczyć=8/o=9/tej=10/światłości.=11",
+en:"He himself=3/was=2/not=1/the=4/Light,=5/but=6/he came to testify=8/about=9/the=10/Light.=11"},
+{gr:[["Ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["τὸ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. nijaki|(rodzajnik)"], ["φῶς", "φῶς|rzeczownik, mianownik lp., r. nijaki|światło"], ["τὸ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. nijaki|(rodzajnik)"], ["ἀληθινὸν,", "ἀληθινός|przymiotnik, mianownik lp., r. nijaki|prawdziwy"], ["ὃ", "ὅς|zaimek względny, mianownik lp., r. nijaki|który"], ["φωτίζει", "φωτίζω|praesens czynne, 3 os. lp.|oświecać"], ["πάντα", "πᾶς|przymiotnik, biernik lp., r. męski|każdy, wszystek"], ["ἄνθρωπον,", "ἄνθρωπος|rzeczownik, biernik lp., r. męski|człowiek"], ["ἐρχόμενον", "ἔρχομαι|imiesłów, praesens medialno-bierne (deponens), biernik lp., r. męski|przychodzić|Biernik r. męskiego (przy ἄνθρωπον, tak UBG) wygląda tu tak samo jak mianownik r. nijakiego (przy φῶς, tak BSB). Porównaj oba języki."], ["εἰς", "εἰς|przyimek z biernikiem|do, na, w"], ["τὸν", "ὁ, ἡ, τό|rodzajnik, biernik lp., r. męski|(rodzajnik)"], ["κόσμον.", "κόσμος|rzeczownik, biernik lp., r. męski|świat"]],
+pl:"Ten=/był=1/tą=2,4/prawdziwą=5/światłością,=3/która=6/oświeca=7/każdego=8/człowieka=9/przychodzącego=10/na=11/świat.=12,13",
+en:"The=2/true=5/Light,=3/who=6/gives light to=7/everyone,=8,9/was=1/coming=10/into=11/the=12/world.=13"},
+{gr:[["ἐν", "ἐν|przyimek z celownikiem|w, na, wśród"], ["τῷ", "ὁ, ἡ, τό|rodzajnik, celownik lp., r. męski|(rodzajnik)"], ["κόσμῳ", "κόσμος|rzeczownik, celownik lp., r. męski|świat"], ["ἦν,", "εἰμί|imperfectum, 3 os. lp.|być"], ["καὶ", "καί|spójnik|i, a"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["κόσμος", "κόσμος|rzeczownik, mianownik lp., r. męski|świat"], ["δι’", "διά|przyimek z dopełniaczem|przez"], ["αὐτοῦ", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"], ["ἐγένετο,", "γίνομαι|aoryst II medialny (deponens), 3 os. lp.|stawać się, powstawać"], ["καὶ", "καί|spójnik|i, a"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["κόσμος", "κόσμος|rzeczownik, mianownik lp., r. męski|świat"], ["αὐτὸν", "αὐτός|zaimek osobowy, biernik lp., r. męski|on, ona, ono"], ["οὐκ", "οὐ|partykuła przecząca|nie"], ["ἔγνω.", "γινώσκω|aoryst II czynny, 3 os. lp.|poznawać"]],
+pl:"Był=4/na=1/świecie,=2,3/a=5/świat=6,7/został=10/przez=8/niego=9/stworzony,=10/ale=11/świat=12,13/go=14/nie=15/poznał.=16",
+en:"He was=4/in=1/the=2/world,=3/and though=5/the=6/world=7/was made=10/through=8/Him,=9/the=12/world=13/did not=15/recognize=16/Him.=14"},
+{gr:[["εἰς", "εἰς|przyimek z biernikiem|do, na, w"], ["τὰ", "ὁ, ἡ, τό|rodzajnik, biernik lm., r. nijaki|(rodzajnik)"], ["ἴδια", "ἴδιος|przymiotnik, biernik lm., r. nijaki|własny|Rodzaj nijaki: „to, co własne”."], ["ἦλθεν,", "ἔρχομαι|aoryst II czynny, 3 os. lp.|przychodzić"], ["καὶ", "καί|spójnik|i, a"], ["οἱ", "ὁ, ἡ, τό|rodzajnik, mianownik lm., r. męski|(rodzajnik)"], ["ἴδιοι", "ἴδιος|przymiotnik, mianownik lm., r. męski|własny|Rodzaj męski: „swoi”, ludzie. Porównaj z τὰ ἴδια."], ["αὐτὸν", "αὐτός|zaimek osobowy, biernik lp., r. męski|on, ona, ono"], ["οὐ", "οὐ|partykuła przecząca|nie"], ["παρέλαβον.", "παραλαμβάνω|aoryst II czynny, 3 os. lm.|przyjmować"]],
+pl:"Do=1/swej własności=2,3/przyszedł,=4/ale=5/swoi=6,7/go=8/nie=9/przyjęli.=10",
+en:"He came=4/to=1/His=2/own,=3/and=5/His=6/own=7/did not=9/receive=10/Him.=8"},
+{gr:[["ὅσοι", "ὅσος|zaimek względny, mianownik lm., r. męski|ilu, którzykolwiek"], ["δὲ", "δέ|spójnik|zaś, lecz"], ["ἔλαβον", "λαμβάνω|aoryst II czynny, 3 os. lm.|brać, przyjmować"], ["αὐτόν,", "αὐτός|zaimek osobowy, biernik lp., r. męski|on, ona, ono"], ["ἔδωκεν", "δίδωμι|aoryst I czynny, 3 os. lp.|dawać"], ["αὐτοῖς", "αὐτός|zaimek osobowy, celownik lm., r. męski|on, ona, ono"], ["ἐξουσίαν", "ἐξουσία|rzeczownik, biernik lp., r. żeński|władza, prawo, moc"], ["τέκνα", "τέκνον|rzeczownik, mianownik lm., r. nijaki|dziecko|Dosłownie „dzieci”: tak BSB, a UBG ma „synami”. Mianownik i biernik brzmią tu tak samo."], ["Θεοῦ", "θεός|rzeczownik, dopełniacz lp., r. męski|Bóg"], ["γενέσθαι,", "γίνομαι|bezokolicznik, aoryst II medialny (deponens)|stawać się, powstawać"], ["τοῖς", "ὁ, ἡ, τό|rodzajnik, celownik lm., r. męski|(rodzajnik)"], ["πιστεύουσιν", "πιστεύω|imiesłów, praesens czynne, celownik lm., r. męski|wierzyć|Imiesłów z rodzajnikiem działa jak rzeczownik: „wierzący”."], ["εἰς", "εἰς|przyimek z biernikiem|do, na, w"], ["τὸ", "ὁ, ἡ, τό|rodzajnik, biernik lp., r. nijaki|(rodzajnik)"], ["ὄνομα", "ὄνομα|rzeczownik, biernik lp., r. nijaki|imię"], ["αὐτοῦ,", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"]],
+pl:"Lecz=2/wszystkim=1/tym,=6/którzy=1/go=4/przyjęli,=3/dał=5/moc,=7/aby się stali=10/synami=8/Bożymi,=9/to jest=/tym,=11/którzy wierzą=12/w=13/jego=16/imię;=14,15",
+en:"But=2/to=6/all who=1/did receive=3/Him,=4/to those=11/who believed=12/in=13/His=16/name,=15/He gave=5/the right=7/to become=10/children=8/of God—=9"},
+{gr:[["οἳ", "ὅς|zaimek względny, mianownik lm., r. męski|który"], ["οὐκ", "οὐ|partykuła przecząca|nie"], ["ἐξ", "ἐκ|przyimek z dopełniaczem|z"], ["αἱμάτων", "αἷμα|rzeczownik, dopełniacz lm., r. nijaki|krew|Liczba mnoga, dosłownie „z krwi” wielu."], ["οὐδὲ", "οὐδέ|spójnik przeczący|ani, nawet nie"], ["ἐκ", "ἐκ|przyimek z dopełniaczem|z"], ["θελήματος", "θέλημα|rzeczownik, dopełniacz lp., r. nijaki|wola"], ["σαρκὸς", "σάρξ|rzeczownik, dopełniacz lp., r. żeński|ciało"], ["οὐδὲ", "οὐδέ|spójnik przeczący|ani, nawet nie"], ["ἐκ", "ἐκ|przyimek z dopełniaczem|z"], ["θελήματος", "θέλημα|rzeczownik, dopełniacz lp., r. nijaki|wola"], ["ἀνδρὸς", "ἀνήρ|rzeczownik, dopełniacz lp., r. męski|mężczyzna, mąż"], ["ἀλλ’", "ἀλλά|spójnik|ale, lecz"], ["ἐκ", "ἐκ|przyimek z dopełniaczem|z"], ["Θεοῦ", "θεός|rzeczownik, dopełniacz lp., r. męski|Bóg"], ["ἐγεννήθησαν.", "γεννάω|aoryst bierny, 3 os. lm.|rodzić"]],
+pl:"Którzy=1/są narodzeni=16/nie=2/z=3/krwi=4/ani=5/z=6/woli=7/ciała,=8/ani=9/z=10/woli=11/mężczyzny,=12/ale=13/z=14/Boga.=15",
+en:"children born=1/not=2/of=3/blood,=4/nor=5/of=6/the desire=7,8/or=9/will=11/of man,=12/but=13/born=16/of=14/God.=15"},
+{gr:[["Καὶ", "καί|spójnik|i, a"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["Λόγος", "λόγος|rzeczownik, mianownik lp., r. męski|słowo"], ["σὰρξ", "σάρξ|rzeczownik, mianownik lp., r. żeński|ciało"], ["ἐγένετο", "γίνομαι|aoryst II medialny (deponens), 3 os. lp.|stawać się, powstawać"], ["καὶ", "καί|spójnik|i, a"], ["ἐσκήνωσεν", "σκηνόω|aoryst I czynny, 3 os. lp.|rozbić namiot, zamieszkać|Od σκηνή, „namiot”: dosłownie „rozbił namiot”."], ["ἐν", "ἐν|przyimek z celownikiem|w, na, wśród"], ["ἡμῖν,", "ἐγώ|zaimek osobowy 1 os., celownik lm.|ja"], ["καὶ", "καί|spójnik|i, a"], ["ἐθεασάμεθα", "θεάομαι|aoryst I medialny (deponens), 1 os. lm.|oglądać"], ["τὴν", "ὁ, ἡ, τό|rodzajnik, biernik lp., r. żeński|(rodzajnik)"], ["δόξαν", "δόξα|rzeczownik, biernik lp., r. żeński|chwała"], ["αὐτοῦ,", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"], ["δόξαν", "δόξα|rzeczownik, biernik lp., r. żeński|chwała"], ["ὡς", "ὡς|przysłówek|jak, jako"], ["μονογενοῦς", "μονογενής|przymiotnik, dopełniacz lp., r. męski|jednorodzony, jedyny|UBG: „jednorodzony”, BSB: „one and only”."], ["παρὰ", "παρά|przyimek z dopełniaczem|od"], ["Πατρός,", "πατήρ|rzeczownik, dopełniacz lp., r. męski|ojciec"], ["πλήρης", "πλήρης|przymiotnik, mianownik lp., r. męski|pełny"], ["χάριτος", "χάρις|rzeczownik, dopełniacz lp., r. żeński|łaska"], ["καὶ", "καί|spójnik|i, a"], ["ἀληθείας.", "ἀλήθεια|rzeczownik, dopełniacz lp., r. żeński|prawda"]],
+pl:"A=1/to=2/Słowo=3/stało się=5/ciałem=4/i=6/mieszkało=7/wśród=8/nas=9/(i=10/widzieliśmy=11/jego=14/chwałę,=12,13/chwałę=15/jako=16/jednorodzonego=17/od=18/Ojca),=19/pełne=20/łaski=21/i=22/prawdy.=23",
+en:"The=2/Word=3/became=5/flesh=4/and=6/made His dwelling=7/among=8/us.=9/We have seen=11/His=14/glory,=13/the glory=15/of=16/the one and only Son=17/from=18/the Father,=19/full=20/of grace=21/and=22/truth.=23"},
+{gr:[["Ἰωάνης", "Ἰωάννης|rzeczownik, mianownik lp., r. męski|Jan"], ["μαρτυρεῖ", "μαρτυρέω|praesens czynne, 3 os. lp.|świadczyć"], ["περὶ", "περί|przyimek z dopełniaczem|o"], ["αὐτοῦ", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"], ["καὶ", "καί|spójnik|i, a"], ["κέκραγεν", "κράζω|perfectum czynne, 3 os. lp.|wołać|Perfectum o znaczeniu teraźniejszym: „woła”."], ["λέγων", "λέγω|imiesłów, praesens czynne, mianownik lp., r. męski|mówić"], ["Οὗτος", "οὗτος|zaimek wskazujący, mianownik lp., r. męski|ten"], ["ἦν", "εἰμί|imperfectum, 3 os. lp.|być"], ["ὃν", "ὅς|zaimek względny, biernik lp., r. męski|który"], ["εἶπον", "λέγω|aoryst II czynny, 1 os. lp.|mówić"], ["Ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["ὀπίσω", "ὀπίσω|przyimek z dopełniaczem|za, po"], ["μου", "ἐγώ|zaimek osobowy 1 os., dopełniacz lp.|ja"], ["ἐρχόμενος", "ἔρχομαι|imiesłów, praesens medialno-bierne (deponens), mianownik lp., r. męski|przychodzić|Z rodzajnikiem ὁ: „ten, który przychodzi”."], ["ἔμπροσθέν", "ἔμπροσθεν|przyimek z dopełniaczem|przed"], ["μου", "ἐγώ|zaimek osobowy 1 os., dopełniacz lp.|ja"], ["γέγονεν,", "γίνομαι|perfectum czynne, 3 os. lp.|stawać się, powstawać"], ["ὅτι", "ὅτι|spójnik|bo, ponieważ, że"], ["πρῶτός", "πρῶτος|przymiotnik, mianownik lp., r. męski, stopień najwyższy|pierwszy|Stopień najwyższy użyty jak wyższy, z dopełniaczem: „wcześniejszy ode mnie”."], ["μου", "ἐγώ|zaimek osobowy 1 os., dopełniacz lp.|ja"], ["ἦν.", "εἰμί|imperfectum, 3 os. lp.|być"]],
+pl:"Jan=1/świadczył=2/o=3/nim=4/i=5/wołał:=6/To=8/był=9/ten,=8/o którym=10/mówiłem:=11/Ten, który=12/po=13/mnie=14/przychodzi,=15/uprzedził=16,18/mnie,=17/bo=19/wcześniej=20/był=22/niż ja.=21",
+en:"John=1/testified=2/concerning=3/Him.=4/He cried out,=6/saying,=7/“This=8/is He=9/of whom=10/I said,=11/‘He who=12/comes=15/after=13/me=14/has=18/surpassed=16/me=17/because=19/He was=22/before=20/me.’”=21"},
+{gr:[["ὅτι", "ὅτι|spójnik|bo, ponieważ, że|UBG zaczyna od „A”, bo opiera się na tekście z καί."], ["ἐκ", "ἐκ|przyimek z dopełniaczem|z"], ["τοῦ", "ὁ, ἡ, τό|rodzajnik, dopełniacz lp., r. nijaki|(rodzajnik)"], ["πληρώματος", "πλήρωμα|rzeczownik, dopełniacz lp., r. nijaki|pełnia"], ["αὐτοῦ", "αὐτός|zaimek osobowy, dopełniacz lp., r. męski|on, ona, ono"], ["ἡμεῖς", "ἐγώ|zaimek osobowy 1 os., mianownik lm.|ja"], ["πάντες", "πᾶς|przymiotnik, mianownik lm., r. męski|każdy, wszystek"], ["ἐλάβομεν,", "λαμβάνω|aoryst II czynny, 1 os. lm.|brać, przyjmować"], ["καὶ", "καί|spójnik|i, a"], ["χάριν", "χάρις|rzeczownik, biernik lp., r. żeński|łaska"], ["ἀντὶ", "ἀντί|przyimek z dopełniaczem|zamiast, za"], ["χάριτος·", "χάρις|rzeczownik, dopełniacz lp., r. żeński|łaska"]],
+pl:"A=/z=2/jego=5/pełni=3,4/my=6/wszyscy=7/otrzymaliśmy=8/i=9/łaskę=10/za=11/łaskę.=12",
+en:"From=2/His=5/fullness=4/we=6/have all=7/received=8/grace=10/upon=11/grace.=12"},
+{gr:[["ὅτι", "ὅτι|spójnik|bo, ponieważ, że"], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["νόμος", "νόμος|rzeczownik, mianownik lp., r. męski|prawo"], ["διὰ", "διά|przyimek z dopełniaczem|przez"], ["Μωϋσέως", "Μωϋσῆς|rzeczownik, dopełniacz lp., r. męski|Mojżesz"], ["ἐδόθη,", "δίδωμι|aoryst bierny, 3 os. lp.|dawać"], ["ἡ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. żeński|(rodzajnik)"], ["χάρις", "χάρις|rzeczownik, mianownik lp., r. żeński|łaska"], ["καὶ", "καί|spójnik|i, a"], ["ἡ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. żeński|(rodzajnik)"], ["ἀλήθεια", "ἀλήθεια|rzeczownik, mianownik lp., r. żeński|prawda"], ["διὰ", "διά|przyimek z dopełniaczem|przez"], ["Ἰησοῦ", "Ἰησοῦς|rzeczownik, dopełniacz lp., r. męski|Jezus"], ["Χριστοῦ", "Χριστός|rzeczownik, dopełniacz lp., r. męski|Chrystus, Pomazaniec"], ["ἐγένετο.", "γίνομαι|aoryst II medialny (deponens), 3 os. lp.|stawać się, powstawać"]],
+pl:"Prawo=2,3/bowiem=1/zostało dane=6/przez=4/Mojżesza,=5/a=/łaska=7,8/i=9/prawda=10,11/przyszły=15/przez=12/Jezusa=13/Chrystusa.=14",
+en:"For=1/the=2/law=3/was given=6/through=4/Moses;=5/grace=8/and=9/truth=11/came=15/through=12/Jesus=13/Christ.=14"},
+{gr:[["Θεὸν", "θεός|rzeczownik, biernik lp., r. męski|Bóg"], ["οὐδεὶς", "οὐδείς|zaimek przeczący, mianownik lp., r. męski|nikt"], ["ἑώρακεν", "ὁράω|perfectum czynne, 3 os. lp.|widzieć"], ["πώποτε·", "πώποτε|przysłówek|kiedykolwiek"], ["μονογενὴς", "μονογενής|przymiotnik, mianownik lp., r. męski|jednorodzony, jedyny"], ["Θεὸς", "θεός|rzeczownik, mianownik lp., r. męski|Bóg|UBG ma „Syn”, bo opiera się na tekście z υἱός. BSB oddaje Θεός słowami „Himself God”."], ["ὁ", "ὁ, ἡ, τό|rodzajnik, mianownik lp., r. męski|(rodzajnik)"], ["ὢν", "εἰμί|imiesłów, praesens, mianownik lp., r. męski|być|Imiesłów od εἰμί, z rodzajnikiem: „ten, który jest”."], ["εἰς", "εἰς|przyimek z biernikiem|do, na, w"], ["τὸν", "ὁ, ἡ, τό|rodzajnik, biernik lp., r. męski|(rodzajnik)"], ["κόλπον", "κόλπος|rzeczownik, biernik lp., r. męski|łono"], ["τοῦ", "ὁ, ἡ, τό|rodzajnik, dopełniacz lp., r. męski|(rodzajnik)"], ["Πατρὸς,", "πατήρ|rzeczownik, dopełniacz lp., r. męski|ojciec"], ["ἐκεῖνος", "ἐκεῖνος|zaimek wskazujący, mianownik lp., r. męski|tamten, ów"], ["ἐξηγήσατο.", "ἐξηγέομαι|aoryst I medialny (deponens), 3 os. lp.|objaśnić, opowiedzieć"]],
+pl:"Boga=1/nikt=2/nigdy=4/nie=2/widział.=3/Jednorodzony=5/Syn,=/który=7/jest=8/w=9/łonie=10,11/Ojca,=12,13/on=14/nam=/o nim=/opowiedział.=15",
+en:"No one=2/has ever seen=3,4/God,=1/but the one and only Son,=5/who is Himself God=6/and=7/is=8/at=9/the=10/Father’s=12,13/side,=11/has made Him known.=15"}
+];
+const KEY='prolog-jana-v1';
+let S={lang:'pl',open:[0],mine:[],mean:false,mark:''},lock={v:0,g:['4','5']};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
+S.mine=T.map((_,i)=>S.mine[i]||'');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Słowo bez numeru greckiego (ids puste) nie ma odpowiednika w tym tekście greckim.
+const word=(v,ids,t)=>{
+  if(!ids)return `<span class="x">${t}</span>`;
+  const m=t.match(/^([“‘(]*)(.*?)([.,;:·)’”—]*)$/),mk=S.mark&&String(ids).split(',').some(g=>` ${T[v].gr[g-1][1].split('|')[1].replace(/,/g,'')} `.includes(` ${S.mark} `));
+  return `${m[1]}<span class="w${mk?' mk':''}" role="button" tabindex="0" data-v="${v}" data-g="${ids}">${m[2]}</span>${m[3]}`};
+function cell(k,v){
+  const no=`<span class="no">${v+1}</span>`;
+  if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
+  if(k==='my')return `<span class="cap">Mój przekład</span><textarea id="mine${v}" data-m="${v}" rows="2" aria-label="Mój przekład, werset ${v+1}" placeholder="Werset ${v+1}…"></textarea>`;
+  const ws=T[v][k].split('/').map(s=>s.split('='));
+  if(!S.open.includes(v))return `<button class="veil" data-open="${v}"><span>Odsłoń werset ${v+1}</span>${ws.map(w=>`<i style="width:${w[0].length*9+6}px"></i>`).join('')}</button>`;
+  return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>`;
+}
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function draw(){
+  const P=$('page'),cols=['gr',S.lang,'my'];
+  P.innerHTML='<div class="k h gr">Grecki</div>'
+   +`<div class="k h ${S.lang}">${Object.entries(LANGS).map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===S.lang}">${n[0]}</button>`).join('')}<small>${LANGS[S.lang][1]}</small></div>`
+   +'<div class="k h my">Mój przekład</div>'
+   +T.map((_,v)=>cols.map(k=>`<div class="k ${k}">${cell(k,v)}</div>`).join('')).join('')+'<svg id="net" aria-hidden="true"></svg>';
+  P.querySelectorAll('textarea').forEach(t=>{t.value=S.mine[t.dataset.m];grow(t)});
+  $('all').textContent=S.open.length===T.length?'Zakryj przekład':'Odsłoń przekład';
+  light(lock);
+}
+let cur=null;
+// Nić biegnie pod wierszem, przez margines między kolumnami, do odpowiednika.
+function net(){
+  const s=$('net');if(!s)return;const o=$('page').getBoundingClientRect();let d='';
+  const cols=['gr',S.lang].map(k=>[...document.querySelectorAll(`.${k} .w.on`)]).filter(a=>a.length);
+  for(let i=1;i<cols.length;i++){
+    const a=[...cols[i-1].at(-1).getClientRects()].at(-1),b=cols[i][0].getClientRects()[0];
+    const x1=(a.left+a.right)/2-o.left,y1=a.bottom-o.top,x2=(b.left+b.right)/2-o.left,y2=b.bottom-o.top;
+    const cell=cols[i][0].closest('.k').getBoundingClientRect(),g=cell.left-o.left,u=y1+5,w=y2+5,r=Math.min(7,Math.abs(w-u)/2),q=Math.sign(w-u);
+    d+=`<path d="M${x1} ${y1}V${u}H${g-r}Q${g} ${u} ${g} ${u+q*r}V${w-q*r}Q${g} ${w} ${g+r} ${w}H${x2}V${y2}"/>`;
+  }
+  s.innerHTML=d;
+}
+function light(h){
+  cur=h;
+  document.querySelectorAll('.w').forEach(w=>w.classList.toggle('on',!!h&&+w.dataset.v===h.v&&w.dataset.g.split(',').some(g=>h.g.includes(g))));
+  net();
+  $('mean').textContent=S.mean?'Ukryj znaczenie':'Pokaż znaczenie';$('mean').setAttribute('aria-pressed',S.mean);
+  $('out').innerHTML=h?h.g.map(g=>{const[t,d]=T[h.v].gr[g-1],[l,f,m,u]=d.split('|');
+    return `<div><strong lang="grc">${t.replace(/[.,·]$/,'')}</strong><em lang="grc">${l}</em><p>${f}</p>${S.mean?`<p class="m"><b>${m}</b>${u?'. '+u:''}</p>`:''}</div>`}).join('')+(S.open.includes(h.v)&&!document.querySelector(`.${S.lang} .w.on`)?`<p>Bez odpowiednika w ${LANGS[S.lang][1]}</p>`:''):'<p>Wybierz słowo, a zobaczysz jego formę słownikową i gramatykę.</p>';
+}
+const pick=e=>{const w=e.target.closest?.('.w');return w?{v:+w.dataset.v,g:w.dataset.g.split(',')}:null};
+const P=$('page');
+P.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')light(pick(e)||lock)});
+P.addEventListener('pointerleave',()=>light(lock));
+P.addEventListener('focusin',e=>{const p=pick(e);if(p&&e.target.matches(':focus-visible'))light(p)});
+const hold=p=>{lock=lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;light(lock)};
+P.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){S.open.push(+o.dataset.open);save();draw();return}
+  const l=e.target.closest('[data-lang]');
+  if(l){S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
+  const p=pick(e);if(p)hold(p);
+});
+P.addEventListener('keydown',e=>{const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
+P.addEventListener('input',e=>{if(e.target.dataset.m){S.mine[e.target.dataset.m]=e.target.value;grow(e.target);net();save()}});
+$('mark').value=S.mark;$('mark').onchange=e=>{S.mark=e.target.value;save();draw()};
+$('all').onclick=()=>{S.open=S.open.length===T.length?[]:T.map((_,i)=>i);save();draw()};
+$('mean').onclick=()=>{S.mean=!S.mean;save();light(cur)};
+$('copy').onclick=async()=>{let m='Skopiowano';try{await navigator.clipboard.writeText(S.mine.map((t,i)=>`${i+1} ${t}`).join('\n'))}catch(e){m='Nie udało się skopiować'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Kopiuj mój przekład',1800)};
+draw();
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});
+document.fonts?.ready.then(()=>{document.querySelectorAll('textarea').forEach(grow);net()});
+}
+</script>
+</body>
+</html>

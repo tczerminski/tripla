@@ -1,0 +1,827 @@
+id	altId	text	strongs	gloss	gloss2	lemma	pos	morph
+n43001001001	Ἐν-1	Ἐν	G1722	In [the]	in	ἐν	prep	PREP
+n43001001002	ἀρχῇ-1	ἀρχῇ	G0746	beginning	beginning	ἀρχή	noun	N-DSF
+n43001001003	ἦν-1	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001001004	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001001005	λόγος-1	λόγος	G3056	Word	word	λόγος	noun	N-NSM
+n43001001006	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001001007	ὁ-2	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001001008	λόγος-2	λόγος	G3056	Word	word	λόγος	noun	N-NSM
+n43001001009	ἦν-2	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001001010	πρὸς-1	πρὸς	G4314	with	with	πρός	prep	PREP
+n43001001011	τὸν-1	τὸν	G3588	-		ὁ	det	T-ASM
+n43001001012	θεόν-1	θεόν	G2316	God	God	θεός	noun	N-ASM
+n43001001013	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001001014	θεὸς-1	θεὸς	G2316	God	God	θεός	noun	N-NSM
+n43001001015	ἦν-3	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001001016	ὁ-3	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001001017	λόγος-3	λόγος	G3056	Word	word	λόγος	noun	N-NSM
+n43001002001	οὗτος-1	οὗτος	G3778	He	he	οὗτος	pron	D-NSM
+n43001002002	ἦν-1	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001002003	ἐν-1	ἐν	G1722	in [the]	in	ἐν	prep	PREP
+n43001002004	ἀρχῇ-1	ἀρχῇ	G0746	beginning	beginning	ἀρχή	noun	N-DSF
+n43001002005	πρὸς-1	πρὸς	G4314	with	with	πρός	prep	PREP
+n43001002006	τὸν-1	τὸν	G3588	-		ὁ	det	T-ASM
+n43001002007	θεόν-1	θεόν	G2316	God	God	θεός	noun	N-ASM
+n43001003001	πάντα-1	πάντα	G3956	All things	all	πᾶς	adj	A-NPN
+n43001003002	δι’-1	δι	G1223	through	through	διά	prep	PREP
+n43001003003	αὐτοῦ-1	αὐτοῦ	G0846	Him	him	αὐτός	pron	P-GSM
+n43001003004	ἐγένετο-1	ἐγένετο	G1096	came into being	came into being	γίνομαι	verb	V-2ADI-3S
+n43001003005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001003006	χωρὶς-1	χωρὶς	G5565	without	without	χωρίς	prep	ADV
+n43001003007	αὐτοῦ-2	αὐτοῦ	G0846	Him	him	αὐτός	pron	P-GSM
+n43001003008	ἐγένετο-2	ἐγένετο	G1096	came into being	came into being	γίνομαι	verb	V-2ADI-3S
+n43001003009	οὐδὲ-1	οὐδὲ	G3761	not even	not	οὐδέ	adv	CONJ-N
+n43001003010	ἕν-1	ἕν	G1520	one [thing]	one	εἷς	adj	A-NSN
+n43001003011	ὃ-1	ὃ	G3739	that	that	ὅς	pron	R-NSN
+n43001003012	γέγονεν-1	γέγονεν	G1096	has come into being	come into being	γίνομαι	verb	V-2RAI-3S
+n43001004001	ἐν-1	ἐν	G1722	In	in	ἐν	prep	PREP
+n43001004002	αὐτῷ-1	αὐτῷ	G0846	Him	him	αὐτός	pron	P-DSM
+n43001004003	ζωὴ-1	ζωὴ	G2222	life	life	ζωή	noun	N-NSF
+n43001004004	ἦν-1	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001004005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001004006	ἡ-1	ἡ	G3588	the	the	ὁ	det	T-NSF
+n43001004007	ζωὴ-2	ζωὴ	G2222	life	life	ζωή	noun	N-NSF
+n43001004008	ἦν-2	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001004009	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-NSN
+n43001004010	φῶς-1	φῶς	G5457	light	light	φῶς	noun	N-NSN
+n43001004011	τῶν-1	τῶν	G3588	-		ὁ	det	T-GPM
+n43001004012	ἀνθρώπων-1	ἀνθρώπων	G0444	of men	men	ἄνθρωπος	noun	N-GPM
+n43001005001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001005002	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-NSN
+n43001005003	φῶς-1	φῶς	G5457	Light	light	φῶς	noun	N-NSN
+n43001005004	ἐν-1	ἐν	G1722	in	in	ἐν	prep	PREP
+n43001005005	τῇ-1	τῇ	G3588	the	the	ὁ	det	T-DSF
+n43001005006	σκοτίᾳ-1	σκοτίᾳ	G4653	darkness	darkness	σκοτία	noun	N-DSF
+n43001005007	φαίνει-1	φαίνει	G5316	shines	shines	φαίνω	verb	V-PAI-3S
+n43001005008	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001005009	ἡ-1	ἡ	G3588	the	the	ὁ	det	T-NSF
+n43001005010	σκοτία-1	σκοτία	G4653	darkness	darkness	σκοτία	noun	N-NSF
+n43001005011	αὐτὸ-1	αὐτὸ	G0846	it	it	αὐτός	pron	P-ASN
+n43001005012	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001005013	κατέλαβεν-1	κατέλαβεν	G2638	overcame	overcome	καταλαμβάνω	verb	V-2AAI-3S
+n43001006001	Ἐγένετο-1	Ἐγένετο	G1096	There came	was	γίνομαι	verb	V-2ADI-3S
+n43001006002	ἄνθρωπος-1	ἄνθρωπος	G0444	a man	man	ἄνθρωπος	noun	N-NSM
+n43001006003	ἀπεσταλμένος-1	ἀπεσταλμένος	G0649	having been sent	sent	ἀποστέλλω	verb	V-RPP-NSM
+n43001006004	παρὰ-1	παρὰ	G3844	from	from	παρά	prep	PREP
+n43001006005	θεοῦ-1	θεοῦ	G2316	God	God	θεός	noun	N-GSM
+n43001006006	ὄνομα-1	ὄνομα	G3686	[the] name	name	ὄνομα	noun	N-NSN
+n43001006007	αὐτῷ-1	αὐτῷ	G0846	to Him	whose	αὐτός	pron	P-DSM
+n43001006008	Ἰωάννης-1	Ἰωάννης	G2491	[was] John	John	Ἰωάννης	noun	N-NSM
+n43001007001	οὗτος-1	οὗτος	G3778	He	he	οὗτος	pron	D-NSM
+n43001007002	ἦλθεν-1	ἦλθεν	G2064	came	came	ἔρχομαι	verb	V-2AAI-3S
+n43001007003	εἰς-1	εἰς	G1519	as	as	εἰς	prep	PREP
+n43001007004	μαρτυρίαν-1	μαρτυρίαν	G3141	a witness	witness	μαρτυρία	noun	N-ASF
+n43001007005	ἵνα-1	ἵνα	G2443	that	to	ἵνα	conj	CONJ
+n43001007006	μαρτυρήσῃ-1	μαρτυρήσῃ	G3140	he might testify	testify	μαρτυρέω	verb	V-AAS-3S
+n43001007007	περὶ-1	περὶ	G4012	concerning	about	περί	prep	PREP
+n43001007008	τοῦ-1	τοῦ	G3588	the	the	ὁ	det	T-GSN
+n43001007009	φωτός-1	φωτός	G5457	Light	light	φῶς	noun	N-GSN
+n43001007010	ἵνα-2	ἵνα	G2443	that	so that	ἵνα	conj	CONJ
+n43001007011	πάντες-1	πάντες	G3956	all	all	πᾶς	adj	A-NPM
+n43001007012	πιστεύσωσιν-1	πιστεύσωσιν	G4100	might believe	believe	πιστεύω	verb	V-AAS-3P
+n43001007013	δι’-1	δι	G1223	through	through	διά	prep	PREP
+n43001007014	αὐτοῦ-1	αὐτοῦ	G0846	him	him	αὐτός	pron	P-GSM
+n43001008001	οὐ-1	οὐ	G3756	Not	not	οὐ	adv	PRT-N
+n43001008002	ἦν-1	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001008003	ἐκεῖνος-1	ἐκεῖνος	G1565	He	he	ἐκεῖνος	pron	D-NSM
+n43001008004	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-NSN
+n43001008005	φῶς-1	φῶς	G5457	Light	light	φῶς	noun	N-NSN
+n43001008006	ἀλλ’-1	ἀλλ	G0235	but	but	ἀλλά	conj	CONJ
+n43001008007	ἵνα-1	ἵνα	G2443	that	to	ἵνα	conj	CONJ
+n43001008008	μαρτυρήσῃ-1	μαρτυρήσῃ	G3140	he might witness	testify	μαρτυρέω	verb	V-AAS-3S
+n43001008009	περὶ-1	περὶ	G4012	concerning	about	περί	prep	PREP
+n43001008010	τοῦ-1	τοῦ	G3588	the	the	ὁ	det	T-GSN
+n43001008011	φωτός-1	φωτός	G5457	Light	light	φῶς	noun	N-GSN
+n43001009001	ἦν-1	ἦν	G2258	Was	was	εἰμί	verb	V-IAI-3S
+n43001009002	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-NSN
+n43001009003	φῶς-1	φῶς	G5457	Light	light	φῶς	noun	N-NSN
+n43001009004	τὸ-2	τὸ	G3588	-	the	ὁ	det	T-NSN
+n43001009005	ἀληθινὸν-1	ἀληθινὸν	G0228	true	true	ἀληθινός	adj	A-NSN
+n43001009006	ὃ-1	ὃ	G3739	who	which	ὅς	pron	R-NSN
+n43001009007	φωτίζει-1	φωτίζει	G5461	enlightens	enlightens	φωτίζω	verb	V-PAI-3S
+n43001009008	πάντα-1	πάντα	G3956	every	every	πᾶς	adj	A-ASM
+n43001009009	ἄνθρωπον-1	ἄνθρωπον	G0444	man	man	ἄνθρωπος	noun	N-ASM
+n43001009010	ἐρχόμενον-1	ἐρχόμενον	G2064	coming	coming	ἔρχομαι	verb	V-PNP-ASM
+n43001009011	εἰς-1	εἰς	G1519	into	into	εἰς	prep	PREP
+n43001009012	τὸν-1	τὸν	G3588	the	the	ὁ	det	T-ASM
+n43001009013	κόσμον-1	κόσμον	G2889	world	world	κόσμος	noun	N-ASM
+n43001010001	Ἐν-1	Ἐν	G1722	In	in	ἐν	prep	PREP
+n43001010002	τῷ-1	τῷ	G3588	the	the	ὁ	det	T-DSM
+n43001010003	κόσμῳ-1	κόσμῳ	G2889	world	world	κόσμος	noun	N-DSM
+n43001010004	ἦν-1	ἦν	G2258	He was	was	εἰμί	verb	V-IAI-3S
+n43001010005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001010006	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001010007	κόσμος-1	κόσμος	G2889	world	world	κόσμος	noun	N-NSM
+n43001010008	δι’-1	δι	G1223	through	through	διά	prep	PREP
+n43001010009	αὐτοῦ-1	αὐτοῦ	G0846	Him	him	αὐτός	pron	P-GSM
+n43001010010	ἐγένετο-1	ἐγένετο	G1096	came into being	made	γίνομαι	verb	V-2ADI-3S
+n43001010011	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001010012	ὁ-2	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001010013	κόσμος-2	κόσμος	G2889	world	world	κόσμος	noun	N-NSM
+n43001010014	αὐτὸν-1	αὐτὸν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001010015	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001010016	ἔγνω-1	ἔγνω	G1097	knew	know	γινώσκω	verb	V-2AAI-3S
+n43001011001	εἰς-1	εἰς	G1519	To	to	εἰς	prep	PREP
+n43001011002	τὰ-1	τὰ	G3588	the	that	ὁ	det	T-APN
+n43001011003	ἴδια-1	ἴδια	G2398	own	his own	ἴδιος	adj	A-APN
+n43001011004	ἦλθεν-1	ἦλθεν	G2064	He came	came	ἔρχομαι	verb	V-2AAI-3S
+n43001011005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001011006	οἱ-1	οἱ	G3588	the	those	ὁ	det	T-NPM
+n43001011007	ἴδιοι-1	ἴδιοι	G2398	own	his own	ἴδιος	adj	A-NPM
+n43001011008	αὐτὸν-1	αὐτὸν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001011009	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001011010	παρέλαβον-1	παρέλαβον	G3880	received	receive	παραλαμβάνω	verb	V-2AAI-3P
+n43001012001	ὅσοι-1	ὅσοι	G3745	As many as	as many as	ὅσος	pron	K-NPM
+n43001012002	δὲ-1	δὲ	G1161	however	but	δέ	conj	CONJ
+n43001012003	ἔλαβον-1	ἔλαβον	G2983	received	received	λαμβάνω	verb	V-2AAI-3P
+n43001012004	αὐτόν-1	αὐτόν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001012005	ἔδωκεν-1	ἔδωκεν	G1325	He gave	gave	δίδωμι	verb	V-AAI-3S
+n43001012006	αὐτοῖς-1	αὐτοῖς	G0846	to them	them	αὐτός	pron	P-DPM
+n43001012007	ἐξουσίαν-1	ἐξουσίαν	G1849	authority	right	ἐξουσία	noun	N-ASF
+n43001012008	τέκνα-1	τέκνα	G5043	children	children	τέκνον	noun	N-NPN
+n43001012009	θεοῦ-1	θεοῦ	G2316	of God	God	θεός	noun	N-GSM
+n43001012010	γενέσθαι-1	γενέσθαι	G1096	to be	become	γίνομαι	verb	V-2ADN
+n43001012011	τοῖς-1	τοῖς	G3588	to those	those	ὁ	det	T-DPM
+n43001012012	πιστεύουσιν-1	πιστεύουσιν	G4100	believing	believe	πιστεύω	verb	V-PAP-DPM
+n43001012013	εἰς-1	εἰς	G1519	in	in	εἰς	prep	PREP
+n43001012014	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-ASN
+n43001012015	ὄνομα-1	ὄνομα	G3686	name	name	ὄνομα	noun	N-ASN
+n43001012016	αὐτοῦ-1	αὐτοῦ	G0846	of Him	his	αὐτός	pron	P-GSM
+n43001013001	οἳ-1	οἳ	G3739	who	who	ὅς	pron	R-NPM
+n43001013002	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001013003	ἐξ-1	ἐξ	G1537	of	of	ἐκ	prep	PREP
+n43001013004	αἱμάτων-1	αἱμάτων	G0129	blood	blood	αἷμα	noun	N-GPN
+n43001013005	οὐδὲ-1	οὐδὲ	G3761	nor	nor	οὐδέ	conj	CONJ-N
+n43001013006	ἐκ-1	ἐκ	G1537	of	of	ἐκ	prep	PREP
+n43001013007	θελήματος-1	θελήματος	G2307	will	will	θέλημα	noun	N-GSN
+n43001013008	σαρκὸς-1	σαρκὸς	G4561	of flesh	flesh	σάρξ	noun	N-GSF
+n43001013009	οὐδὲ-2	οὐδὲ	G3761	nor	nor	οὐδέ	conj	CONJ-N
+n43001013010	ἐκ-2	ἐκ	G1537	of	of	ἐκ	prep	PREP
+n43001013011	θελήματος-2	θελήματος	G2307	will	will	θέλημα	noun	N-GSN
+n43001013012	ἀνδρὸς-1	ἀνδρὸς	G0435	of man	man	ἀνήρ	noun	N-GSM
+n43001013013	ἀλλ’-1	ἀλλ	G0235	but	but	ἀλλά	conj	CONJ
+n43001013014	ἐκ-3	ἐκ	G1537	of	of	ἐκ	prep	PREP
+n43001013015	θεοῦ-1	θεοῦ	G2316	God	God	θεός	noun	N-GSM
+n43001013016	ἐγεννήθησαν-1	ἐγεννήθησαν	G1080	were born	born	γεννάω	verb	V-API-3P
+n43001014001	Καὶ-1	Καὶ	G2532	And	and	καί	conj	CONJ
+n43001014002	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001014003	λόγος-1	λόγος	G3056	Word	word	λόγος	noun	N-NSM
+n43001014004	σὰρξ-1	σὰρξ	G4561	flesh	flesh	σάρξ	noun	N-NSF
+n43001014005	ἐγένετο-1	ἐγένετο	G1096	became	became	γίνομαι	verb	V-2ADI-3S
+n43001014006	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001014007	ἐσκήνωσεν-1	ἐσκήνωσεν	G4637	dwelt	dwelt	σκηνόω	verb	V-AAI-3S
+n43001014008	ἐν-1	ἐν	G1722	among	among	ἐν	prep	PREP
+n43001014009	ἡμῖν-1	ἡμῖν	G2254	us	us	ἐγώ	pron	P-1DP
+n43001014010	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001014011	ἐθεασάμεθα-1	ἐθεασάμεθα	G2300	we beheld	seen	θεάομαι	verb	V-ADI-1P
+n43001014012	τὴν-1	τὴν	G3588	the	the	ὁ	det	T-ASF
+n43001014013	δόξαν-1	δόξαν	G1391	glory	glory	δόξα	noun	N-ASF
+n43001014014	αὐτοῦ-1	αὐτοῦ	G0846	of Him	his	αὐτός	pron	P-GSM
+n43001014015	δόξαν-2	δόξαν	G1391	a glory	glory	δόξα	noun	N-ASF
+n43001014016	ὡς-1	ὡς	G5613	as	as	ὡς	conj	ADV
+n43001014017	μονογενοῦς-1	μονογενοῦς	G3439	of an only begotten	one and only	μονογενής	adj	A-GSM
+n43001014018	παρὰ-1	παρὰ	G3844	from	from	παρά	prep	PREP
+n43001014019	πατρός-1	πατρός	G3962	[the] Father	father	πατήρ	noun	N-GSM
+n43001014020	πλήρης-1	πλήρης	G4134	full	full	πλήρης	adj	A-NSM
+n43001014021	χάριτος-1	χάριτος	G5485	of grace	grace	χάρις	noun	N-GSF
+n43001014022	καὶ-3	καὶ	G2532	and	and	καί	conj	CONJ
+n43001014023	ἀληθείας-1	ἀληθείας	G0225	truth	truth	ἀλήθεια	noun	N-GSF
+n43001015001	Ἰωάννης-1	Ἰωάννης	G2491	John	John	Ἰωάννης	noun	N-NSM
+n43001015002	μαρτυρεῖ-1	μαρτυρεῖ	G3140	witnesses	testified	μαρτυρέω	verb	V-PAI-3S
+n43001015003	περὶ-1	περὶ	G4012	concerning	about	περί	prep	PREP
+n43001015004	αὐτοῦ-1	αὐτοῦ	G0846	Him	him	αὐτός	pron	P-GSM
+n43001015005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001015006	κέκραγεν-1	κέκραγεν	G2896	he cried out	cried out	κράζω	verb	V-2RAI-3S
+n43001015007	λέγων-1	λέγων	G3004	saying	saying	λέγω	verb	V-PAP-NSM
+n43001015008	Οὗτος-1	Οὗτος	G3778	This	this	οὗτος	pron	D-NSM
+n43001015009	ἦν-1	ἦν	G2258	was He	was	εἰμί	verb	V-IAI-3S
+n43001015010	ὃν-1	ὃν	G3739	of whom	whom	ὅς	pron	R-ASM
+n43001015011	εἶπον-1	εἶπον	G2036	I was saying	said	λέγω	verb	V-2AAI-1S
+n43001015012	Ὁ-1	Ὁ	G3588	The [One]	he	ὁ	det	T-NSM
+n43001015013	ὀπίσω-1	ὀπίσω	G3694	after	after	ὀπίσω	prep	ADV
+n43001015014	μου-1	μου	G3450	me	me	ἐγώ	pron	P-1GS
+n43001015015	ἐρχόμενος-1	ἐρχόμενος	G2064	coming	comes	ἔρχομαι	verb	V-PNP-NSM
+n43001015016	ἔμπροσθέν-1	ἔμπροσθέν	G1715	precedence	before	ἔμπροσθεν	prep	PREP
+n43001015017	μου-2	μου	G3450	over me	me	ἐγώ	pron	P-1GS
+n43001015018	γέγονεν-1	γέγονεν	G1096	has	ranks	γίνομαι	verb	V-2RAI-3S
+n43001015019	ὅτι-1	ὅτι	G3754	because	because	ὅτι	conj	CONJ
+n43001015020	πρῶτός-1	πρῶτός	G4413	before	before	πρῶτος	adj	A-NSM-S
+n43001015021	μου-3	μου	G3450	me	me	ἐγώ	pron	P-1GS
+n43001015022	ἦν-2	ἦν	G2258	He was	was	εἰμί	verb	V-IAI-3S
+n43001016001	ὅτι-1	ὅτι	G3754	For	for	ὅτι	conj	CONJ
+n43001016002	ἐκ-1	ἐκ	G1537	from	from	ἐκ	prep	PREP
+n43001016003	τοῦ-1	τοῦ	G3588	the	the	ὁ	det	T-GSN
+n43001016004	πληρώματος-1	πληρώματος	G4138	fullness	fullness	πλήρωμα	noun	N-GSN
+n43001016005	αὐτοῦ-1	αὐτοῦ	G0846	of Him	his	αὐτός	pron	P-GSM
+n43001016006	ἡμεῖς-1	ἡμεῖς	G2249	we	we	ἐγώ	pron	P-1NP
+n43001016007	πάντες-1	πάντες	G3956	all	all	πᾶς	adj	A-NPM
+n43001016008	ἐλάβομεν-1	ἐλάβομεν	G2983	have received	received	λαμβάνω	verb	V-2AAI-1P
+n43001016009	καὶ-1	καὶ	G2532	then	and	καί	adv	CONJ
+n43001016010	χάριν-1	χάριν	G5485	grace	grace	χάρις	noun	N-ASF
+n43001016011	ἀντὶ-1	ἀντὶ	G0473	for	upon	ἀντί	prep	PREP
+n43001016012	χάριτος-1	χάριτος	G5485	grace	grace	χάρις	noun	N-GSF
+n43001017001	ὅτι-1	ὅτι	G3754	For	for	ὅτι	conj	CONJ
+n43001017002	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001017003	νόμος-1	νόμος	G3551	law	law	νόμος	noun	N-NSM
+n43001017004	διὰ-1	διὰ	G1223	through	through	διά	prep	PREP
+n43001017005	Μωϋσέως-1	Μωϋσέως	G3475	Moses	Moses	Μωϋσῆς	noun	N-GSM
+n43001017006	ἐδόθη-1	ἐδόθη	G1325	was given	given	δίδωμι	verb	V-API-3S
+n43001017007	ἡ-1	ἡ	G3588	-	the	ὁ	det	T-NSF
+n43001017008	χάρις-1	χάρις	G5485	grace	grace	χάρις	noun	N-NSF
+n43001017009	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001017010	ἡ-2	ἡ	G3588	-	the	ὁ	det	T-NSF
+n43001017011	ἀλήθεια-1	ἀλήθεια	G0225	truth	truth	ἀλήθεια	noun	N-NSF
+n43001017012	διὰ-2	διὰ	G1223	through	through	διά	prep	PREP
+n43001017013	Ἰησοῦ-1	Ἰησοῦ	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-GSM
+n43001017014	Χριστοῦ-1	Χριστοῦ	G5547	Christ	Christ	Χριστός	noun	N-GSM
+n43001017015	ἐγένετο-1	ἐγένετο	G1096	came	came	γίνομαι	verb	V-2ADI-3S
+n43001018001	θεὸν-1	θεὸν	G2316	God	God	θεός	noun	N-ASM
+n43001018002	οὐδεὶς-1	οὐδεὶς	G3762	no one	no one	οὐδείς	adj	A-NSM-N
+n43001018003	ἑώρακεν-1	ἑώρακεν	G3708	has seen	seen	ὁράω	verb	V-RAI-3S-ATT
+n43001018004	πώποτε-1	πώποτε	G4455	ever yet	ever	πώποτε	adv	ADV
+n43001018005	μονογενὴς-1	μονογενὴς	G3439	[the] only begotten	one and only	μονογενής	adj	A-NSM
+n43001018006	θεὸς-1	θεὸς	G2316	God	God	θεός	noun	N-NSM
+n43001018007	ὁ-1	ὁ	G3588	the [One]	it	ὁ	det	T-NSM
+n43001018008	ὢν-1	ὢν	G5607	being	is	εἰμί	verb	V-PAP-NSM
+n43001018009	εἰς-1	εἰς	G1519	in	at	εἰς	prep	PREP
+n43001018010	τὸν-1	τὸν	G3588	the	the	ὁ	det	T-ASM
+n43001018011	κόλπον-1	κόλπον	G2859	bosom	bosom	κόλπος	noun	N-ASM
+n43001018012	τοῦ-1	τοῦ	G3588	of the	the	ὁ	det	T-GSM
+n43001018013	πατρὸς-1	πατρὸς	G3962	Father	father’s	πατήρ	noun	N-GSM
+n43001018014	ἐκεῖνος-1	ἐκεῖνος	G1565	He	he	ἐκεῖνος	pron	D-NSM
+n43001018015	ἐξηγήσατο-1	ἐξηγήσατο	G1834	has made [Him] known	made ~ known	ἐξηγέομαι	verb	V-ADI-3S
+n43001019001	Καὶ-1	Καὶ	G2532	And	and	καί	conj	CONJ
+n43001019002	αὕτη-1	αὕτη	G3778	this	this	οὗτος	pron	D-NSF
+n43001019003	ἐστὶν-1	ἐστὶν	G2076	is	is	εἰμί	verb	V-PAI-3S
+n43001019004	ἡ-1	ἡ	G3588	the	the	ὁ	det	T-NSF
+n43001019005	μαρτυρία-1	μαρτυρία	G3141	testimony	testimony	μαρτυρία	noun	N-NSF
+n43001019006	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001019007	Ἰωάννου-1	Ἰωάννου	G2491	of John	John	Ἰωάννης	noun	N-GSM
+n43001019008	ὅτε-1	ὅτε	G3753	when	when	ὅτε	conj	ADV
+n43001019009	ἀπέστειλαν-1	ἀπέστειλαν	G0649	sent	sent	ἀποστέλλω	verb	V-AAI-3P
+n43001019010	οἱ-1	οἱ	G3588	the	the	ὁ	det	T-NPM
+n43001019011	Ἰουδαῖοι-1	Ἰουδαῖοι	G2453	Jews	jews	Ἰουδαῖος	adj	A-NPM
+n43001019012	ἐξ-1	ἐξ	G1537	from	from	ἐκ	prep	PREP
+n43001019013	Ἱεροσολύμων-1	Ἱεροσολύμων	G2414	Jerusalem	Jerusalem	Ἱεροσόλυμα	noun	N-GPN
+n43001019014	ἱερεῖς-1	ἱερεῖς	G2409	priests	priests	ἱερεύς	noun	N-APM
+n43001019015	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001019016	Λευίτας-1	Λευίτας	G3019	Levites	Levites	Λευίτης	noun	N-APM
+n43001019017	ἵνα-1	ἵνα	G2443	that	to	ἵνα	conj	CONJ
+n43001019018	ἐρωτήσωσιν-1	ἐρωτήσωσιν	G2065	they might ask	ask	ἐρωτάω	verb	V-AAS-3P
+n43001019019	αὐτόν-1	αὐτόν	G0846	him	him	αὐτός	pron	P-ASM
+n43001019020	Σὺ-1	Σὺ	G4771	You	you	σύ	pron	P-2NS
+n43001019021	τίς-1	τίς	G5101	who	who	τίς	pron	I-NSM
+n43001019022	εἶ-1	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001020001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001020002	ὡμολόγησεν-1	ὡμολόγησεν	G3670	he confessed	confessed	ὁμολογέω	verb	V-AAI-3S
+n43001020003	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001020004	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001020005	ἠρνήσατο-1	ἠρνήσατο	G0720	denied	deny	ἀρνέομαι	verb	V-ADI-3S
+n43001020006	καὶ-3	καὶ	G2532	but	but	καί	conj	CONJ
+n43001020007	ὡμολόγησεν-2	ὡμολόγησεν	G3670	confessed	confessed	ὁμολογέω	verb	V-AAI-3S
+n43001020008	ὅτι-1	ὅτι	G3754	-		ὅτι	conj	CONJ
+n43001020009	Ἐγὼ-1	Ἐγὼ	G1473	I	I	ἐγώ	pron	P-1NS
+n43001020010	οὐ-2	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001020011	εἰμὶ-1	εἰμὶ	G1510	am	am	εἰμί	verb	V-PAI-1S
+n43001020012	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001020013	χριστός-1	χριστός	G5547	Christ	Christ	Χριστός	noun	N-NSM
+n43001021001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001021002	ἠρώτησαν-1	ἠρώτησαν	G2065	they asked	asked	ἐρωτάω	verb	V-AAI-3P
+n43001021003	αὐτόν-1	αὐτόν	G0846	him	him	αὐτός	pron	P-ASM
+n43001021004	Τί-1	Τί	G5101	What	what	τίς	pron	I-NSN
+n43001021005	οὖν-1	οὖν	G3767	then	then	οὖν	conj	CONJ
+n43001021006	σὺ-1	σὺ	G4771	You	you	σύ	pron	P-2NS
+n43001021007	Ἠλίας-1	Ἠλίας	G2243	Elijah	Elijah	Ἠλίας	noun	N-NSM
+n43001021008	εἶ-1	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001021009	καὶ-2	καὶ	G2532	And	and	καί	conj	CONJ
+n43001021010	λέγει-1	λέγει	G3004	he says	said	λέγω	verb	V-PAI-3S
+n43001021011	Οὐκ-1	Οὐκ	G3756	Not	not	οὐ	adv	PRT-N
+n43001021012	εἰμί-1	εἰμί	G1510	I am	am	εἰμί	verb	V-PAI-1S
+n43001021013	Ὁ-1	Ὁ	G3588	The	the	ὁ	det	T-NSM
+n43001021014	προφήτης-1	προφήτης	G4396	prophet	prophet	προφήτης	noun	N-NSM
+n43001021015	εἶ-2	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001021016	σύ-1	σύ	G4771	you	you	σύ	pron	P-2NS
+n43001021017	καὶ-3	καὶ	G2532	And	and	καί	conj	CONJ
+n43001021018	ἀπεκρίθη-1	ἀπεκρίθη	G0611	he answered	answered	ἀποκρίνομαι	verb	V-ADI-3S
+n43001021019	Οὔ-1	Οὔ	G3756	No	no	οὔ	ptcl	PRT-N
+n43001022001	εἶπαν-1	εἶπαν	G2036	They said	said	λέγω	verb	V-2AAI-3P
+n43001022002	οὖν-1	οὖν	G3767	therefore	then	οὖν	conj	CONJ
+n43001022003	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001022004	Τίς-1	Τίς	G5101	Who	who	τίς	pron	I-NSM
+n43001022005	εἶ-1	εἶ	G1488	are you	are	εἰμί	verb	V-PAI-2S
+n43001022006	ἵνα-1	ἵνα	G2443	That	so that	ἵνα	conj	CONJ
+n43001022007	ἀπόκρισιν-1	ἀπόκρισιν	G0612	an answer	answer	ἀπόκρισις	noun	N-ASF
+n43001022008	δῶμεν-1	δῶμεν	G1325	we might give	give	δίδωμι	verb	V-2AAS-1P
+n43001022009	τοῖς-1	τοῖς	G3588	to those	those	ὁ	det	T-DPM
+n43001022010	πέμψασιν-1	πέμψασιν	G3992	having sent	sent	πέμπω	verb	V-AAP-DPM
+n43001022011	ἡμᾶς-1	ἡμᾶς	G2248	us	us	ἐγώ	pron	P-1AP
+n43001022012	τί-1	τί	G5101	what	what	τίς	pron	I-ASN
+n43001022013	λέγεις-1	λέγεις	G3004	say you	say	λέγω	verb	V-PAI-2S
+n43001022014	περὶ-1	περὶ	G4012	about	about	περί	prep	PREP
+n43001022015	σεαυτοῦ-1	σεαυτοῦ	G4572	yourself	yourself	σεαυτοῦ	pron	F-2GSM
+n43001023001	ἔφη-1	ἔφη	G5346	He was saying	said	φημί	verb	V-IAI-3S
+n43001023002	Ἐγὼ-1	Ἐγὼ	G1473	I [am]	I	ἐγώ	pron	P-1NS
+n43001023003	φωνὴ-1	φωνὴ	G5456	a voice	voice	φωνή	noun	N-NSF
+n43001023004	βοῶντος-1	βοῶντος	G0994	crying	crying out	βοάω	verb	V-PAP-GSM
+n43001023005	ἐν-1	ἐν	G1722	in	in	ἐν	prep	PREP
+n43001023006	τῇ-1	τῇ	G3588	the	the	ὁ	det	T-DSF
+n43001023007	ἐρήμῳ-1	ἐρήμῳ	G2048	wilderness	wilderness	ἔρημος	adj	A-DSF
+n43001023008	Εὐθύνατε-1	Εὐθύνατε	G2116	Make straight	make straight	εὐθύνω	verb	V-AAM-2P
+n43001023009	τὴν-1	τὴν	G3588	the	the	ὁ	det	T-ASF
+n43001023010	ὁδὸν-1	ὁδὸν	G3598	way	way	ὁδός	noun	N-ASF
+n43001023011	κυρίου-1	κυρίου	G2962	of [the] Lord	Lord	κύριος	noun	N-GSM
+n43001023012	καθὼς-1	καθὼς	G2531	as	as	καθώς	conj	ADV
+n43001023013	εἶπεν-1	εἶπεν	G2036	said	said	λέγω	verb	V-2AAI-3S
+n43001023014	Ἠσαΐας-1	Ἠσαΐας	G2268	Isaiah	Isaiah	Ἠσαΐας	noun	N-NSM
+n43001023015	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001023016	προφήτης-1	προφήτης	G4396	prophet	prophet	προφήτης	noun	N-NSM
+n43001024001	Καὶ-1	Καὶ	G2532	And	now	καί	conj	CONJ
+n43001024002	ἀπεσταλμένοι-1	ἀπεσταλμένοι	G0649	[those] having been sent	sent	ἀποστέλλω	verb	V-RPP-NPM
+n43001024003	ἦσαν-1	ἦσαν	G2258	were	had	εἰμί	verb	V-IAI-3P
+n43001024004	ἐκ-1	ἐκ	G1537	out from	from	ἐκ	prep	PREP
+n43001024005	τῶν-1	τῶν	G3588	the	the	ὁ	det	T-GPM
+n43001024006	Φαρισαίων-1	Φαρισαίων	G5330	Pharisees	Pharisees	Φαρισαῖος	noun	N-GPM
+n43001025001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001025002	ἠρώτησαν-1	ἠρώτησαν	G2065	they asked	asked	ἐρωτάω	verb	V-AAI-3P
+n43001025003	αὐτὸν-1	αὐτὸν	G0846	him	him	αὐτός	pron	P-ASM
+n43001025004	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001025005	εἶπαν-1	εἶπαν	G2036	said	said	λέγω	verb	V-2AAI-3P
+n43001025006	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001025007	Τί-1	Τί	G5101	Why	why	τίς	pron	I-ASN
+n43001025008	οὖν-1	οὖν	G3767	then	then	οὖν	conj	CONJ
+n43001025009	βαπτίζεις-1	βαπτίζεις	G0907	baptize you	baptizing	βαπτίζω	verb	V-PAI-2S
+n43001025010	εἰ-1	εἰ	G1487	if	if	εἰ	conj	COND
+n43001025011	σὺ-1	σὺ	G4771	you	you	σύ	pron	P-2NS
+n43001025012	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001025013	εἶ-1	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001025014	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001025015	χριστὸς-1	χριστὸς	G5547	Christ	Christ	Χριστός	noun	N-NSM
+n43001025016	οὐδὲ-1	οὐδὲ	G3761	nor	nor	οὐδέ	conj	CONJ-N
+n43001025017	Ἠλίας-1	Ἠλίας	G2243	Elijah	Elijah	Ἠλίας	noun	N-NSM
+n43001025018	οὐδὲ-2	οὐδὲ	G3761	nor	nor	οὐδέ	conj	CONJ-N
+n43001025019	ὁ-2	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001025020	προφήτης-1	προφήτης	G4396	prophet	prophet	προφήτης	noun	N-NSM
+n43001026001	ἀπεκρίθη-1	ἀπεκρίθη	G0611	Answered	answered	ἀποκρίνομαι	verb	V-ADI-3S
+n43001026002	αὐτοῖς-1	αὐτοῖς	G0846	them	them	αὐτός	pron	P-DPM
+n43001026003	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001026004	Ἰωάννης-1	Ἰωάννης	G2491	John	John	Ἰωάννης	noun	N-NSM
+n43001026005	λέγων-1	λέγων	G3004	saying	saying	λέγω	verb	V-PAP-NSM
+n43001026006	Ἐγὼ-1	Ἐγὼ	G1473	I	I	ἐγώ	pron	P-1NS
+n43001026007	βαπτίζω-1	βαπτίζω	G0907	baptize	baptize	βαπτίζω	verb	V-PAI-1S
+n43001026008	ἐν-1	ἐν	G1722	with	with	ἐν	prep	PREP
+n43001026009	ὕδατι-1	ὕδατι	G5204	water	water	ὕδωρ	noun	N-DSN
+n43001026010	μέσος-1	μέσος	G3319	but in [the] midst	among	μέσος	adj	A-NSM
+n43001026011	ὑμῶν-1	ὑμῶν	G5216	of you	you	σύ	pron	P-2GP
+n43001026012	ἕστηκεν-1	ἕστηκεν	G2476		stands	ἵστημι	verb	V-RAI-3S
+n43001026013	ὃν-1	ὃν	G3739	whom	one	ὅς	pron	R-ASM
+n43001026014	ὑμεῖς-1	ὑμεῖς	G5210	you	you	σύ	pron	P-2NP
+n43001026015	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001026016	οἴδατε-1	οἴδατε	G1492	know	know	οἶδα	verb	V-RAI-2P
+n43001027001	ὁ-1	ὁ	G3588	the [One]	he	ὁ	det	T-NSM
+n43001027002	ὀπίσω-1	ὀπίσω	G3694	after	after	ὀπίσω	prep	ADV
+n43001027003	μου-1	μου	G3450	me	me	ἐγώ	pron	P-1GS
+n43001027004	ἐρχόμενος-1	ἐρχόμενος	G2064	coming	comes	ἔρχομαι	verb	V-PNP-NSM
+n43001027005	οὗ-1	οὗ	G3739	of whom	whose	ὅς	pron	R-GSM
+n43001027006	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001027007	εἰμὶ-1	εἰμὶ	G1510	am	am	εἰμί	verb	V-PAI-1S
+n43001027008	ἄξιος-1	ἄξιος	G0514	worthy	worthy	ἄξιος	adj	A-NSM
+n43001027009	ἵνα-1	ἵνα	G2443	that	to	ἵνα	conj	CONJ
+n43001027010	λύσω-1	λύσω	G3089	I should untie	untie	λύω	verb	V-AAS-1S
+n43001027011	αὐτοῦ-1	αὐτοῦ	G0846	of Him	his	αὐτός	pron	P-GSM
+n43001027012	τὸν-1	τὸν	G3588	the	the	ὁ	det	T-ASM
+n43001027013	ἱμάντα-1	ἱμάντα	G2438	strap	strap	ἱμάς	noun	N-ASM
+n43001027014	τοῦ-1	τοῦ	G3588	of the	of the(his)	ὁ	det	T-GSN
+n43001027015	ὑποδήματος-1	ὑποδήματος	G5266	sandal	sandal	ὑπόδημα	noun	N-GSN
+n43001028001	ταῦτα-1	ταῦτα	G5023	These things	these	οὗτος	pron	D-NPN
+n43001028002	ἐν-1	ἐν	G1722	in	in	ἐν	prep	PREP
+n43001028003	Βηθανίᾳ-1	Βηθανίᾳ	G0963	Bethany	Bethany	Βηθανία	noun	N-DSF
+n43001028004	ἐγένετο-1	ἐγένετο	G1096	took place	took place	γίνομαι	verb	V-2ADI-3S
+n43001028005	πέραν-1	πέραν	G4008	across	across	πέραν	prep	ADV
+n43001028006	τοῦ-1	τοῦ	G3588	the	the	ὁ	det	T-GSM
+n43001028007	Ἰορδάνου-1	Ἰορδάνου	G2446	Jordan	Jordan	Ἰορδάνης	noun	N-GSM
+n43001028008	ὅπου-1	ὅπου	G3699	where	where	ὅπου	adv	ADV
+n43001028009	ἦν-1	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001028010	ὁ-1	ὁ	G3588	-	the one	ὁ	det	T-NSM
+n43001028011	Ἰωάννης-1	Ἰωάννης	G2491	John	John	Ἰωάννης	noun	N-NSM
+n43001028012	βαπτίζων-1	βαπτίζων	G0907	baptizing	baptizing	βαπτίζω	verb	V-PAP-NSM
+n43001029001	Τῇ-1	Τῇ	G3588	On the	the	ὁ	det	T-DSF
+n43001029002	ἐπαύριον-1	ἐπαύριον	G1887	next day	next day	ἐπαύριον	adv	ADV
+n43001029003	βλέπει-1	βλέπει	G0991	he sees	saw	βλέπω	verb	V-PAI-3S
+n43001029004	τὸν-1	τὸν	G3588	-		ὁ	det	T-ASM
+n43001029005	Ἰησοῦν-1	Ἰησοῦν	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-ASM
+n43001029006	ἐρχόμενον-1	ἐρχόμενον	G2064	coming	coming	ἔρχομαι	verb	V-PNP-ASM
+n43001029007	πρὸς-1	πρὸς	G4314	to	toward	πρός	prep	PREP
+n43001029008	αὐτόν-1	αὐτόν	G0846	him	him	αὐτός	pron	P-ASM
+n43001029009	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001029010	λέγει-1	λέγει	G3004	says	said	λέγω	verb	V-PAI-3S
+n43001029011	Ἴδε-1	Ἴδε	G2396	Behold	behold	ἴδε	ptcl	V-2AAM-2S
+n43001029012	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001029013	ἀμνὸς-1	ἀμνὸς	G0286	Lamb	lamb	ἀμνός	noun	N-NSM
+n43001029014	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001029015	θεοῦ-1	θεοῦ	G2316	of God	God	θεός	noun	N-GSM
+n43001029016	ὁ-2	ὁ	G3588	-	the one	ὁ	det	T-NSM
+n43001029017	αἴρων-1	αἴρων	G0142	taking away	takes away	αἴρω	verb	V-PAP-NSM
+n43001029018	τὴν-1	τὴν	G3588	the	the	ὁ	det	T-ASF
+n43001029019	ἁμαρτίαν-1	ἁμαρτίαν	G0266	sin	sin	ἁμαρτία	noun	N-ASF
+n43001029020	τοῦ-2	τοῦ	G3588	of the	the	ὁ	det	T-GSM
+n43001029021	κόσμου-1	κόσμου	G2889	world	world	κόσμος	noun	N-GSM
+n43001030001	οὗτός-1	οὗτός	G3778	He	this	οὗτος	pron	D-NSM
+n43001030002	ἐστιν-1	ἐστιν	G2076	it is	is	εἰμί	verb	V-PAI-3S
+n43001030003	ὑπὲρ-1	ὑπὲρ	G5228	concerning	about	ὑπέρ	prep	PREP
+n43001030004	οὗ-1	οὗ	G3739	whom	whom	ὅς	pron	R-GSM
+n43001030005	ἐγὼ-1	ἐγὼ	G1473	I	I	ἐγώ	pron	P-1NS
+n43001030006	εἶπον-1	εἶπον	G2036	said	said	λέγω	verb	V-2AAI-1S
+n43001030007	Ὀπίσω-1	Ὀπίσω	G3694	After	after	ὀπίσω	prep	ADV
+n43001030008	μου-1	μου	G3450	me	me	ἐγώ	pron	P-1GS
+n43001030009	ἔρχεται-1	ἔρχεται	G2064	comes	comes	ἔρχομαι	verb	V-PNI-3S
+n43001030010	ἀνὴρ-1	ἀνὴρ	G0435	a man	man	ἀνήρ	noun	N-NSM
+n43001030011	ὃς-1	ὃς	G3739	who	who	ὅς	pron	R-NSM
+n43001030012	ἔμπροσθέν-1	ἔμπροσθέν	G1715	precedence	ahead of	ἔμπροσθεν	prep	PREP
+n43001030013	μου-2	μου	G3450	over me	me	ἐγώ	pron	P-1GS
+n43001030014	γέγονεν-1	γέγονεν	G1096	has	ranks	γίνομαι	verb	V-2RAI-3S
+n43001030015	ὅτι-1	ὅτι	G3754	because	because	ὅτι	conj	CONJ
+n43001030016	πρῶτός-1	πρῶτός	G4413	before	before	πρῶτος	adj	A-NSM-S
+n43001030017	μου-3	μου	G3450	me	me	ἐγώ	pron	P-1GS
+n43001030018	ἦν-1	ἦν	G2258	He was	was	εἰμί	verb	V-IAI-3S
+n43001031001	κἀγὼ-1	κἀγὼ	G2504	And I	I	κἀγώ	pron	P-1NS-K
+n43001031002	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001031003	ᾔδειν-1	ᾔδειν	G1492	knew	know	οἶδα	verb	V-2LAI-1S
+n43001031004	αὐτόν-1	αὐτόν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001031005	ἀλλ’-1	ἀλλ	G0235	but	but	ἀλλά	conj	CONJ
+n43001031006	ἵνα-1	ἵνα	G2443	that	that	ἵνα	conj	CONJ
+n43001031007	φανερωθῇ-1	φανερωθῇ	G5319	He might be revealed	revealed	φανερόω	verb	V-APS-3S
+n43001031008	τῷ-1	τῷ	G3588	-		ὁ	det	T-DSM
+n43001031009	Ἰσραὴλ-1	Ἰσραὴλ	G2474	to Israel	Israel	Ἰσραήλ	noun	N-PRI
+n43001031010	διὰ-1	διὰ	G1223	because of	because of	διά	prep	PREP
+n43001031011	τοῦτο-1	τοῦτο	G5124	this	this	οὗτος	pron	D-ASN
+n43001031012	ἦλθον-1	ἦλθον	G2064	came	came	ἔρχομαι	verb	V-2AAI-1S
+n43001031013	ἐγὼ-1	ἐγὼ	G1473	I	I	ἐγώ	pron	P-1NS
+n43001031014	ἐν-1	ἐν	G1722	with	with	ἐν	prep	PREP
+n43001031015	ὕδατι-1	ὕδατι	G5204	water	water	ὕδωρ	noun	N-DSN
+n43001031016	βαπτίζων-1	βαπτίζων	G0907	baptizing	baptizing	βαπτίζω	verb	V-PAP-NSM
+n43001032001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001032002	ἐμαρτύρησεν-1	ἐμαρτύρησεν	G3140	bore witness	testified	μαρτυρέω	verb	V-AAI-3S
+n43001032003	Ἰωάννης-1	Ἰωάννης	G2491	John	John	Ἰωάννης	noun	N-NSM
+n43001032004	λέγων-1	λέγων	G3004	saying	saying	λέγω	verb	V-PAP-NSM
+n43001032005	ὅτι-1	ὅτι	G3754	-		ὅτι	conj	CONJ
+n43001032006	Τεθέαμαι-1	Τεθέαμαι	G2300	I have beheld	saw	θεάομαι	verb	V-RNI-1S
+n43001032007	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-ASN
+n43001032008	πνεῦμα-1	πνεῦμα	G4151	Spirit	Spirit	πνεῦμα	noun	N-ASN
+n43001032009	καταβαῖνον-1	καταβαῖνον	G2597	descending	descending	καταβαίνω	verb	V-PAP-ASN
+n43001032010	ὡς-1	ὡς	G5613	as	like	ὡς	conj	ADV
+n43001032011	περιστερὰν-1	περιστερὰν	G4058	a dove	dove	περιστερά	noun	N-ASF
+n43001032012	ἐξ-1	ἐξ	G1537	out of	from	ἐκ	prep	PREP
+n43001032013	οὐρανοῦ-1	οὐρανοῦ	G3772	heaven	heaven	οὐρανός	noun	N-GSM
+n43001032014	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001032015	ἔμεινεν-1	ἔμεινεν	G3306	it remained	remained	μένω	verb	V-AAI-3S
+n43001032016	ἐπ’-1	ἐπ	G1909	upon	on	ἐπί	prep	PREP
+n43001032017	αὐτόν-1	αὐτόν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001033001	κἀγὼ-1	κἀγὼ	G2504	And I	I	κἀγώ	pron	P-1NS-K
+n43001033002	οὐ-1	οὐ	G3756	not	not	οὐ	adv	PRT-N
+n43001033003	ᾔδειν-1	ᾔδειν	G1492	knew	know	οἶδα	verb	V-2LAI-1S
+n43001033004	αὐτόν-1	αὐτόν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001033005	ἀλλ’-1	ἀλλ	G0235	but	but	ἀλλά	conj	CONJ
+n43001033006	ὁ-1	ὁ	G3588	the [One]	the one	ὁ	det	T-NSM
+n43001033007	πέμψας-1	πέμψας	G3992	having sent	sent	πέμπω	verb	V-AAP-NSM
+n43001033008	με-1	με	G3165	me	me	ἐγώ	pron	P-1AS
+n43001033009	βαπτίζειν-1	βαπτίζειν	G0907	to baptize	baptize	βαπτίζω	verb	V-PAN
+n43001033010	ἐν-1	ἐν	G1722	with	with	ἐν	prep	PREP
+n43001033011	ὕδατι-1	ὕδατι	G5204	water	water	ὕδωρ	noun	N-DSN
+n43001033012	ἐκεῖνός-1	ἐκεῖνός	G1565	He	he	ἐκεῖνος	pron	D-NSM
+n43001033013	μοι-1	μοι	G3427	to me	me	ἐγώ	pron	P-1DS
+n43001033014	εἶπεν-1	εἶπεν	G2036	said	said	λέγω	verb	V-2AAI-3S
+n43001033015	Ἐφ’-1	Ἐφ	G1909	Upon	on	ἐπί	prep	PREP
+n43001033016	ὃν-1	ὃν	G3739	whom	whom	ὅς	pron	R-ASM
+n43001033017	ἂν-1	ἂν	G0302	-	*	ἄν	ptcl	PRT
+n43001033018	ἴδῃς-1	ἴδῃς	G3708	you shall see	see	ὁράω	verb	V-2AAS-2S
+n43001033019	τὸ-1	τὸ	G3588	the	the	ὁ	det	T-ASN
+n43001033020	πνεῦμα-1	πνεῦμα	G4151	Spirit	Spirit	πνεῦμα	noun	N-ASN
+n43001033021	καταβαῖνον-1	καταβαῖνον	G2597	descending	descending	καταβαίνω	verb	V-PAP-ASN
+n43001033022	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001033023	μένον-1	μένον	G3306	abiding	remain	μένω	verb	V-PAP-ASN
+n43001033024	ἐπ’-1	ἐπ	G1909	on	upon	ἐπί	prep	PREP
+n43001033025	αὐτόν-2	αὐτόν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001033026	οὗτός-1	οὗτός	G3778	He	this	οὗτος	pron	D-NSM
+n43001033027	ἐστιν-1	ἐστιν	G2076	is	is	εἰμί	verb	V-PAI-3S
+n43001033028	ὁ-2	ὁ	G3588	the [One]	the	ὁ	det	T-NSM
+n43001033029	βαπτίζων-1	βαπτίζων	G0907	baptizing	baptizes	βαπτίζω	verb	V-PAP-NSM
+n43001033030	ἐν-2	ἐν	G1722	with	with	ἐν	prep	PREP
+n43001033031	πνεύματι-1	πνεύματι	G4151	[the] Spirit	Spirit	πνεῦμα	noun	N-DSN
+n43001033032	ἁγίῳ-1	ἁγίῳ	G0040	Holy	Holy	ἅγιος	adj	A-DSN
+n43001034001	κἀγὼ-1	κἀγὼ	G2504	And I	and I	κἀγώ	pron	P-1NS-K
+n43001034002	ἑώρακα-1	ἑώρακα	G3708	have seen	seen	ὁράω	verb	V-RAI-1S-ATT
+n43001034003	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001034004	μεμαρτύρηκα-1	μεμαρτύρηκα	G3140	have borne witness	testified	μαρτυρέω	verb	V-RAI-1S
+n43001034005	ὅτι-1	ὅτι	G3754	that	that	ὅτι	conj	CONJ
+n43001034006	οὗτός-1	οὗτός	G3778	this	this	οὗτος	pron	D-NSM
+n43001034007	ἐστιν-1	ἐστιν	G2076	is	is	εἰμί	verb	V-PAI-3S
+n43001034008	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001034009	ἐκλεκτὸς-1	ἐκλεκτὸς	G1588		chosen one	ἐκλεκτός	adj	A-NSM
+n43001034010	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001034011	θεοῦ-1	θεοῦ	G2316	of God	God	θεός	noun	N-GSM
+n43001035001	Τῇ-1	Τῇ	G3588	On the	the	ὁ	det	T-DSF
+n43001035002	ἐπαύριον-1	ἐπαύριον	G1887	next day	next day	ἐπαύριον	adv	ADV
+n43001035003	πάλιν-1	πάλιν	G3825	again	again	πάλιν	adv	ADV
+n43001035004	εἱστήκει-1	εἱστήκει	G2476	was standing	standing	ἵστημι	verb	V-LAI-3S
+n43001035005	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001035006	Ἰωάννης-1	Ἰωάννης	G2491	John	John	Ἰωάννης	noun	N-NSM
+n43001035007	καὶ-1	καὶ	G2532	and	with	καί	conj	CONJ
+n43001035008	ἐκ-1	ἐκ	G1537	of	of	ἐκ	prep	PREP
+n43001035009	τῶν-1	τῶν	G3588	the	the	ὁ	det	T-GPM
+n43001035010	μαθητῶν-1	μαθητῶν	G3101	disciples	disciples	μαθητής	noun	N-GPM
+n43001035011	αὐτοῦ-1	αὐτοῦ	G0846	of him	his	αὐτός	pron	P-GSM
+n43001035012	δύο-1	δύο	G1417	two	two	δύο	num	A-NUI
+n43001036001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001036002	ἐμβλέψας-1	ἐμβλέψας	G1689	having looked at	saw	ἐμβλέπω	verb	V-AAP-NSM
+n43001036003	τῷ-1	τῷ	G3588	-		ὁ	det	T-DSM
+n43001036004	Ἰησοῦ-1	Ἰησοῦ	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-DSM
+n43001036005	περιπατοῦντι-1	περιπατοῦντι	G4043	walking	passing by	περιπατέω	verb	V-PAP-DSM
+n43001036006	λέγει-1	λέγει	G3004	he says	said	λέγω	verb	V-PAI-3S
+n43001036007	Ἴδε-1	Ἴδε	G2396	Behold	look	ἴδε	ptcl	V-2AAM-2S
+n43001036008	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001036009	ἀμνὸς-1	ἀμνὸς	G0286	Lamb	lamb	ἀμνός	noun	N-NSM
+n43001036010	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001036011	θεοῦ-1	θεοῦ	G2316	of God	God	θεός	noun	N-GSM
+n43001037001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001037002	ἤκουσαν-1	ἤκουσαν	G0191	heard	heard	ἀκούω	verb	V-AAI-3P
+n43001037003	οἱ-1	οἱ	G3588	the	the	ὁ	det	T-NPM
+n43001037004	δύο-1	δύο	G1417	two	two	δύο	num	A-NUI
+n43001037005	μαθηταὶ-1	μαθηταὶ	G3101	disciples	disciples	μαθητής	noun	N-NPM
+n43001037006	αὐτοῦ-1	αὐτοῦ	G0846	him	him	αὐτός	pron	P-GSM
+n43001037007	λαλοῦντος-1	λαλοῦντος	G2980	speaking	say	λαλέω	verb	V-PAP-GSM
+n43001037008	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001037009	ἠκολούθησαν-1	ἠκολούθησαν	G0190	followed	followed	ἀκολουθέω	verb	V-AAI-3P
+n43001037010	τῷ-1	τῷ	G3588	-		ὁ	det	T-DSM
+n43001037011	Ἰησοῦ-1	Ἰησοῦ	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-DSM
+n43001038001	στραφεὶς-1	στραφεὶς	G4762	Having turned	turned	στρέφω	verb	V-2APP-NSM
+n43001038002	δὲ-1	δὲ	G1161	then	and	δέ	conj	CONJ
+n43001038003	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001038004	Ἰησοῦς-1	Ἰησοῦς	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-NSM
+n43001038005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001038006	θεασάμενος-1	θεασάμενος	G2300	having beheld	saw	θεάομαι	verb	V-ADP-NSM
+n43001038007	αὐτοὺς-1	αὐτοὺς	G0848	them	them	ἑαυτοῦ	pron	P-APM
+n43001038008	ἀκολουθοῦντας-1	ἀκολουθοῦντας	G0190	following	following	ἀκολουθέω	verb	V-PAP-APM
+n43001038009	λέγει-1	λέγει	G3004	He says	said	λέγω	verb	V-PAI-3S
+n43001038010	αὐτοῖς-1	αὐτοῖς	G0846	to them	them	αὐτός	pron	P-DPM
+n43001038011	Τί-1	Τί	G5101	What	what	τίς	pron	I-ASN
+n43001038012	ζητεῖτε-1	ζητεῖτε	G2212	seek you	seek	ζητέω	verb	V-PAI-2P
+n43001038013	οἱ-1	οἱ	G3588	-	they	ὁ	det	T-NPM
+n43001038014	δὲ-2	δὲ	G1161	And	and	δέ	conj	CONJ
+n43001038015	εἶπαν-1	εἶπαν	G2036	they said	said	λέγω	verb	V-2AAI-3P
+n43001038016	αὐτῷ-1	αὐτῷ	G0846	to Him	him	αὐτός	pron	P-DSM
+n43001038017	Ῥαββί-1	Ῥαββί	G4461	Rabbi	rabbi	ῥαββί	noun	HEB
+n43001038018	ὃ-1	ὃ	G3739	which	which	ὅς	pron	R-NSN
+n43001038019	λέγεται-1	λέγεται	G3004	is to say	means	λέγω	verb	V-PPI-3S
+n43001038020	μεθερμηνευόμενον-1	μεθερμηνευόμενον	G3177	being translated	translated	μεθερμηνεύω	verb	V-PPP-NSN
+n43001038021	Διδάσκαλε-1	Διδάσκαλε	G1320	Teacher	teacher	διδάσκαλος	noun	N-VSM
+n43001038022	ποῦ-1	ποῦ	G4226	where	where	ποῦ	adv	ADV-I
+n43001038023	μένεις-1	μένεις	G3306	are You staying	staying	μένω	verb	V-PAI-2S
+n43001039001	λέγει-1	λέγει	G3004	He says	said	λέγω	verb	V-PAI-3S
+n43001039002	αὐτοῖς-1	αὐτοῖς	G0846	to them	them	αὐτός	pron	P-DPM
+n43001039003	Ἔρχεσθε-1	Ἔρχεσθε	G2064	Come	come	ἔρχομαι	verb	V-PNM-2P
+n43001039004	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001039005	ὄψεσθε-1	ὄψεσθε	G3708	you will see	see	ὁράω	verb	V-FDI-2P
+n43001039006	ἦλθαν-1	ἦλθαν	G2064	They went	came	ἔρχομαι	verb	V-2AAI-3P
+n43001039007	οὖν-1	οὖν	G3767	therefore	so	οὖν	conj	CONJ
+n43001039008	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001039009	εἶδαν-1	εἶδαν	G3708	saw	saw	ὁράω	verb	V-2AAI-3P
+n43001039010	ποῦ-1	ποῦ	G4226	where	where	ποῦ	adv	ADV
+n43001039011	μένει-1	μένει	G3306	He abides	staying	μένω	verb	V-PAI-3S
+n43001039012	καὶ-3	καὶ	G2532	and	and	καί	conj	CONJ
+n43001039013	παρ’-1	παρ	G3844	with	with	παρά	prep	PREP
+n43001039014	αὐτῷ-1	αὐτῷ	G0846	Him	him	αὐτός	pron	P-DSM
+n43001039015	ἔμειναν-1	ἔμειναν	G3306	they stayed	stayed	μένω	verb	V-AAI-3P
+n43001039016	τὴν-1	τὴν	G3588	the		ὁ	det	T-ASF
+n43001039017	ἡμέραν-1	ἡμέραν	G2250	day	day	ἡμέρα	noun	N-ASF
+n43001039018	ἐκείνην-1	ἐκείνην	G1565	that	that	ἐκεῖνος	pron	D-ASF
+n43001039019	ὥρα-1	ὥρα	G5610	[The] hour	hour	ὥρα	noun	N-NSF
+n43001039020	ἦν-1	ἦν	G2258	was	was	εἰμί	verb	V-IAI-3S
+n43001039021	ὡς-1	ὡς	G5613	about	about	ὡς	prep	ADV
+n43001039022	δεκάτη-1	δεκάτη	G1182	[the] tenth	tenth	δέκατος	adj	A-NSF
+n43001040001	ἦν-1	ἦν	G2258	Was	was	εἰμί	verb	V-IAI-3S
+n43001040002	Ἀνδρέας-1	Ἀνδρέας	G0406	Andrew	Andrew	Ἀνδρέας	noun	N-NSM
+n43001040003	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001040004	ἀδελφὸς-1	ἀδελφὸς	G0080	brother	brother	ἀδελφός	noun	N-NSM
+n43001040005	Σίμωνος-1	Σίμωνος	G4613	of Simon	Simon	Σίμων	noun	N-GSM
+n43001040006	Πέτρου-1	Πέτρου	G4074	Peter	Peter’s	Πέτρος	noun	N-GSM
+n43001040007	εἷς-1	εἷς	G1520	one	one	εἷς	adj	A-NSM
+n43001040008	ἐκ-1	ἐκ	G1537	of	of	ἐκ	prep	PREP
+n43001040009	τῶν-1	τῶν	G3588	the	the	ὁ	det	T-GPM
+n43001040010	δύο-1	δύο	G1417	two	two	δύο	num	A-NUI
+n43001040011	τῶν-2	τῶν	G3588	-		ὁ	det	T-GPM
+n43001040012	ἀκουσάντων-1	ἀκουσάντων	G0191	having heard	heard	ἀκούω	verb	V-AAP-GPM
+n43001040013	παρὰ-1	παρὰ	G3844	from	from	παρά	prep	PREP
+n43001040014	Ἰωάννου-1	Ἰωάννου	G2491	John	John	Ἰωάννης	noun	N-GSM
+n43001040015	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001040016	ἀκολουθησάντων-1	ἀκολουθησάντων	G0190	having followed	followed	ἀκολουθέω	verb	V-AAP-GPM
+n43001040017	αὐτῷ-1	αὐτῷ	G0846	Him	him	αὐτός	pron	P-DSM
+n43001041001	εὑρίσκει-1	εὑρίσκει	G2147	Finds	found	εὑρίσκω	verb	V-PAI-3S
+n43001041002	οὗτος-1	οὗτος	G3778	he	he	οὗτος	pron	D-NSM
+n43001041003	πρῶτον-1	πρῶτον	G4412	first	first	πρῶτος	adj	ADV-S
+n43001041004	τὸν-1	τὸν	G3588	the		ὁ	det	T-ASM
+n43001041005	ἀδελφὸν-1	ἀδελφὸν	G0080	brother	brother	ἀδελφός	noun	N-ASM
+n43001041006	τὸν-2	τὸν	G3588	-	his	ὁ	det	T-ASM
+n43001041007	ἴδιον-1	ἴδιον	G2398	own	his own	ἴδιος	adj	A-ASM
+n43001041008	Σίμωνα-1	Σίμωνα	G4613	Simon	Simon	Σίμων	noun	N-ASM
+n43001041009	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001041010	λέγει-1	λέγει	G3004	he says	said	λέγω	verb	V-PAI-3S
+n43001041011	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001041012	Εὑρήκαμεν-1	Εὑρήκαμεν	G2147	We have found	found	εὑρίσκω	verb	V-RAI-1P
+n43001041013	τὸν-3	τὸν	G3588	the	the	ὁ	det	T-ASM
+n43001041014	Μεσσίαν-1	Μεσσίαν	G3323	Messiah	Messiah	Μεσσίας	noun	N-ASM
+n43001041015	ὅ-1	ὅ	G3739	which	which	ὅς	pron	R-NSN
+n43001041016	ἐστιν-1	ἐστιν	G2076	is	is	εἰμί	verb	V-PAI-3S
+n43001041017	μεθερμηνευόμενον-1	μεθερμηνευόμενον	G3177	translated	translated	μεθερμηνεύω	verb	V-PPP-NSN
+n43001041018	χριστός-1	χριστός	G5547	Christ	Christ	Χριστός	noun	N-NSM
+n43001042001	ἤγαγεν-1	ἤγαγεν	G0071	He led	brought	ἄγω	verb	V-2AAI-3S
+n43001042002	αὐτὸν-1	αὐτὸν	G0846	him	him	αὐτός	pron	P-ASM
+n43001042003	πρὸς-1	πρὸς	G4314	to	to	πρός	prep	PREP
+n43001042004	τὸν-1	τὸν	G3588	-		ὁ	det	T-ASM
+n43001042005	Ἰησοῦν-1	Ἰησοῦν	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-ASM
+n43001042006	ἐμβλέψας-1	ἐμβλέψας	G1689	Having looked at	looked at	ἐμβλέπω	verb	V-AAP-NSM
+n43001042007	αὐτῷ-1	αὐτῷ	G0846	him	him	αὐτός	pron	P-DSM
+n43001042008	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001042009	Ἰησοῦς-1	Ἰησοῦς	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-NSM
+n43001042010	εἶπεν-1	εἶπεν	G2036	said	said	λέγω	verb	V-2AAI-3S
+n43001042011	Σὺ-1	Σὺ	G4771	You	you	σύ	pron	P-2NS
+n43001042012	εἶ-1	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001042013	Σίμων-1	Σίμων	G4613	Simon	Simon	Σίμων	noun	N-NSM
+n43001042014	ὁ-2	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001042015	υἱὸς-1	υἱὸς	G5207	son	son	υἱός	noun	N-NSM
+n43001042016	Ἰωάννου-1	Ἰωάννου	G2491	of John	John	Ἰωάννης	noun	N-GSM
+n43001042017	σὺ-1	σὺ	G4771	You	you	σύ	pron	P-2NS
+n43001042018	κληθήσῃ-1	κληθήσῃ	G2564	will be called	called	καλέω	verb	V-FPI-2S
+n43001042019	Κηφᾶς-1	Κηφᾶς	G2786	Cephas	Cephas	Κηφᾶς	noun	N-NSM
+n43001042020	ὃ-1	ὃ	G3739	which	which	ὅς	pron	R-NSN
+n43001042021	ἑρμηνεύεται-1	ἑρμηνεύεται	G2059	means	translated	ἑρμηνεύω	verb	V-PPI-3S
+n43001042022	Πέτρος-1	Πέτρος	G4074	Peter	Peter	Πέτρος	noun	N-NSM
+n43001043001	Τῇ-1	Τῇ	G3588	On the	the	ὁ	det	T-DSF
+n43001043002	ἐπαύριον-1	ἐπαύριον	G1887	next day	next day	ἐπαύριον	adv	ADV
+n43001043003	ἠθέλησεν-1	ἠθέλησεν	G2309	He desired	decided	θέλω	verb	V-AAI-3S
+n43001043004	ἐξελθεῖν-1	ἐξελθεῖν	G1831	to go forth	go	ἐξέρχομαι	verb	V-2AAN
+n43001043005	εἰς-1	εἰς	G1519	into	for	εἰς	prep	PREP
+n43001043006	τὴν-1	τὴν	G3588	-		ὁ	det	T-ASF
+n43001043007	Γαλιλαίαν-1	Γαλιλαίαν	G1056	Galilee	Galilee	Γαλιλαία	noun	N-ASF
+n43001043008	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001043009	εὑρίσκει-1	εὑρίσκει	G2147	He finds	found	εὑρίσκω	verb	V-PAI-3S
+n43001043010	Φίλιππον-1	Φίλιππον	G5376	Philip	Philip	Φίλιππος	noun	N-ASM
+n43001043011	καὶ-2	καὶ	G2532	And	and	καί	conj	CONJ
+n43001043012	λέγει-1	λέγει	G3004	says	said	λέγω	verb	V-PAI-3S
+n43001043013	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001043014	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001043015	Ἰησοῦς-1	Ἰησοῦς	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-NSM
+n43001043016	Ἀκολούθει-1	Ἀκολούθει	G0190	Follow	follow	ἀκολουθέω	verb	V-PAM-2S
+n43001043017	μοι-1	μοι	G3427	Me	me	ἐγώ	pron	P-1DS
+n43001044001	ἦν-1	ἦν	G2258	Was	was	εἰμί	verb	V-IAI-3S
+n43001044002	δὲ-1	δὲ	G1161	now	now	δέ	conj	CONJ
+n43001044003	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001044004	Φίλιππος-1	Φίλιππος	G5376	Philip	Philip	Φίλιππος	noun	N-NSM
+n43001044005	ἀπὸ-1	ἀπὸ	G0575	from	from	ἀπό	prep	PREP
+n43001044006	Βηθσαϊδά-1	Βηθσαϊδά	G0966	Bethsaida	Bethsaida	Βηθσαϊδά	noun	N-PRI
+n43001044007	ἐκ-1	ἐκ	G1537	from	from	ἐκ	prep	PREP
+n43001044008	τῆς-1	τῆς	G3588	the	the	ὁ	det	T-GSF
+n43001044009	πόλεως-1	πόλεως	G4172	city	city	πόλις	noun	N-GSF
+n43001044010	Ἀνδρέου-1	Ἀνδρέου	G0406	of Andrew	Andrew	Ἀνδρέας	noun	N-GSM
+n43001044011	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001044012	Πέτρου-1	Πέτρου	G4074	Peter	Peter	Πέτρος	noun	N-GSM
+n43001045001	εὑρίσκει-1	εὑρίσκει	G2147	Finds	found	εὑρίσκω	verb	V-PAI-3S
+n43001045002	Φίλιππος-1	Φίλιππος	G5376	Philip	Philip	Φίλιππος	noun	N-NSM
+n43001045003	τὸν-1	τὸν	G3588	-		ὁ	det	T-ASM
+n43001045004	Ναθαναὴλ-1	Ναθαναὴλ	G3482	Nathanael	Nathanael	Ναθαναήλ	noun	N-PRI
+n43001045005	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001045006	λέγει-1	λέγει	G3004	says	said	λέγω	verb	V-PAI-3S
+n43001045007	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001045008	Ὃν-1	Ὃν	G3739	[Him] whom	whom	ὅς	pron	R-ASM
+n43001045009	ἔγραψεν-1	ἔγραψεν	G1125	wrote of	wrote	γράφω	verb	V-AAI-3S
+n43001045010	Μωϋσῆς-1	Μωϋσῆς	G3475	Moses	Moses	Μωϋσῆς	noun	N-NSM
+n43001045011	ἐν-1	ἐν	G1722	in	in	ἐν	prep	PREP
+n43001045012	τῷ-1	τῷ	G3588	the	the	ὁ	det	T-DSM
+n43001045013	νόμῳ-1	νόμῳ	G3551	Law	law	νόμος	noun	N-DSM
+n43001045014	καὶ-2	καὶ	G2532	also	and	καί	conj	CONJ
+n43001045015	οἱ-1	οἱ	G3588	the	the	ὁ	det	T-NPM
+n43001045016	προφῆται-1	προφῆται	G4396	prophets	prophets	προφήτης	noun	N-NPM
+n43001045017	εὑρήκαμεν-1	εὑρήκαμεν	G2147	we have found	found	εὑρίσκω	verb	V-RAI-1P
+n43001045018	Ἰησοῦν-1	Ἰησοῦν	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-ASM
+n43001045019	υἱὸν-1	υἱὸν	G5207	son	son	υἱός	noun	N-ASM
+n43001045020	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001045021	Ἰωσὴφ-1	Ἰωσὴφ	G2501	of Joseph	Joseph	Ἰωσήφ	noun	N-PRI
+n43001045022	τὸν-2	τὸν	G3588	-		ὁ	det	T-ASM
+n43001045023	ἀπὸ-1	ἀπὸ	G0575	of	of	ἀπό	prep	PREP
+n43001045024	Ναζαρέτ-1	Ναζαρέτ	G3478	Nazareth	Nazareth	Ναζαρέτ	noun	N-PRI
+n43001046001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001046002	εἶπεν-1	εἶπεν	G2036	said	said	λέγω	verb	V-2AAI-3S
+n43001046003	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001046004	Ναθαναήλ-1	Ναθαναήλ	G3482	Nathanael	Nathanael	Ναθαναήλ	noun	N-PRI
+n43001046005	Ἐκ-1	Ἐκ	G1537	Out of	out of	ἐκ	prep	PREP
+n43001046006	Ναζαρὲτ-1	Ναζαρὲτ	G3478	Nazareth	Nazareth	Ναζαρέτ	noun	N-PRI
+n43001046007	δύναταί-1	δύναταί	G1410	is able	can	δύναμαι	verb	V-PNI-3S
+n43001046008	τι-1	τι	G5100	any	anything	τις	pron	X-NSN
+n43001046009	ἀγαθὸν-1	ἀγαθὸν	G0018	good thing	good	ἀγαθός	adj	A-NSN
+n43001046010	εἶναι-1	εἶναι	G1511	to be	come	εἰμί	verb	V-PAN
+n43001046011	λέγει-1	λέγει	G3004	Says	said	λέγω	verb	V-PAI-3S
+n43001046012	αὐτῷ-2	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001046013	ὁ-1	ὁ	G3588	-		ὁ	det	T-NSM
+n43001046014	Φίλιππος-1	Φίλιππος	G5376	Philip	Philip	Φίλιππος	noun	N-NSM
+n43001046015	Ἔρχου-1	Ἔρχου	G2064	Come	come	ἔρχομαι	verb	V-PNM-2S
+n43001046016	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001046017	ἴδε-1	ἴδε	G3708	see	see	ὁράω	verb	V-2AAM-2S
+n43001047001	εἶδεν-1	εἶδεν	G3708	Saw	saw	ὁράω	verb	V-2AAI-3S
+n43001047002	ὁ-1	ὁ	G3588			ὁ	det	T-NSM
+n43001047003	Ἰησοῦς-1	Ἰησοῦς	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-NSM
+n43001047004	τὸν-1	τὸν	G3588	-		ὁ	det	T-ASM
+n43001047005	Ναθαναὴλ-1	Ναθαναὴλ	G3482	Nathanael	Nathanael	Ναθαναήλ	noun	N-PRI
+n43001047006	ἐρχόμενον-1	ἐρχόμενον	G2064	coming	coming	ἔρχομαι	verb	V-PNP-ASM
+n43001047007	πρὸς-1	πρὸς	G4314	to	toward	πρός	prep	PREP
+n43001047008	αὐτὸν-1	αὐτὸν	G0846	Him	him	αὐτός	pron	P-ASM
+n43001047009	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001047010	λέγει-1	λέγει	G3004	He says	said	λέγω	verb	V-PAI-3S
+n43001047011	περὶ-1	περὶ	G4012	concerning	of	περί	prep	PREP
+n43001047012	αὐτοῦ-1	αὐτοῦ	G0846	him	him	αὐτός	pron	P-GSM
+n43001047013	Ἴδε-1	Ἴδε	G2396	Behold	behold	ἴδε	ptcl	V-2AAM-2S
+n43001047014	ἀληθῶς-1	ἀληθῶς	G0230	truly	indeed	ἀληθῶς	adv	ADV
+n43001047015	Ἰσραηλίτης-1	Ἰσραηλίτης	G2475	an Israelite	Israelite	Ἰσραηλίτης	noun	N-NSM
+n43001047016	ἐν-1	ἐν	G1722	in	in	ἐν	prep	PREP
+n43001047017	ᾧ-1	ᾧ	G3739	whom	whom	ὅς	pron	R-DSM
+n43001047018	δόλος-1	δόλος	G1388	deceit	deceit	δόλος	noun	N-NSM
+n43001047019	οὐ-1	οὐ	G3756	not	no	οὐ	adv	PRT-N
+n43001047020	ἔστιν-1	ἔστιν	G2076	there is	is	εἰμί	verb	V-PAI-3S
+n43001048001	λέγει-1	λέγει	G3004	Says	said	λέγω	verb	V-PAI-3S
+n43001048002	αὐτῷ-1	αὐτῷ	G0846	to Him	him	αὐτός	pron	P-DSM
+n43001048003	Ναθαναήλ-1	Ναθαναήλ	G3482	Nathanael	Nathanael	Ναθαναήλ	noun	N-PRI
+n43001048004	Πόθεν-1	Πόθεν	G4159	From where	how	πόθεν	adv	ADV-I
+n43001048005	με-1	με	G3165	me	me	ἐγώ	pron	P-1AS
+n43001048006	γινώσκεις-1	γινώσκεις	G1097	know You	know	γινώσκω	verb	V-PAI-2S
+n43001048007	ἀπεκρίθη-1	ἀπεκρίθη	G0611	Answered	answered	ἀποκρίνομαι	verb	V-ADI-3S
+n43001048008	Ἰησοῦς-1	Ἰησοῦς	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-NSM
+n43001048009	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001048010	εἶπεν-1	εἶπεν	G2036	said	said	λέγω	verb	V-2AAI-3S
+n43001048011	αὐτῷ-2	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001048012	Πρὸ-1	Πρὸ	G4253	Before	before	πρό	prep	PREP
+n43001048013	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001048014	σε-1	σε	G4571	you	you	σύ	pron	P-2AS
+n43001048015	Φίλιππον-1	Φίλιππον	G5376	Philip	Philip	Φίλιππος	noun	N-ASM
+n43001048016	φωνῆσαι-1	φωνῆσαι	G5455	calling	called	φωνέω	verb	V-AAN
+n43001048017	ὄντα-1	ὄντα	G5607	being	were	εἰμί	verb	V-PAP-ASM
+n43001048018	ὑπὸ-1	ὑπὸ	G5259	under	under	ὑπό	prep	PREP
+n43001048019	τὴν-1	τὴν	G3588	the	the	ὁ	det	T-ASF
+n43001048020	συκῆν-1	συκῆν	G4808	fig tree	fig tree	συκῆ	noun	N-ASF
+n43001048021	εἶδόν-1	εἶδόν	G3708	I saw	saw	ὁράω	verb	V-2AAI-1S
+n43001048022	σε-2	σε	G4571	you	you	σύ	pron	P-2AS
+n43001049001	ἀπεκρίθη-1	ἀπεκρίθη	G0611	Answered	answered	ἀποκρίνομαι	verb	V-ADI-3S
+n43001049002	αὐτῷ-1	αὐτῷ	G0846	Him	him	αὐτός	pron	P-DSM
+n43001049003	Ναθαναήλ-1	Ναθαναήλ	G3482	Nathanael	Nathanael	Ναθαναήλ	noun	N-PRI
+n43001049004	Ῥαββί-1	Ῥαββί	G4461	Rabbi	rabbi	ῥαββί	noun	HEB
+n43001049005	σὺ-1	σὺ	G4771	You	you	σύ	pron	P-2NS
+n43001049006	εἶ-1	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001049007	ὁ-1	ὁ	G3588	the	the	ὁ	det	T-NSM
+n43001049008	υἱὸς-1	υἱὸς	G5207	Son	son	υἱός	noun	N-NSM
+n43001049009	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001049010	θεοῦ-1	θεοῦ	G2316	of God	God	θεός	noun	N-GSM
+n43001049011	σὺ-2	σὺ	G4771	You	you	σύ	pron	P-2NS
+n43001049012	βασιλεὺς-1	βασιλεὺς	G0935	King	king	βασιλεύς	noun	N-NSM
+n43001049013	εἶ-2	εἶ	G1488	are	are	εἰμί	verb	V-PAI-2S
+n43001049014	τοῦ-2	τοῦ	G3588	-	the	ὁ	det	T-GSM
+n43001049015	Ἰσραήλ-1	Ἰσραήλ	G2474	of Israel	Israel	Ἰσραήλ	noun	N-PRI
+n43001050001	ἀπεκρίθη-1	ἀπεκρίθη	G0611	Answered	answered	ἀποκρίνομαι	verb	V-ADI-3S
+n43001050002	Ἰησοῦς-1	Ἰησοῦς	G2424	Jesus	Jesus	Ἰησοῦς	noun	N-NSM
+n43001050003	καὶ-1	καὶ	G2532	and	and	καί	conj	CONJ
+n43001050004	εἶπεν-1	εἶπεν	G2036	said	said	λέγω	verb	V-2AAI-3S
+n43001050005	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001050006	Ὅτι-1	Ὅτι	G3754	Because	because	ὅτι	conj	CONJ
+n43001050007	εἶπόν-1	εἶπόν	G2036	I said	said	λέγω	verb	V-2AAI-1S
+n43001050008	σοι-1	σοι	G4671	to you	you	σύ	pron	P-2DS
+n43001050009	ὅτι-1	ὅτι	G3754	that	that	ὅτι	conj	CONJ
+n43001050010	εἶδόν-1	εἶδόν	G3708	I saw	saw	ὁράω	verb	V-2AAI-1S
+n43001050011	σε-1	σε	G4571	you	you	σύ	pron	P-2AS
+n43001050012	ὑποκάτω-1	ὑποκάτω	G5270	under	under	ὑποκάτω	prep	ADV
+n43001050013	τῆς-1	τῆς	G3588	the	the	ὁ	det	T-GSF
+n43001050014	συκῆς-1	συκῆς	G4808	fig tree	fig tree	συκῆ	noun	N-GSF
+n43001050015	πιστεύεις-1	πιστεύεις	G4100	believe you	believe	πιστεύω	verb	V-PAI-2S
+n43001050016	μείζω-1	μείζω	G3187	Greater things	greater	μέγας	adj	A-APN-C
+n43001050017	τούτων-1	τούτων	G5130	than these	these	οὗτος	pron	D-GPN
+n43001050018	ὄψῃ-1	ὄψῃ	G3708	You will see	see	ὁράω	verb	V-FDI-2S
+n43001051001	καὶ-1	καὶ	G2532	And	and	καί	conj	CONJ
+n43001051002	λέγει-1	λέγει	G3004	He says	said	λέγω	verb	V-PAI-3S
+n43001051003	αὐτῷ-1	αὐτῷ	G0846	to him	him	αὐτός	pron	P-DSM
+n43001051004	Ἀμὴν-1	Ἀμὴν	G0281	Truly	truly	ἀμήν	ptcl	HEB
+n43001051005	ἀμὴν-1	ἀμὴν	G0281	truly	truly	ἀμήν	ptcl	HEB
+n43001051006	λέγω-1	λέγω	G3004	I say	say	λέγω	verb	V-PAI-1S
+n43001051007	ὑμῖν-1	ὑμῖν	G5213	to all of you	you	σύ	pron	P-2DP
+n43001051008	ὄψεσθε-1	ὄψεσθε	G3708	you will see	see	ὁράω	verb	V-FDI-2P
+n43001051009	τὸν-1	τὸν	G3588	the	the	ὁ	det	T-ASM
+n43001051010	οὐρανὸν-1	οὐρανὸν	G3772	heaven	heaven	οὐρανός	noun	N-ASM
+n43001051011	ἀνεῳγότα-1	ἀνεῳγότα	G0455	opened	opened	ἀνοίγω	verb	V-2RAP-ASM
+n43001051012	καὶ-2	καὶ	G2532	and	and	καί	conj	CONJ
+n43001051013	τοὺς-1	τοὺς	G3588	the	the	ὁ	det	T-APM
+n43001051014	ἀγγέλους-1	ἀγγέλους	G0032	angels	angels	ἄγγελος	noun	N-APM
+n43001051015	τοῦ-1	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001051016	θεοῦ-1	θεοῦ	G2316	of God	God	θεός	noun	N-GSM
+n43001051017	ἀναβαίνοντας-1	ἀναβαίνοντας	G0305	ascending	ascending	ἀναβαίνω	verb	V-PAP-APM
+n43001051018	καὶ-3	καὶ	G2532	and	and	καί	conj	CONJ
+n43001051019	καταβαίνοντας-1	καταβαίνοντας	G2597	descending	descending	καταβαίνω	verb	V-PAP-APM
+n43001051020	ἐπὶ-1	ἐπὶ	G1909	on	on	ἐπί	prep	PREP
+n43001051021	τὸν-2	τὸν	G3588	the	the	ὁ	det	T-ASM
+n43001051022	υἱὸν-1	υἱὸν	G5207	Son	son	υἱός	noun	N-ASM
+n43001051023	τοῦ-2	τοῦ	G3588	-		ὁ	det	T-GSM
+n43001051024	ἀνθρώπου-1	ἀνθρώπου	G0444	of Man	man	ἄνθρωπος	noun	N-GSM

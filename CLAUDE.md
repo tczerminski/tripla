@@ -1,0 +1,42 @@
+# Tripla: John 1:1-18 in columns
+
+A reader for learning Koine Greek, inspired by Origen's Hexapla. The name is Greek τριπλᾶ, "threefold", after its three columns.
+Reply to the author in Polish. Documentation is in English.
+Show code in the conversation only when the author asks for it.
+
+## Status
+A working mockup in a single file, `index.html`: plain HTML, CSS and JS, with no dependencies except Google Fonts.
+
+## The author's decisions
+- Exactly three columns: Greek, a chosen language (Polish or English), the author's own translation.
+- The look is approved; don't change it without asking: ecru like a page of an old book, sepia, rubric red, the Cardo typeface. One light palette, in dark mode too.
+- Pointing at a word highlights its counterpart and draws a thread to it.
+- The translation is hidden by default except for verse 1, and meanings are turned on separately. The app must not give hints before the author's own attempt.
+
+## Data and licences
+| File in `data/` | Source | Licence |
+|---|---|---|
+| nestle1904-jan1.tsv | github.com/biblicalhumanities/Nestle1904 (morph) | text in the public domain; check the repository for the licence of the parsing |
+| ubg-jan1.txt | Uwspółcześniona Biblia Gdańska, (c) 2018 Fundacja Wrota Nadziei; file from github.com/scrollmapper/bible_databases | CC BY-ND 4.0: don't change words or punctuation, keep the notice |
+| bsb-jan1.tsv | Berean Standard Bible | public domain |
+| bsb-powiazania-jan1.json, sblgnt-jan1.tsv | github.com/Clear-Bible/Alignments | CC BY 4.0, credit the source |
+| ubg-powiazania-jan1.txt | made by Claude, not checked by the teacher | - |
+
+The Biblia Warszawska and the NIV are under copyright. Don't put their text in the code or download it from websites.
+Possible routes: the publisher's permission, API.Bible (NIV, non-commercial), or text the user pastes into their own browser.
+
+## Data model
+Greek is the axis. `T[v]` has `gr`: `[word, "lemma|form|meaning|note"]`, plus `pl` and `en`: `"words=numbers/..."`,
+where the numbers point to the verse's Greek words (from 1) and an empty value means no counterpart.
+Don't edit `const T` by hand. Change the files in `data/` or the `G` and `NOTE` dictionaries in the script, then run `python3 tools/build_data.py`.
+The script checks the result against the UBG text and prints the Greek words that have no counterpart. Those messages are expected.
+User state: localStorage, key `prolog-jana-v1`. Keep it compatible, because it holds the author's translation.
+At a new address the storage will be empty: the translation is carried over with the "Kopiuj mój przekład" (copy my translation) button.
+
+## Next
+1. Linking words in the author's own translation: pick a Greek word, then your own words.
+2. The teacher's corrections to the UBG links.
+3. Only once the reader is in regular use: more chapters, separate data files per chapter, an own domain (e.g. Astro on Cloudflare).
+   The Septuagint later: its numbering differs, and in places so does its text.
+
+This is a side project with limited time. Suggest small steps.
