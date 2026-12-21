@@ -146,6 +146,9 @@ en:"No one=2/has ever seen=3,4/God,=1/but the one and only Son,=5/who is Himself
 ];
 const KEY='prolog-jana-v1';
 let S={lang:'pl',open:[],mine:[],links:[],mean:false},lock={v:0,g:['4','5']};
+// demo: słowo podświetlone na starcie nie jest wyborem użytkownika, więc pierwszy klik ma je wybrać, a nie odznaczyć.
+// last: słowo ostatnio wskazane kursorem albo klawiaturą.
+let demo=true,last=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
 S.mine=T.map((_,i)=>S.mine[i]||'');
 // links[werset][n] to numery greckich słów dla n-tego słowa własnego przekładu, np. '4,5'; puste = niepołączone.
@@ -230,7 +233,7 @@ function paint(){
   net();
 }
 function light(h){
-  cur=h;paint();
+  cur=h;if(h&&h!==lock)last=h;paint();
   $('mean').textContent=S.mean?'Hide meaning':'Show meaning';$('mean').setAttribute('aria-pressed',S.mean);
   $('out').innerHTML=h?h.g.map(g=>{const[t,d]=T[h.v].gr[g-1],[l,f,m,u]=d.split('|');
     return `<div><strong lang="grc">${t.replace(/[.,·]$/,'')}</strong><em lang="grc">${l}</em><p>${f}</p>${S.mean?`<p class="m"><b>${m}</b>${u?'. '+u:''}</p>`:''}</div>`}).join('')+(S.open.includes(h.v)&&!document.querySelector(`.${S.lang} .w.on`)?`<p>No counterpart in ${LANGS[S.lang][1]}</p>`:''):'<p>Choose a word to see its dictionary form and parsing.</p>';
@@ -249,7 +252,7 @@ P.addEventListener('pointerleave',()=>light(lock));
 P.addEventListener('focusin',e=>{const p=pick(e);if(p&&e.target.matches(':focus-visible'))light(p)});
 const hold=p=>{
   if(linking){lock=p;linking=words(S.mine[p.v]).length>0;light(lock);return}
-  lock=lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;light(lock)};
+  lock=!demo&&lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;demo=false;light(lock)};
 const own=e=>linking&&e.target.closest?.('.own .w');
 // Podświetlone słowo odłączamy, niepodświetlone łączymy: klik zawsze odwraca to, co widać.
 function toggle(w){
@@ -264,7 +267,9 @@ P.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');
   if(o){const v=+o.dataset.open;S.open=S.open.includes(v)?S.open.filter(x=>x!==v):[...S.open,v];save();draw();P.querySelector(`.eye[data-open="${v}"]`).focus({preventScroll:true});return}
   const l=e.target.closest('[data-lang]');
-  if(l){S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
+  if(l){
+    // Kursor zszedł ze słowa na przycisk języka; bez tego wskazane słowo zgasłoby przy zmianie.
+    lock=demo?last||lock:lock||last;S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
   const p=pick(e);if(p)hold(p);
 });
 P.addEventListener('keydown',e=>{const mine=own(e);if(mine&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(mine);return}const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
