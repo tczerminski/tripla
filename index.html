@@ -145,7 +145,7 @@ pl:"Boga=1/nikt=2/nigdy=4/nie=2/widział.=3/Jednorodzony=5/Syn,=/który=7/jest=8
 en:"No one=2/has ever seen=3,4/God,=1/but the one and only Son,=5/who is Himself God=6/and=7/is=8/at=9/the=10/Father’s=12,13/side,=11/has made Him known.=15"}
 ];
 const KEY='prolog-jana-v1';
-let S={lang:'pl',open:[0],mine:[],links:[],mean:false,mark:''},lock={v:0,g:['4','5']};
+let S={lang:'pl',open:[],mine:[],links:[],mean:false,mark:''},lock={v:0,g:['4','5']};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
 S.mine=T.map((_,i)=>S.mine[i]||'');
 // links[werset][n] to numery greckich słów dla n-tego słowa własnego przekładu, np. '4,5'; puste = niepołączone.
