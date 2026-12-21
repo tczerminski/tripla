@@ -67,10 +67,17 @@ h1{flex:1 0 100%}header{gap:0 18px}
 </style>
 <main id="page"></main>
 <style>
-footer{padding:22px clamp(16px,2.6vw,40px) 150px;background:var(--b);color:var(--soft);border-top:4px double var(--line);font-size:15px}
-footer a{color:inherit}
-footer p{margin:0 0 8px;max-width:85ch}
-#info{position:fixed;inset:auto 0 0;background:var(--dock);display:flex;align-items:center;gap:8px 28px;padding:12px clamp(16px,2.6vw,40px);box-shadow:0 -1px 0 var(--line),0 -8px 22px #5a3a1430;max-height:46vh;overflow:auto}
+/* Te same trzy kolumny co strona: źródło stoi pod kolumną, której dotyczy. */
+footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:26px 0 12px;background:var(--b);color:var(--soft);border-top:4px double var(--line);font-size:15px}
+footer section{padding:0 clamp(18px,2.6vw,44px)}
+footer h2{margin:0 0 10px;font:italic 400 21px/1.2 Cardo,serif;color:var(--ink)}
+footer h3{margin:0;font:400 18px/1.35 Cardo,serif;color:var(--ink)}
+footer p{margin:0 0 16px;max-width:48ch}
+footer a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
+footer a:hover{text-decoration-color:var(--red)}
+@media(max-width:680px){footer{display:block}footer section+section{margin-top:12px}}
+/* sticky, nie fixed: na końcu strony pasek staje pod stopką i niczego nie zasłania, bez względu na wysokość. */
+#info{position:sticky;bottom:0;z-index:4;background:var(--dock);display:flex;align-items:center;gap:8px 28px;padding:12px clamp(16px,2.6vw,40px);box-shadow:0 -1px 0 var(--line),0 -8px 22px #5a3a1430;max-height:46vh;overflow:auto}
 #out{flex:1;display:flex;flex-wrap:wrap;gap:8px 40px}
 #out div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;max-width:620px}
 #out strong{font:400 34px/1.1 Cardo,serif;color:var(--red);grid-row:span 2}
@@ -81,7 +88,17 @@ footer p{margin:0 0 8px;max-width:85ch}
 #mean:hover,#link:hover{border-color:var(--red)}
 @media(max-width:680px){#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:27px}#mean,#link{padding:0 12px}#info:has(#link:not([hidden])){flex-wrap:wrap}#info:has(#link:not([hidden])) #out{flex-basis:100%}}
 </style>
-<footer><p>Greek: Nestle 1904, with parsing by Biblical Humanities. Polish: Uwspółcześniona Biblia Gdańska, © 2018 <a href="https://wrotanadziei.org/">Fundacja Wrota Nadziei</a>, licensed under <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.en">CC BY-ND 4.0</a>, text unchanged. English: Berean Standard Bible, public domain; word links: <a href="https://github.com/Clear-Bible/Alignments">Biblica/Clear Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>, adjacent words merged. The Polish word links, meanings and notes were prepared by Claude; check them with a teacher.</p><p>Lighter italics mark words with no counterpart in this Greek text. Your translation is saved only in this browser.</p></footer>
+<footer>
+<section><h2>Greek text</h2>
+<h3>Nestle 1904</h3><p>Parsing by Biblical Humanities.</p></section>
+<section><h2>Translations</h2>
+<h3 lang="pl">Uwspółcześniona Biblia Gdańska</h3><p>© 2018 <a lang="pl" href="https://wrotanadziei.org/">Fundacja Wrota Nadziei</a>. Licensed under <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.en">CC BY-ND 4.0</a>, text unchanged.</p>
+<h3>Berean Standard Bible</h3><p>Public domain. Word links by <a href="https://github.com/Clear-Bible/Alignments">Biblica/Clear Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>, adjacent words merged.</p></section>
+<section><h2>Good to know</h2>
+<h3>Check with a teacher</h3><p>The Polish word links, meanings and notes were prepared by Claude.</p>
+<h3>Lighter italics</h3><p>Words with no counterpart in this Greek text.</p>
+<h3>Your translation</h3><p>Saved only in this browser.</p></section>
+</footer>
 <aside id="info"><div id="out" aria-live="polite"></div><button id="link" hidden></button><button id="mean"></button></aside>
 <script>
 {
