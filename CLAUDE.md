@@ -8,10 +8,11 @@ Show code in the conversation only when the author asks for it.
 A working mockup in a single file, `index.html`: plain HTML, CSS and JS, with no dependencies except Google Fonts.
 
 ## The author's decisions
+- The interface is in English, including the parsing, meanings and notes (terms as in Mounce). The conversation stays in Polish.
 - Exactly three columns: Greek, a chosen language (Polish or English), the author's own translation.
 - The look is approved; don't change it without asking: ecru like a page of an old book, sepia, rubric red, the Cardo typeface. One light palette, in dark mode too.
 - Pointing at a word highlights its counterpart and draws a thread to it.
-- Own words are linked to Greek ones with the "Połącz" button on the bottom bar. The app does not mark unlinked Greek words.
+- Own words are linked to Greek ones with the "Link" button on the bottom bar. The app does not mark unlinked Greek words.
 - The whole translation is hidden by default, and meanings are turned on separately. The app must not give hints before the author's own attempt.
 
 ## Data and licences
@@ -34,7 +35,7 @@ The script checks the result against the UBG text and prints the Greek words tha
 User state: localStorage, key `prolog-jana-v1`. Keep it compatible, because it holds the author's translation.
 `mine[v]` is the verse's text, and `links[v][n]` holds the Greek word numbers for its n-th word (e.g. `"4,5"`, empty = not linked).
 The third column is a text field with a mirror, `.own p`, laid over it: both must have the same typeface, line height and line breaks.
-At a new address the storage will be empty: the translation is carried over with the "Kopiuj mój przekład" (copy my translation) button.
+At a new address the storage will be empty: the translation is carried over with the "Copy my translation" button.
 
 ## Next
 1. The teacher's corrections to the UBG links.

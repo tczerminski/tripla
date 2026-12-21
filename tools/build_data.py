@@ -5,30 +5,30 @@ R=Path(__file__).resolve().parent.parent;D=str(R/'data')+'/'
 nf=lambda x:unicodedata.normalize('NFC',x)
 rows=[nf(l).rstrip('\n').split('\t') for l in open(D+'nestle1904-jan1.tsv',encoding='utf-8-sig')]
 V={v:[r for r in rows if r[0]==f'John 1:{v}'] for v in range(1,19)}
-C=dict(N='mianownik',G='dopełniacz',D='celownik',A='biernik');NU=dict(S='lp.',P='lm.');GE=dict(M='r. męski',F='r. żeński',N='r. nijaki')
+C=dict(N='nominative',G='genitive',D='dative',A='accusative');NU=dict(S='singular',P='plural');GE=dict(M='masculine',F='feminine',N='neuter')
 cng=lambda s:f'{C[s[0]]} {NU[s[1]]}, {GE[s[2]]}'
-PC={nf('ἐν'):'celownikiem',nf('πρός'):'biernikiem',nf('εἰς'):'biernikiem'}
+PC={nf('ἐν'):'dative',nf('πρός'):'accusative',nf('εἰς'):'accusative'}
+PE={'1':'1st','2':'2nd','3':'3rd'}
 def form(m,l):
-    if m=='PREP' or l in(nf('χωρίς'),nf('ὀπίσω')):return 'przyimek z '+PC.get(l,'dopełniaczem')
-    if m in(F:={'CONJ':'spójnik','CONJ-N':'spójnik przeczący','PRT-N':'partykuła przecząca','ADV':'przysłówek'}):return F[m]
+    if m=='PREP' or l in(nf('χωρίς'),nf('ὀπίσω')):return 'preposition with '+PC.get(l,'genitive')
+    if m in(F:={'CONJ':'conjunction','CONJ-N':'negative conjunction','PRT-N':'negative particle','ADV':'adverb'}):return F[m]
     p=m.split('-')
     if p[0]=='V':
         t,vo,mo=re.match(r'(2?[PIFAR])([AMPDN])([ISNP])$',p[1]).groups()
-        ma=t in('A','2A');T={'P':'praesens','I':'imperfectum','A':'aoryst' if vo=='P' else 'aoryst I','2A':'aoryst II','R':'perfectum','2R':'perfectum'}[t]
-        e='y' if ma else 'e'
-        W={'A':'czynn'+e,'P':'biern'+e,'D':'medialn'+e+' (deponens)','N':'medialno-biern'+e+' (deponens)'}[vo]
+        T={'P':'present','I':'imperfect','A':'aorist' if vo=='P' else 'first aorist','2A':'second aorist','R':'perfect','2R':'perfect'}[t]
+        W={'A':'active','P':'passive','D':'middle (deponent)','N':'middle-passive (deponent)'}[vo]
         s=T+('' if l==nf('εἰμί') else ' '+W)
-        if mo=='N':return 'bezokolicznik, '+s
-        if mo=='P':return f'imiesłów, {s}, {cng(p[2])}'
-        return s+(', tryb łączący' if mo=='S' else '')+f', {p[2][0]} os. {NU[p[2][1]]}'
-    if p[0]=='P' and p[1][0]=='1':return f'zaimek osobowy 1 os., '+{'1DP':'celownik lm.','1GS':'dopełniacz lp.','1NP':'mianownik lm.'}[p[1]]
-    K={'N':'rzeczownik','T':'rodzajnik','A':'przymiotnik','P':'zaimek osobowy','D':'zaimek wskazujący','R':'zaimek względny','K':'zaimek względny'}[p[0]]
-    if l==nf('εἷς'):K='liczebnik'
-    if l==nf('οὐδείς'):K='zaimek przeczący'
-    return f'{K}, {cng(p[1])}'+(', stopień najwyższy' if p[2:]==['S'] else '')
-G=dict(nf(x).split('=') for x in '''ἐν=w, na, wśród/ἀρχή=początek/εἰμί=być/ὁ=(rodzajnik)/λόγος=słowo/καί=i, a/πρός=u, przy, ku/θεός=Bóg/οὗτος=ten/πᾶς=każdy, wszystek/διά=przez/αὐτός=on, ona, ono/γίνομαι=stawać się, powstawać/χωρίς=bez/οὐδέ=ani, nawet nie/εἷς=jeden/ὅς=który/ζωή=życie/φῶς=światło/ἄνθρωπος=człowiek/σκοτία=ciemność/φαίνω=świecić/οὐ=nie/καταλαμβάνω=ogarnąć, pochwycić/ἀποστέλλω=posyłać/παρά=od/ὄνομα=imię/Ἰωάννης=Jan/ἔρχομαι=przychodzić/εἰς=do, na, w/μαρτυρία=świadectwo/ἵνα=aby/μαρτυρέω=świadczyć/περί=o/πιστεύω=wierzyć/ἐκεῖνος=tamten, ów/ἀλλά=ale, lecz/ἀληθινός=prawdziwy/φωτίζω=oświecać/κόσμος=świat/γινώσκω=poznawać/ἴδιος=własny/παραλαμβάνω=przyjmować/ὅσος=ilu, którzykolwiek/δέ=zaś, lecz/λαμβάνω=brać, przyjmować/δίδωμι=dawać/ἐξουσία=władza, prawo, moc/τέκνον=dziecko/ἐκ=z/αἷμα=krew/θέλημα=wola/σάρξ=ciało/ἀνήρ=mężczyzna, mąż/γεννάω=rodzić/σκηνόω=rozbić namiot, zamieszkać/ἐγώ=ja/θεάομαι=oglądać/δόξα=chwała/ὡς=jak, jako/μονογενής=jednorodzony, jedyny/πατήρ=ojciec/πλήρης=pełny/χάρις=łaska/ἀλήθεια=prawda/κράζω=wołać/λέγω=mówić/ὀπίσω=za, po/ἔμπροσθεν=przed/ὅτι=bo, ponieważ, że/πρῶτος=pierwszy/πλήρωμα=pełnia/ἀντί=zamiast, za/νόμος=prawo/Μωϋσῆς=Mojżesz/Ἰησοῦς=Jezus/Χριστός=Chrystus, Pomazaniec/οὐδείς=nikt/ὁράω=widzieć/πώποτε=kiedykolwiek/κόλπος=łono/ἐξηγέομαι=objaśnić, opowiedzieć'''.split('/'))
-NOTE={(1,2):'Brak rodzajnika po przyimku; mimo to zwykle tłumaczy się określenie.',(1,14):'Bez rodzajnika i przed czasownikiem: to orzecznik. Podmiotem jest ὁ Λόγος.',(2,1):'Rodzaj męski, bo odnosi się do ὁ Λόγος.',(3,1):'Podmiot w liczbie mnogiej rodzaju nijakiego łączy się z czasownikiem w liczbie pojedynczej.',(3,12):'Część wydań stawia kropkę przed ὃ γέγονεν i łączy te słowa z wersetem 4.',(5,7):'Pierwszy czas teraźniejszy w tym fragmencie.',(5,11):'Rodzaj nijaki, bo odnosi się do τὸ φῶς.',(5,13):'Może znaczyć „pokonać” albo „pojąć”. UBG ma „ogarnęła”, BSB wybiera „overcome”.',
-(6,1):'„Pojawił się”, w kontraście do ἦν z wersetu 1.',(6,3):'Perfectum podkreśla stan: został posłany i jest posłańcem.',(9,10):'Biernik r. męskiego (przy ἄνθρωπον, tak UBG) wygląda tu tak samo jak mianownik r. nijakiego (przy φῶς, tak BSB). Porównaj oba języki.',(11,3):'Rodzaj nijaki: „to, co własne”.',(11,7):'Rodzaj męski: „swoi”, ludzie. Porównaj z τὰ ἴδια.',(12,8):'Dosłownie „dzieci”: tak BSB, a UBG ma „synami”. Mianownik i biernik brzmią tu tak samo.',(12,12):'Imiesłów z rodzajnikiem działa jak rzeczownik: „wierzący”.',(13,4):'Liczba mnoga, dosłownie „z krwi” wielu.',(14,7):'Od σκηνή, „namiot”: dosłownie „rozbił namiot”.',(14,17):'UBG: „jednorodzony”, BSB: „one and only”.',(15,6):'Perfectum o znaczeniu teraźniejszym: „woła”.',(15,15):'Z rodzajnikiem ὁ: „ten, który przychodzi”.',(15,20):'Stopień najwyższy użyty jak wyższy, z dopełniaczem: „wcześniejszy ode mnie”.',(16,1):'UBG zaczyna od „A”, bo opiera się na tekście z καί.',(18,6):'UBG ma „Syn”, bo opiera się na tekście z υἱός. BSB oddaje Θεός słowami „Himself God”.',(18,8):'Imiesłów od εἰμί, z rodzajnikiem: „ten, który jest”.'}
+        if mo=='N':return 'infinitive, '+s
+        if mo=='P':return f'participle, {s}, {cng(p[2])}'
+        return s+(', subjunctive' if mo=='S' else '')+f', {PE[p[2][0]]} person {NU[p[2][1]]}'
+    if p[0]=='P' and p[1][0]=='1':return f'personal pronoun, 1st person, '+{'1DP':'dative plural','1GS':'genitive singular','1NP':'nominative plural'}[p[1]]
+    K={'N':'noun','T':'article','A':'adjective','P':'personal pronoun','D':'demonstrative pronoun','R':'relative pronoun','K':'relative pronoun'}[p[0]]
+    if l==nf('εἷς'):K='numeral'
+    if l==nf('οὐδείς'):K='negative pronoun'
+    return f'{K}, {cng(p[1])}'+(', superlative' if p[2:]==['S'] else '')
+G=dict(nf(x).split('=') for x in """ἐν=in, on, among/ἀρχή=beginning/εἰμί=to be/ὁ=(article)/λόγος=word/καί=and, also/πρός=with, at, toward/θεός=God/οὗτος=this/πᾶς=every, all/διά=through/αὐτός=he, she, it/γίνομαι=to become, come into being/χωρίς=without/οὐδέ=nor, not even/εἷς=one/ὅς=who, which/ζωή=life/φῶς=light/ἄνθρωπος=man, human being/σκοτία=darkness/φαίνω=to shine/οὐ=not/καταλαμβάνω=to overcome, grasp/ἀποστέλλω=to send/παρά=from/ὄνομα=name/Ἰωάννης=John/ἔρχομαι=to come/εἰς=to, into, for/μαρτυρία=testimony/ἵνα=in order that/μαρτυρέω=to testify/περί=about/πιστεύω=to believe/ἐκεῖνος=that/ἀλλά=but/ἀληθινός=true/φωτίζω=to give light to/κόσμος=world/γινώσκω=to know/ἴδιος=one’s own/παραλαμβάνω=to receive/ὅσος=as many as, all who/δέ=but, and/λαμβάνω=to take, receive/δίδωμι=to give/ἐξουσία=authority, right, power/τέκνον=child/ἐκ=from, out of/αἷμα=blood/θέλημα=will/σάρξ=flesh/ἀνήρ=man, husband/γεννάω=to beget, give birth to/σκηνόω=to pitch a tent, dwell/ἐγώ=I/θεάομαι=to behold/δόξα=glory/ὡς=as, like/μονογενής=only begotten, one and only/πατήρ=father/πλήρης=full/χάρις=grace/ἀλήθεια=truth/κράζω=to cry out/λέγω=to say/ὀπίσω=after, behind/ἔμπροσθεν=before, ahead of/ὅτι=because, for, that/πρῶτος=first/πλήρωμα=fullness/ἀντί=instead of, for/νόμος=law/Μωϋσῆς=Moses/Ἰησοῦς=Jesus/Χριστός=Christ, Anointed One/οὐδείς=no one/ὁράω=to see/πώποτε=ever, at any time/κόλπος=bosom, side/ἐξηγέομαι=to explain, make known""".split('/'))
+NOTE={(1,2):'No article after the preposition; it is still usually translated as definite.',(1,14):'No article and placed before the verb: this is the predicate. The subject is ὁ Λόγος.',(2,1):'Masculine because it refers to ὁ Λόγος.',(3,1):'A neuter plural subject takes a singular verb.',(3,12):'Some editions put a full stop before ὃ γέγονεν and join these words to verse 4.',(5,7):'The first present tense in this passage.',(5,11):'Neuter because it refers to τὸ φῶς.',(5,13):'Can mean “overcome” or “comprehend”. UBG has „ogarnęła”, BSB chooses “overcome”.',
+(6,1):'“There appeared”, in contrast to ἦν in verse 1.',(6,3):'The perfect stresses the state: he was sent and is a messenger.',(9,10):'The masculine accusative (with ἄνθρωπον, so UBG) looks the same here as the neuter nominative (with φῶς, so BSB). Compare the two translations.',(11,3):'Neuter: “what is one’s own”.',(11,7):'Masculine: “his own people”. Compare τὰ ἴδια.',(12,8):'Literally “children”: so BSB, while UBG has „synami” (“sons”). The nominative and accusative look the same here.',(12,12):'A participle with the article works like a noun: “those who believe”.',(13,4):'Plural, literally “of bloods”.',(14,7):'From σκηνή, “tent”: literally “pitched his tent”.',(14,17):'UBG: „jednorodzony” (“only begotten”), BSB: “one and only”.',(15,6):'A perfect with present meaning: “cries out”.',(15,15):'With the article ὁ: “the one who comes”.',(15,20):'A superlative used as a comparative, with the genitive: “earlier than I”.',(16,1):'UBG begins with „A” (“and”) because it follows a text with καί.',(18,6):'UBG has „Syn” (“Son”) because it follows a text with υἱός. BSB renders Θεός as “Himself God”.',(18,8):'A participle of εἰμί, with the article: “the one who is”.'}
 PL=open(D+'ubg-powiazania-jan1.txt').read().strip().split('\n')
 ubg=open(D+'ubg-jan1.txt').read().strip().split('\n')[:18]
 # BSB: ręczne powiązania Biblica/Clear; sąsiednie słowa o tym samym powiązaniu sklejone
