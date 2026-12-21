@@ -11,6 +11,7 @@ A working mockup in a single file, `index.html`: plain HTML, CSS and JS, with no
 - Exactly three columns: Greek, a chosen language (Polish or English), the author's own translation.
 - The look is approved; don't change it without asking: ecru like a page of an old book, sepia, rubric red, the Cardo typeface. One light palette, in dark mode too.
 - Pointing at a word highlights its counterpart and draws a thread to it.
+- Own words are linked to Greek ones with the "Połącz" button on the bottom bar. The app does not mark unlinked Greek words.
 - The translation is hidden by default except for verse 1, and meanings are turned on separately. The app must not give hints before the author's own attempt.
 
 ## Data and licences
@@ -31,12 +32,13 @@ where the numbers point to the verse's Greek words (from 1) and an empty value m
 Don't edit `const T` by hand. Change the files in `data/` or the `G` and `NOTE` dictionaries in the script, then run `python3 tools/build_data.py`.
 The script checks the result against the UBG text and prints the Greek words that have no counterpart. Those messages are expected.
 User state: localStorage, key `prolog-jana-v1`. Keep it compatible, because it holds the author's translation.
+`mine[v]` is the verse's text, and `links[v][n]` holds the Greek word numbers for its n-th word (e.g. `"4,5"`, empty = not linked).
+The third column is a text field with a mirror, `.own p`, laid over it: both must have the same typeface, line height and line breaks.
 At a new address the storage will be empty: the translation is carried over with the "Kopiuj mój przekład" (copy my translation) button.
 
 ## Next
-1. Linking words in the author's own translation: pick a Greek word, then your own words.
-2. The teacher's corrections to the UBG links.
-3. Only once the reader is in regular use: more chapters, separate data files per chapter, an own domain (e.g. Astro on Cloudflare).
+1. The teacher's corrections to the UBG links.
+2. Only once the reader is in regular use: more chapters, separate data files per chapter, an own domain (e.g. Astro on Cloudflare).
    The Septuagint later: its numbering differs, and in places so does its text.
 
 This is a side project with limited time. Suggest small steps.

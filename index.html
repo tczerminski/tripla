@@ -49,6 +49,10 @@ header button:hover{text-decoration-color:var(--red)}
 .w.on{background:var(--red);color:#fbf4e3}
 .cap{display:none}
 textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:linear-gradient(#0000 calc(100% - 1px),#d3bf98 0) 0 0/100% 1.72em local;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;padding:0}
+/* Lustro leży na polu i łamie wiersze tak samo; widać w nim tylko podświetlone słowa. */
+.own{position:relative}
+.own p{position:absolute;inset:0;margin:0;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;white-space:pre-wrap;overflow-wrap:break-word;color:#0000;pointer-events:none}
+.own.ln p{pointer-events:auto}
 textarea::placeholder{color:var(--soft);font-style:italic;opacity:.8}
 .veil{display:block;width:100%;border:0;background:none;padding:6px 0;text-align:start;cursor:pointer;color:var(--soft)}
 .veil i{display:inline-block;height:11px;border-radius:6px;background:#d6c39d;margin:9px 8px 9px 0;transition:background .15s}
@@ -73,12 +77,12 @@ footer p{margin:0 0 8px;max-width:85ch}
 #out em{font:italic 19px/1.2 Cardo,serif}
 #out p{margin:0;font-size:16px;line-height:1.3}
 #out .m{grid-column:1/-1;margin-top:4px}
-#mean{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
-#mean:hover{border-color:var(--red)}
-@media(max-width:680px){#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:27px}#mean{padding:0 12px}}
+#mean,#link{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
+#mean:hover,#link:hover{border-color:var(--red)}
+@media(max-width:680px){#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:27px}#mean,#link{padding:0 12px}#info:has(#link:not([hidden])){flex-wrap:wrap}#info:has(#link:not([hidden])) #out{flex-basis:100%}}
 </style>
 <footer><p>Grecki: Nestle 1904, z rozbiorem form Biblical Humanities. Polski: Uwspółcześniona Biblia Gdańska, © 2018 <a href="https://wrotanadziei.org/">Fundacja Wrota Nadziei</a>, licencja <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.pl">CC BY-ND 4.0</a>, tekst bez zmian. Angielski: Berean Standard Bible, domena publiczna; powiązania słów: <a href="https://github.com/Clear-Bible/Alignments">Biblica/Clear Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>, sąsiednie słowa scalone. Powiązania polskie, znaczenia i uwagi przygotował Claude; sprawdź je z nauczycielem.</p><p>Jaśniejsza kursywa oznacza słowa bez odpowiednika w tym tekście greckim. Twój przekład zapisuje się tylko w tej przeglądarce.</p></footer>
-<aside id="info"><div id="out" aria-live="polite"></div><button id="mean"></button></aside>
+<aside id="info"><div id="out" aria-live="polite"></div><button id="link" hidden></button><button id="mean"></button></aside>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -141,9 +145,26 @@ pl:"Boga=1/nikt=2/nigdy=4/nie=2/widział.=3/Jednorodzony=5/Syn,=/który=7/jest=8
 en:"No one=2/has ever seen=3,4/God,=1/but the one and only Son,=5/who is Himself God=6/and=7/is=8/at=9/the=10/Father’s=12,13/side,=11/has made Him known.=15"}
 ];
 const KEY='prolog-jana-v1';
-let S={lang:'pl',open:[0],mine:[],mean:false,mark:''},lock={v:0,g:['4','5']};
+let S={lang:'pl',open:[0],mine:[],links:[],mean:false,mark:''},lock={v:0,g:['4','5']};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
 S.mine=T.map((_,i)=>S.mine[i]||'');
+// links[werset][n] to numery greckich słów dla n-tego słowa własnego przekładu, np. '4,5'; puste = niepołączone.
+S.links=T.map((_,i)=>S.links[i]||[]);
+let linking=false,base=null;
+const WORD=/[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu,words=t=>t.match(WORD)||[];
+// Przenosi powiązania na poprawiony tekst: wspólne słowa (najdłuższy wspólny podciąg) je zachowują,
+// a między nimi równa liczba słów oznacza zamianę jeden do jednego.
+function carry(a,b,links){
+  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0)),out=Array(m).fill('');
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,i0=0,j0=0;
+  const gap=()=>{if(i-i0===j-j0)for(let k=0;k<i-i0;k++)out[j0+k]=links[i0+k]||''};
+  while(i<n&&j<m){
+    if(a[i]===b[j]){gap();out[j++]=links[i++]||'';i0=i;j0=j}
+    else if(L[i+1][j]>=L[i][j+1])i++;else j++;
+  }
+  i=n;j=m;gap();return out;
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Słowo bez numeru greckiego (ids puste) nie ma odpowiednika w tym tekście greckim.
 const word=(v,ids,t)=>{
@@ -153,19 +174,29 @@ const word=(v,ids,t)=>{
 function cell(k,v){
   const no=`<span class="no">${v+1}</span>`;
   if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
-  if(k==='my')return `<span class="cap">Mój przekład</span><textarea id="mine${v}" data-m="${v}" rows="2" aria-label="Mój przekład, werset ${v+1}" placeholder="Werset ${v+1}…"></textarea>`;
+  if(k==='my')return `<span class="cap">Mój przekład</span><div class="own"><textarea id="mine${v}" data-m="${v}" rows="2" aria-label="Mój przekład, werset ${v+1}" placeholder="Werset ${v+1}…"></textarea><p aria-hidden="true"></p></div>`;
   const ws=T[v][k].split('/').map(s=>s.split('='));
   if(!S.open.includes(v))return `<button class="veil" data-open="${v}"><span>Odsłoń werset ${v+1}</span>${ws.map(w=>`<i style="width:${w[0].length*9+6}px"></i>`).join('')}</button>`;
   return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>`;
 }
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+// Tekst użytkownika trafia do lustra jako węzły tekstowe, nigdy jako HTML.
+function mirror(v){
+  const p=$('mine'+v).nextElementSibling,t=S.mine[v];let at=0,i=0;p.textContent='';
+  for(const m of t.matchAll(WORD)){
+    const s=document.createElement('span');s.className='w';s.textContent=m[0];
+    s.dataset.v=v;s.dataset.i=i;s.dataset.g=S.links[v][i++]||='';
+    p.append(t.slice(at,m.index),s);at=m.index+m[0].length;
+  }
+  p.append(t.slice(at));
+}
 function draw(){
   const P=$('page'),cols=['gr',S.lang,'my'];
   P.innerHTML='<div class="k h gr">Grecki</div>'
    +`<div class="k h ${S.lang}">${Object.entries(LANGS).map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===S.lang}">${n[0]}</button>`).join('')}<small>${LANGS[S.lang][1]}</small></div>`
    +'<div class="k h my">Mój przekład</div>'
    +T.map((_,v)=>cols.map(k=>`<div class="k ${k}">${cell(k,v)}</div>`).join('')).join('')+'<svg id="net" aria-hidden="true"></svg>';
-  P.querySelectorAll('textarea').forEach(t=>{t.value=S.mine[t.dataset.m];grow(t)});
+  P.querySelectorAll('textarea').forEach(t=>{t.value=S.mine[t.dataset.m];mirror(+t.dataset.m);grow(t)});
   $('all').textContent=S.open.length===T.length?'Zakryj przekład':'Odsłoń przekład';
   light(lock);
 }
@@ -173,7 +204,7 @@ let cur=null;
 // Nić biegnie pod wierszem, przez margines między kolumnami, do odpowiednika.
 function net(){
   const s=$('net');if(!s)return;const o=$('page').getBoundingClientRect();let d='';
-  const cols=['gr',S.lang].map(k=>[...document.querySelectorAll(`.${k} .w.on`)]).filter(a=>a.length);
+  const cols=['gr',S.lang,'my'].map(k=>[...document.querySelectorAll(`.${k} .w.on`)]).filter(a=>a.length);
   for(let i=1;i<cols.length;i++){
     const a=[...cols[i-1].at(-1).getClientRects()].at(-1),b=cols[i][0].getClientRects()[0];
     const x1=(a.left+a.right)/2-o.left,y1=a.bottom-o.top,x2=(b.left+b.right)/2-o.left,y2=b.bottom-o.top;
@@ -182,29 +213,63 @@ function net(){
   }
   s.innerHTML=d;
 }
-function light(h){
-  cur=h;
+function paint(){
+  const h=cur;
   document.querySelectorAll('.w').forEach(w=>w.classList.toggle('on',!!h&&+w.dataset.v===h.v&&w.dataset.g.split(',').some(g=>h.g.includes(g))));
+  document.querySelectorAll('.own').forEach((o,v)=>{
+    const on=linking&&lock.v===v;
+    o.classList.toggle('ln',on);o.firstChild.inert=on;o.lastChild.setAttribute('aria-hidden',!on);
+    o.querySelectorAll('.w').forEach(w=>{
+      if(on){w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-pressed',w.classList.contains('on'))}
+      else['tabindex','role','aria-pressed'].forEach(a=>w.removeAttribute(a))});
+  });
+  $('link').hidden=!lock||!words(S.mine[lock.v]).length;$('link').textContent=linking?'Gotowe':'Połącz';
   net();
+}
+function light(h){
+  cur=h;paint();
   $('mean').textContent=S.mean?'Ukryj znaczenie':'Pokaż znaczenie';$('mean').setAttribute('aria-pressed',S.mean);
   $('out').innerHTML=h?h.g.map(g=>{const[t,d]=T[h.v].gr[g-1],[l,f,m,u]=d.split('|');
     return `<div><strong lang="grc">${t.replace(/[.,·]$/,'')}</strong><em lang="grc">${l}</em><p>${f}</p>${S.mean?`<p class="m"><b>${m}</b>${u?'. '+u:''}</p>`:''}</div>`}).join('')+(S.open.includes(h.v)&&!document.querySelector(`.${S.lang} .w.on`)?`<p>Bez odpowiednika w ${LANGS[S.lang][1]}</p>`:''):'<p>Wybierz słowo, a zobaczysz jego formę słownikową i gramatykę.</p>';
 }
-const pick=e=>{const w=e.target.closest?.('.w');return w?{v:+w.dataset.v,g:w.dataset.g.split(',')}:null};
+const pick=e=>{const w=e.target.closest?.('.w');return w&&!w.dataset.i?{v:+w.dataset.v,g:w.dataset.g.split(',')}:null};
 const P=$('page');
 P.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')light(pick(e)||lock)});
+// Pole tekstowe nie zna słów pod kursorem, więc szukamy ich w lustrze po współrzędnych.
+P.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!e.target.dataset.m)return;
+  const w=[...e.target.nextElementSibling.children].find(s=>s.dataset.g&&[...s.getClientRects()].some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom));
+  const h=w?{v:+w.dataset.v,g:w.dataset.g.split(',')}:lock;
+  if(JSON.stringify(h)!==JSON.stringify(cur))light(h);
+});
 P.addEventListener('pointerleave',()=>light(lock));
 P.addEventListener('focusin',e=>{const p=pick(e);if(p&&e.target.matches(':focus-visible'))light(p)});
-const hold=p=>{lock=lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;light(lock)};
+const hold=p=>{
+  if(linking){lock=p;linking=words(S.mine[p.v]).length>0;light(lock);return}
+  lock=lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;light(lock)};
+const own=e=>linking&&e.target.closest?.('.own .w');
+// Podświetlone słowo odłączamy, niepodświetlone łączymy: klik zawsze odwraca to, co widać.
+function toggle(w){
+  const v=lock.v,g=new Set(w.dataset.g.split(',').filter(Boolean)),on=lock.g.some(x=>g.has(x));
+  lock.g.forEach(x=>on?g.delete(x):g.add(x));
+  w.dataset.g=S.links[v][w.dataset.i]=[...g].sort((a,b)=>a-b).join(',');
+  save();light(lock);
+}
+$('link').onclick=()=>{linking=!linking;light(lock)};
 P.addEventListener('click',e=>{
+  const mine=own(e);if(mine){toggle(mine);return}
   const o=e.target.closest('[data-open]');
   if(o){S.open.push(+o.dataset.open);save();draw();return}
   const l=e.target.closest('[data-lang]');
   if(l){S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
   const p=pick(e);if(p)hold(p);
 });
-P.addEventListener('keydown',e=>{const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
-P.addEventListener('input',e=>{if(e.target.dataset.m){S.mine[e.target.dataset.m]=e.target.value;grow(e.target);net();save()}});
+P.addEventListener('keydown',e=>{const mine=own(e);if(mine&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(mine);return}const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
+// Punkt odniesienia to tekst z chwili wejścia w pole, żeby skasowanie słowa litera po literze nie zrywało powiązania przed wpisaniem nowego.
+P.addEventListener('focusin',e=>{const v=e.target.dataset.m;if(v)base={a:words(S.mine[v]),links:[...S.links[v]]}});
+P.addEventListener('input',e=>{const v=e.target.dataset.m;if(v){
+  S.mine[v]=e.target.value;S.links[v]=carry(base.a,words(S.mine[v]),base.links);
+  mirror(+v);grow(e.target);paint();save()}});
 $('mark').value=S.mark;$('mark').onchange=e=>{S.mark=e.target.value;save();draw()};
 $('all').onclick=()=>{S.open=S.open.length===T.length?[]:T.map((_,i)=>i);save();draw()};
 $('mean').onclick=()=>{S.mean=!S.mean;save();light(cur)};
