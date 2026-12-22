@@ -1,6 +1,7 @@
 import csv
 import json
 import re
+import shutil
 import unicodedata
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from align import Segment, Word, links, match, unmatched
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = Path("data") / "john" / "sources"
+CORRECTIONS = Path("data") / "john" / "links-en" / "corrections.tsv"
 
 
 def words(text):
@@ -255,13 +257,44 @@ def bsb():
 
 
 @pytest.fixture(scope="module")
-def john(bsb):
-    return {verse: links(ROOT, *verse) for verse in bsb}
+def published(tmp_path_factory):
+    """A root with the committed sources and no corrections.
+
+    The conversion is tested here, so that no correction can hide a fault in it and no new
+    correction can break these tests."""
+    root = tmp_path_factory.mktemp("published")
+    shutil.copytree(ROOT / SOURCES, root / SOURCES)
+    return root
 
 
 @pytest.fixture(scope="module")
-def report(bsb):
-    return {verse: found for verse in bsb if (found := unmatched(ROOT, *verse))}
+def nestle_size():
+    size = {}
+    for row in committed("nestle1904.tsv"):
+        chapter, verse = map(int, row["BCV"].removeprefix("John ").split(":"))
+        size[chapter, verse] = size.get((chapter, verse), 0) + 1
+    return size
+
+
+@pytest.fixture(scope="module")
+def john(bsb, published):
+    return {verse: links(published, *verse) for verse in bsb}
+
+
+@pytest.fixture(scope="module")
+def report(bsb, published):
+    return {verse: found for verse in bsb if (found := unmatched(published, *verse))}
+
+
+def assert_sound(verses, bsb, nestle_size):
+    """The text of BSB, unchanged, and ordered numbers of words that Nestle has."""
+    assert len(verses) == 878
+    for verse, segments in verses.items():
+        assert " ".join(s.text for s in segments) == bsb[verse], verse
+        for segment in segments:
+            assert any(c.isalnum() for c in segment.text), (verse, segment)
+            assert segment.greek == sorted(set(segment.greek)), (verse, segment)
+            assert all(1 <= n <= nestle_size[verse] for n in segment.greek), (verse, segment)
 
 
 def test_the_first_eighteen_verses_equal_the_page(john):
@@ -271,22 +304,15 @@ def test_the_first_eighteen_verses_equal_the_page(john):
     assert [shown(john[1, verse]) for verse in range(1, 19)] == expected
 
 
-def test_segments_joined_by_spaces_give_every_verse(john, bsb):
-    assert len(john) == 878
-    for verse, segments in john.items():
-        assert " ".join(s.text for s in segments) == bsb[verse], verse
+def test_every_verse_keeps_its_text_and_has_ordered_numbers_of_nestle(john, bsb, nestle_size):
+    assert_sound(john, bsb, nestle_size)
 
 
-def test_every_segment_holds_a_word_and_ordered_numbers_of_nestle(john):
-    size = {}
-    for row in committed("nestle1904.tsv"):
-        chapter, verse = row["BCV"].removeprefix("John ").split(":")
-        size[int(chapter), int(verse)] = size.get((int(chapter), int(verse)), 0) + 1
-    for verse, segments in john.items():
-        for segment in segments:
-            assert any(c.isalnum() for c in segment.text), (verse, segment)
-            assert segment.greek == sorted(set(segment.greek)), (verse, segment)
-            assert all(1 <= n <= size[verse] for n in segment.greek), (verse, segment)
+def test_the_committed_corrections_are_sound(bsb, nestle_size):
+    assert_sound({verse: links(ROOT, *verse) for verse in bsb}, bsb, nestle_size)
+    if (ROOT / CORRECTIONS).exists():
+        _, *rows = (ROOT / CORRECTIONS).read_text(encoding="utf-8").splitlines()
+        assert {tuple(map(int, row.split("\t")[:2])) for row in rows} <= bsb.keys()
 
 
 def test_neighbours_with_the_same_links_are_joined_unless_punctuation_is_between(john):
@@ -308,9 +334,9 @@ def test_every_linked_greek_word_is_either_linked_or_reported(john, report):
         assert len(kept) + len(report.get(verse, [])) == len(linked.get(verse, [])), verse
 
 
-def test_a_verse_the_bsb_lacks_has_no_links_and_nothing_to_report():
-    assert links(ROOT, 5, 4) is None
-    assert unmatched(ROOT, 5, 4) == []
+def test_a_verse_the_bsb_lacks_has_no_links_and_nothing_to_report(published):
+    assert links(published, 5, 4) is None
+    assert unmatched(published, 5, 4) == []
 
 
 # Worked out from the two Greek texts by hand.
@@ -535,3 +561,110 @@ def test_punctuation_after_a_space_stays_with_the_word_before_it(tmp_path):
     # As at the end of 9:35 in the BSB file.
     write_sources(tmp_path, "λόγος", "λόγος", "word ?_ ”", [([1], [1])])
     assert links(tmp_path, 2, 3) == [Segment("word ?”", [1])]
+
+
+# links: corrections made by hand
+
+
+def write_corrections(root, *rows):
+    path = root / CORRECTIONS
+    path.parent.mkdir(parents=True)
+    lines = ["chapter\tverse\tlinks", *("\t".join(row) for row in rows)]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_verse(root):
+    """Verse 2:3, "But the word.", whose δὲ Nestle lacks."""
+    write_sources(
+        root, "ὁ λόγος", "ὁ δὲ λόγος", "But the word_ .", [([2], [1]), ([1], [2]), ([3], [3])]
+    )
+
+
+CONVERTED = [Segment("But", []), Segment("the", [1]), Segment("word.", [2])]
+
+
+def test_a_corrected_verse_is_returned_exactly_as_written(tmp_path):
+    write_verse(tmp_path)
+    # Not what the conversion would give: other links, and neighbours that it would join.
+    write_corrections(tmp_path, ("2", "3", "But=/the=1,2/word.=1,2"))
+    assert links(tmp_path, 2, 3) == [
+        Segment("But", []),
+        Segment("the", [1, 2]),
+        Segment("word.", [1, 2]),
+    ]
+
+
+def test_a_corrected_segment_may_hold_several_words(tmp_path):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, ("2", "3", "But the word.=2"))
+    assert links(tmp_path, 2, 3) == [Segment("But the word.", [2])]
+
+
+def test_a_correction_settles_the_report(tmp_path):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, ("2", "3", "But=/the=1/word.=2"))
+    assert unmatched(tmp_path, 2, 3) == []
+
+
+@pytest.mark.parametrize("rows", [[], [("2", "33", "other=1"), ("12", "3", "other=1")]])
+def test_a_verse_without_a_correction_is_converted_and_reported(tmp_path, rows):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, *rows)
+    assert links(tmp_path, 2, 3) == CONVERTED
+    assert unmatched(tmp_path, 2, 3) == ["δὲ"]
+
+
+def test_each_verse_gets_its_own_correction(tmp_path):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, ("12", "3", "other=1"), ("2", "3", "But the=1/word.=2"))
+    assert links(tmp_path, 12, 3) == [Segment("other", [1])]
+    assert links(tmp_path, 2, 3) == [Segment("But the", [1]), Segment("word.", [2])]
+
+
+def test_straight_quotes_in_a_correction_are_text(tmp_path):
+    write_sources(tmp_path, "λόγος", "λόγος", '"_ Word_ "', [([1], [2])])
+    write_corrections(tmp_path, ("2", "3", '"Word"=1'))
+    assert links(tmp_path, 2, 3) == [Segment('"Word"', [1])]
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        # Another text than BSB's
+        "But=/the=1/words.=2",
+        "But=/the=1",
+        "But=/the=1/word=2/.=",
+        "",
+        # Malformed segments
+        "But/the=1/word.=2",
+        "But=/the=x/word.=2",
+        "But=/the=1,/word.=2",
+        "But=/the=1,,2/word.=2",
+        "But=/the=1, 2/word.=2",
+        "But=/the=-1/word.=2",
+        "But=/the=1//word.=2",
+        "But=/=1/the=1/word.=2",
+        # Numbers of no Nestle word; 3 is a number of SBLGNT only
+        "But=/the=1/word.=3",
+        "But=/the=0/word.=2",
+    ],
+)
+def test_a_wrong_correction_is_refused_by_chapter_and_verse(tmp_path, written):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, ("2", "3", written))
+    with pytest.raises(ValueError, match=r"\b2\D+3\b"):
+        links(tmp_path, 2, 3)
+
+
+def test_a_verse_corrected_twice_is_refused(tmp_path):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, *[("2", "3", "But=/the=1/word.=2")] * 2)
+    with pytest.raises(ValueError, match=r"\b2\D+3\b"):
+        links(tmp_path, 2, 3)
+
+
+def test_a_correction_of_a_verse_the_bsb_lacks_is_refused(tmp_path):
+    shutil.copytree(ROOT / SOURCES, tmp_path / SOURCES)
+    write_corrections(tmp_path, ("5", "4", "For=2/an angel=1"))
+    with pytest.raises(ValueError, match=r"\b5\D+4\b"):
+        links(tmp_path, 5, 4)
