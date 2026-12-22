@@ -43,6 +43,10 @@ SPY = """for (const name of ['setItem', 'removeItem', 'clear']) {
     return real.apply(this, args);
   };
 }"""
+# Chromium can ask the reader where to save, also on a page opened from disk; no test could answer
+# its window. So it is taken away, and saving is a download, as in Safari, Firefox and on phones.
+# A test of that window puts its own in this place.
+NO_SAVE_WINDOW = "delete window.showSaveFilePicker;"
 
 
 def plain(text):
@@ -60,6 +64,7 @@ class Reader:
         )
         self.context.set_default_timeout(5000)
         self.context.add_init_script(SPY)
+        self.context.add_init_script(NO_SAVE_WINDOW)
         self.requests = []
         self.context.on("request", lambda request: self.requests.append(request.url))
         self.context.route(lambda url: not url.startswith("file:"), lambda route: route.abort())
@@ -270,7 +275,8 @@ class Reader:
         chosen.value.set_files({"name": "work.txt", "mimeType": "text/plain", "buffer": file})
 
     def save_file(self, button="Save to file"):
-        """Clicks this button of the dialog; returns the name of the saved file and its text."""
+        """Clicks this button of the dialog and waits for a download; returns the name of the
+        saved file and its text."""
         with self.page.expect_download() as saved:
             self.in_dialog(button).click()
         text = Path(saved.value.path()).read_bytes().decode("utf-8")
