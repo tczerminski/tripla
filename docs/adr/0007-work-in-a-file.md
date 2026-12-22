@@ -56,7 +56,7 @@ Ask to save and then replace, with files and no server; saving through the windo
 
 **Asking.** With no work here the file opens at once. Otherwise the page offers to save first. After a download it also asks whether the file is there, because it cannot see that itself.
 
-**A file replaces only the work that the reader was asked about, or has a copy of.** Before replacing, the page compares the work here, and which chapters could not be read, with what the question showed or the copy holds. If they differ, nothing is replaced and the question returns. The work can differ because of another tab, or because a chapter that could not be read now can. If a chapter still cannot be read when the reader answers, the file is refused, even if the next reading would work: the reader was never told what is in that chapter.
+**A file replaces only the work that the reader was asked about, or has a copy of.** Before replacing, the page compares the work here, and which chapters could not be read, with what the question showed or the copy holds. If they differ, nothing is replaced and the question returns. The work can differ because of another tab, or because a chapter that could not be read now can. If any chapter cannot be read when the reader answers, the file is refused, even if the page still holds an older text of it and the next reading would work: another tab may have saved something there since, and nobody was asked about it.
 
 **What ends late does nothing.** Reading a file, saving and sharing take time. If the reader has meanwhile chosen another file, gone to another step or closed the dialog, the result is dropped.
 

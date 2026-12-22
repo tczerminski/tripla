@@ -36,6 +36,7 @@ Behaviour that is correct but surprising.
 - **A file saved again in another encoding is refused**, also in UTF-16, which some editors call "Unicode".
 - **"Is the file saved?" has the focus on "Cancel"**, and the second click of a double click does nothing in the dialog. Otherwise a held Enter could replace the work before the question is read.
 - **The `storage` event was checked in Chromium only.** Without it another tab's text appears later, but is not overwritten (ADR 0006).
+- **On a phone, four or more words can push "Show meaning" below the edge of the bar.** The bar takes at most 46% of the height and scrolls inside, so that the text stays in sight.
 - **A report of a mouse that has not moved is ignored.** The bar can grow over the hint under the mouse, and the browser then says that the mouse has left the hint. After a scroll the report counts, because the text has moved. If the page moves in one single jump, the old word stays lit until the mouse moves: Chromium reports the mouse before the scroll.
 - **The bar keeps its height while the mouse is over it**, even if it has less to show. Otherwise the button would move away from the mouse and a hint could take its place.
 - **`#6:99` opens the top of chapter 6, and `#22` opens chapter 1.** An address never gives an error.

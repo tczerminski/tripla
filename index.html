@@ -1365,15 +1365,16 @@ function step(title,html,buttons,on={}){
   D.querySelector('.main').focus();
 }
 // All chapters with text, and the numbers of those that could never be read. Such a chapter is named even if something was typed
-// in it since: the new text is in the file, but what the record holds is not.
+// in it since: the new text is in the file, but what the record holds is not. stale: some chapter could not be read just now.
 function work(){
-  const chapters={},missing=[];
+  const chapters={},missing=[];let stale=false;
   J.forEach((_,c)=>{
-    sync(c);const h=held[c];
+    if(!sync(c))stale=true;
+    const h=held[c];
     if(h.mine.some(t=>t.trim()))chapters[c+1]={mine:h.mine,links:h.links};
     if(!h.read)missing.push(c+1);
   });
-  return{chapters,missing};
+  return{chapters,missing,stale};
 }
 const verses=chapters=>Object.values(chapters).flatMap(o=>o.mine).filter(t=>t.trim()).length;
 function amount(chapters){
@@ -1464,10 +1465,10 @@ function replace(chapters){
   notice();
   return done;
 }
-// missing: the chapters that could not be read when the reader answered. Nobody was asked about them, so nothing is replaced, even
-// if they can be read a moment later.
-function finish({chapters},{missing}){
-  if(!missing.length&&replace(chapters))step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>`,'<button class="main" data-b="x">Done</button>');
+// stale: a chapter could not be read when the reader answered. Another tab may have saved something there that nobody was asked about,
+// so nothing is replaced, even if an older text of it is held here and it can be read a moment later.
+function finish({chapters},{stale}){
+  if(!stale&&replace(chapters))step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>`,'<button class="main" data-b="x">Done</button>');
   else step('The file could not be opened','<p>This browser cannot store it. Nothing was changed.</p>','<button class="main" data-b="x">Close</button>');
 }
 // Asks before work is replaced. Nothing is merged: the saved file is the way back.
@@ -1476,7 +1477,7 @@ function offer(f){
   if(!verses(here.chapters)){finish(f,here);return}
   // A file replaces only the work that the reader was asked about, or has a copy of. That work is kept as text, because the lists change
   // in place. If it is another by now, from another tab or a storage that can be read again, the question comes back.
-  const open=known=>{const now=work();if(JSON.stringify(now)===known)finish(f,now);else offer(f)},asked=JSON.stringify(here);
+  const open=known=>{const now=work();if(now.stale||JSON.stringify(now)===known)finish(f,now);else offer(f)},asked=JSON.stringify(here);
   step('Save your current work first?',`<p>Opening the file replaces your whole translation in this browser.</p><dl><dt>Now here</dt><dd>${amount(here.chapters)}</dd><dt>In the file</dt><dd>${amount(f.chapters)}${f.when&&', saved '+f.when}</dd></dl>`,
     `<button class="main" data-b="save">Save and open</button><button data-b="skip">Open without saving</button>${CANCEL}`,{
     skip:()=>open(asked),
