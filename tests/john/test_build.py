@@ -13,7 +13,7 @@ from hypothesis import strategies as st
 
 from align import links
 from build import DataError, build, main
-from pages import FIRST_PAGE, split_page, written
+from pages import split_page, written
 
 ROOT = Path(__file__).resolve().parents[2]
 JOHN = Path("data") / "john"
@@ -825,7 +825,7 @@ def john(tmp_path_factory):
     rows = {chapter: [] for chapter in range(1, 22)}
     for r in read_source("ubg.tsv"):
         rows[int(r["chapter"])].append(f"{r['verse']}\t0\t{r['text']}=")
-    # The prologue has real links already, made for the first page.
+    # The prologue has real links already, made before those of data/john.
     prologue = unicodedata.normalize(
         "NFC", (ROOT / "data" / "ubg-powiazania-jan1.txt").read_text(encoding="utf-8")
     ).splitlines()
@@ -1004,25 +1004,6 @@ def test_every_pou_of_john_asks_a_question(john):
     assert found == [("ADV-I", "interrogative adverb", "meaning of ποῦ")] * 19
 
 
-def first_page_data():
-    """The data of the page of 1:1-18 as text, without the code around it."""
-    page = FIRST_PAGE.read_text(encoding="utf-8")
-    data = page[page.index("const T=[") : page.index("const KEY=")]
-    return unicodedata.normalize("NFC", data)
-
-
-def first_page_greek():
-    """(word, form, meaning) for every Greek word of that page."""
-    entries = re.findall(r'\["([^"]*)", "((?:[^"\\]|\\.)*)"\]', first_page_data())
-    return [(text, *json.loads(f'"{entry}"').split("|")[1:3]) for text, entry in entries]
-
-
-def first_page_links(key):
-    """The verses of a translation in that page's own notation."""
-    lines = re.findall(rf'^{key}:("(?:[^"\\]|\\.)*")', first_page_data(), re.M)
-    return [json.loads(line) for line in lines]
-
-
 def test_the_prologue_equals_the_page(john):
     _, verses = john
     prologue = [verses[1, n] for n in range(1, 19)]
@@ -1033,16 +1014,21 @@ def test_the_prologue_equals_the_page(john):
         assert (written(verse["pl"]), written(verse["en"])) == (shown["pl"], shown["en"])
 
 
-def test_the_hand_written_prologue_keeps_words_links_and_senses_of_the_first_page():
+def test_the_hand_written_prologue_keeps_the_senses_and_links_made_for_it_first():
     prologue = build(ROOT, 1)["verses"][:18]
-    words = [w for v in prologue for w in v["greek"]]
-    page = first_page_greek()
-    assert [(w["text"], w["form"]) for w in words] == [(text, form) for text, form, _ in page]
-    assert [written(v["pl"]) for v in prologue] == first_page_links("pl")
-    # That page gave some words only the sense that fits its 18 verses, and the table serves
+    links_first = (ROOT / "data" / "ubg-powiazania-jan1.txt").read_text(encoding="utf-8")
+    links_first = unicodedata.normalize("NFC", links_first).splitlines()
+    assert [written(v["pl"]) for v in prologue] == links_first
+    # What the page said of each word while it held only 1:1-18. It was made apart from
+    # data/john, so it is something to compare with; it is not to be updated.
+    table = (ROOT / "tests" / "john" / "prologue.tsv").read_text(encoding="utf-8")
+    first = [line.split("\t") for line in table.splitlines()[1:]]
+    words = [(str(v["verse"]), w) for v in prologue for w in v["greek"]]
+    assert [[v, w["text"], w["form"]] for v, w in words] == [row[:3] for row in first]
+    # Some words had only the sense that fits those 18 verses, and the table of today serves
     # the whole Gospel: διά is "through" there, but takes the accusative in 1:31. So a word
-    # may gain senses, as long as those of the page come first and in the same order.
-    for word, (text, _, meaning) in zip(words, page, strict=True):
+    # may gain senses, as long as the first ones come first and in the same order.
+    for (_, word), (_, text, _, meaning) in zip(words, first, strict=True):
         senses = meaning.split(", ")
         assert word["meaning"].split(", ")[: len(senses)] == senses, text
 

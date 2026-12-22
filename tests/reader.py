@@ -4,6 +4,7 @@ The tests know only what can be seen, clicked, typed or stored. The few class na
 below stand for places on the screen that have no name of their own.
 """
 
+import copy
 import json
 import re
 
@@ -55,18 +56,27 @@ class Reader:
         )
         self.context.set_default_timeout(5000)
         self.context.add_init_script(SPY)
-        if script:
-            self.context.add_init_script(script)
         self.requests = []
         self.context.on("request", lambda request: self.requests.append(request.url))
         self.context.route(lambda url: not url.startswith("file:"), lambda route: route.abort())
         self.context.route(
             EMPTY, lambda route: route.fulfill(content_type="text/html", body="<p>empty</p>")
         )
-        self.page = self.context.new_page()
-        self.page.set_default_timeout(5000)
         self.errors = []
+        self._start_page(script)
+
+    def _start_page(self, script=None):
+        self.page = self.context.new_page()
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        if script:
+            self.page.add_init_script(script)
+
+    def tab(self):
+        """A second tab of the same browser: one storage, and nothing of the script given to
+        the first. It is not opened yet."""
+        other = copy.copy(self)
+        other._start_page()
+        return other
 
     def open(self, address="", page=PAGE):
         """Loads the page anew, also when only the part after # differs."""
@@ -173,6 +183,13 @@ class Reader:
         """The Greek words the bar describes, without the punctuation around them."""
         return [plain(word) for word in self.bar.locator("strong").all_text_contents()]
 
+    def in_focus(self):
+        """The name of the focused element, or None when nothing has the focus."""
+        return self.page.evaluate("""() => {
+          const e = document.activeElement;
+          return e && e !== document.body ? e.ariaLabel || e.textContent.trim() || e.tagName : null;
+        }""")
+
     def rest(self):
         """Takes the mouse off the text, to where it points at no word."""
         self.page.mouse.move(2, 2)
@@ -223,8 +240,7 @@ class Reader:
         return self.page.evaluate("Object.fromEntries(Object.entries(localStorage))")
 
     def record(self, chapter):
-        key = "prolog-jana-v1" if chapter == 1 else f"prolog-jana-v1-{chapter}"
-        return json.loads(self.storage()[key])
+        return json.loads(self.storage()[f"tripla-john-{chapter}"])
 
     def seed(self, records):
         """Fills an empty storage before the page is opened, from an empty page beside it:

@@ -117,3 +117,53 @@ def test_a_page_whose_data_has_no_end_is_refused(root):
     before, _, _ = split_page()
     (root / "index.html").write_bytes((before + '[[{"gr":[["Ἐν"').encode())
     assert_refused(root, "index.html")
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["", "{}", '{"chapter": 7}', '{"chapter": 7, "verses": []}', "[]", "null", "half"],
+)
+def test_a_damaged_chapter_is_refused_by_name(root, text):
+    path = root / JOHN / "07.json"
+    if text == "half":
+        whole = path.read_text(encoding="utf-8")
+        text = whole[: len(whole) // 2]
+    path.write_text(text, encoding="utf-8")
+    assert_refused(root, r"07\.json")
+
+
+SEPARATORS = [("pl", "text", "/"), ("pl", "text", "="), ("en", "text", "/"), ("en", "text", "=")]
+SEPARATORS += [("greek", name, "|") for name in ("lemma", "form", "meaning")]
+
+
+@pytest.mark.parametrize(("key", "name", "mark"), SEPARATORS)
+def test_a_text_that_holds_a_separator_of_the_page_is_refused(root, key, name, mark):
+    # The page splits its data at these marks and would show a wrong word or a wrong link.
+    path = root / JOHN / "07.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    verse = data["verses"][2]
+    words = verse[key] if key == "greek" else verse[key]["words"]
+    words[1][name] += mark
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert_refused(root, r"07\.json|\b7:3\b")
+
+
+def test_a_text_that_looks_like_the_end_of_the_data_does_not_mislead_the_next_build(root):
+    page, path = root / "index.html", root / JOHN / "02.json"
+    original = path.read_text(encoding="utf-8")
+    data = json.loads(original)
+    data["verses"][0]["hints"][0]["text"] = "]}\n]\n];\nlet C, const J=[ ]]; \"]}]];"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    build_page(root)
+    assert page.read_bytes() != PAGE.read_bytes()
+    path.write_text(original, encoding="utf-8")
+    build_page(root)
+    assert page.read_bytes() == PAGE.read_bytes()
+
+
+def test_the_line_ends_of_the_hand_written_part_are_kept(root):
+    page = root / "index.html"
+    head, body = page.read_bytes().split(b"\n", 1)
+    page.write_bytes(head + b"\r\n" + body)
+    build_page(root)
+    assert page.read_bytes() == head + b"\r\n" + body

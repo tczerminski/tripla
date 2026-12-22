@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 from reader import plain
 
-RECORD = "prolog-jana-v1-6"
+RECORD = "tripla-john-6"
 
 
 def hint_words(verse, n):
@@ -270,7 +270,7 @@ def test_link_acts_on_the_word_the_bar_shows(reader, john, width, target):
     data = john[chapter][verse - 1]
     record = {"open": [], "mine": [""] * 14 + ["słowo"] + [""] * 10, "links": [[]] * 25}
     r = reader(width=width, height=800)
-    r.seed({f"prolog-jana-v1-{chapter}": record}).open(f"#{chapter}:{verse}")
+    r.seed({f"tripla-john-{chapter}": record}).open(f"#{chapter}:{verse}")
     r.hints_button(verse).click()
     r.choose(verse, 1)
     other = r.greek(verse, 9) if target == "word" else r.hint(verse, longest(john, chapter, verse))
@@ -302,3 +302,154 @@ def test_the_name_of_a_hint_says_what_it_asks_for(reader, john):
         )
         expect(button).to_have_count(1)
         expect(r.hint(data["verse"], n)).to_contain_text(hint["text"])
+
+
+def test_a_chosen_hint_is_pressed_for_a_screen_reader_and_the_others_are_not(reader, john):
+    # Both hints of 1:25 name the same words, so the words do not tell which one is chosen.
+    first, second = john[1][24]["hints"][:2]
+    assert first["words"] == second["words"]
+    r = reader().open("#1")
+    r.hints_button(25).click()
+    states = r.cell("my", 25).locator(".hint")
+
+    def pressed():
+        return states.evaluate_all("all => all.map(hint => hint.ariaPressed)")
+
+    assert pressed() == ["false", "false"]
+    r.hint(25, 2).click()
+    r.rest()
+    assert pressed() == ["false", "true"]
+    r.hint(25, 1).click()
+    r.rest()
+    assert pressed() == ["true", "false"]
+    r.hint(25, 1).click()
+    r.rest()
+    assert pressed() == ["false", "false"]
+
+
+def test_closing_hints_leaves_a_hint_of_another_verse_chosen(linked, verse):
+    r = linked()
+    r.hints_button(43).click()
+    r.hint(44).click()
+    r.hints_button(43).click()
+    r.rest()
+    assert_only_its_greek(r, verse)
+
+
+def test_a_verse_of_the_open_chapter_leaves_its_hints_open(linked):
+    r = linked()
+    r.go("#6:50")
+    r.expect_chapter(6)
+    expect(r.hint(44)).to_have_count(1)
+
+
+def test_a_hint_that_was_only_pointed_at_is_not_chosen_by_the_language(linked):
+    r = linked()
+    r.hint(44).hover()
+    r.button("English").click()
+    r.rest()
+    assert r.lit() == []
+    expect(r.bar).to_contain_text("Choose a word")
+
+
+def test_a_hint_says_nothing_of_counterparts(linked):
+    # It never lights the translation, so "no counterpart" would be untrue.
+    r = linked()
+    r.hint(44).click()
+    expect(r.bar).not_to_contain_text("No counterpart")
+
+
+# The keyboard and the bar
+
+
+def test_from_the_keyboard_link_acts_on_the_chosen_word(linked, verse):
+    r = linked()
+    chosen, passed = (plain(verse["greek"][n - 1]["text"]) for n in (1, 3))
+    r.choose(44, 1)
+    r.greek(44, 1).focus()
+    r.page.keyboard.press("Tab")
+    r.page.keyboard.press("Tab")
+    assert r.bar_words() == [passed]
+    r.button("Link").focus()
+    assert r.bar_words() == [chosen]
+    r.page.keyboard.press("Enter")
+    assert r.bar_words() == [chosen]
+    r.own_word(44, 2).press("Enter")
+    assert r.record(6)["links"][43][1] == "1,2"
+
+
+def test_from_the_keyboard_the_bar_shows_the_chosen_word_after_a_hint(linked, verse):
+    r = linked()
+    chosen = plain(verse["greek"][0]["text"])
+    r.choose(44, 1)
+    r.hints_button(44).focus()
+    r.page.keyboard.press("Tab")
+    assert r.bar_words() == hint_words(verse, 1)
+    r.button("Show meaning").focus()
+    assert r.bar_words() == [chosen]
+    assert r.lit("gr") == [(44, chosen)]
+    expect(r.button("Link")).to_be_visible()
+    r.hint(44).click()
+    r.rest()
+    r.button("Show meaning").focus()
+    assert r.bar_words() == hint_words(verse, 1)
+    expect(r.button("Link")).not_to_be_visible()
+
+
+# The mouse and the bar
+
+
+@pytest.mark.parametrize("width", [700, 1440])
+def test_the_bar_keeps_its_height_only_while_the_mouse_is_over_it(reader, john, width):
+    r = reader(width=width, height=800).open("#2:15")
+    r.hints_button(15).click()
+    r.rest()
+    empty = r.box(r.bar)["height"]
+    hint = r.put_just_above_the_bar(r.hint(15, longest(john, 2, 15)))
+    x, y = hint["x"] + 30, hint["y"] + hint["height"] - 6
+
+    def into_the_bar():
+        r.page.mouse.move(x, y)
+        r.frames()
+        full = r.box(r.bar)["height"]
+        assert full > empty
+        r.page.mouse.move(x, 780)
+        r.frames()
+        # If it shrank now, "Link" would move away from the mouse that is coming for it.
+        assert abs(r.box(r.bar)["height"] - full) < 1
+        assert r.lit() == []
+
+    into_the_bar()
+    r.rest()
+    assert abs(r.box(r.bar)["height"] - empty) < 1
+    into_the_bar()
+    r.page.mouse.move(x, 900)
+    r.frames()
+    assert abs(r.box(r.bar)["height"] - empty) < 1
+
+
+def test_a_mouse_that_leaves_the_window_points_at_nothing(linked):
+    r = linked()
+    r.hint(44).hover()
+    r.page.mouse.move(-20, 300)
+    r.frames()
+    assert r.lit() == []
+
+
+def test_a_word_scrolled_under_a_still_mouse_is_lit(reader, john):
+    r = reader().open("#6")
+    first, second = (r.box(r.greek(verse, 1)) for verse in (11, 13))
+    r.page.evaluate("by => scrollBy(0, by)", first["y"] - 300)
+    r.frames()
+    r.page.mouse.move(first["x"] + 6, 300 + first["height"] / 2)
+    word = plain(john[6][10]["greek"][0]["text"])
+    assert r.lit("gr") == [(11, word)]
+    # In steps, as a wheel or a finger on a touchpad scrolls.
+    for _ in range(4):
+        r.page.evaluate("by => scrollBy(0, by)", (second["y"] - first["y"]) / 4)
+        r.frames()
+    expected = plain(john[6][12]["greek"][0]["text"])
+    r.page.wait_for_function(
+        "word => document.querySelector('#info strong')?.textContent === word", arg=expected
+    )
+    assert r.lit("gr") == [(13, expected)]

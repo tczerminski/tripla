@@ -8,10 +8,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 JOHN = Path("data") / "john"
 PAGE = ROOT / "index.html"
-# The page as it was while it held only John 1:1-18, never to be updated. Records of real
-# readers were written by it, so the tests write theirs with it too; and its links, forms
-# and meanings were made apart from data/john, so they can be compared with it.
-FIRST_PAGE = ROOT / "tests" / "first_page.html"
 
 
 def build_page(root):

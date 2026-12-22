@@ -54,12 +54,31 @@ MARKUP = "<b>x<b> &amp; \"q\" 'q' `${1}` \\n <!--<script> </script><img src=y on
 WORD = "<b>x<b>&amp;<!--<script>"
 
 
-def test_markup_in_the_data_is_shown_and_not_obeyed(reader, tmp_path):
-    (tmp_path / JOHN).mkdir(parents=True)
+def copy_of_the_page(root):
+    """Puts the page and its chapters into this folder and returns the file of chapter 2."""
+    (root / JOHN).mkdir(parents=True)
     for n in range(1, 22):
-        shutil.copy(ROOT / JOHN / f"{n:02}.json", tmp_path / JOHN)
-    shutil.copy(PAGE, tmp_path)
-    path = tmp_path / JOHN / "02.json"
+        shutil.copy(ROOT / JOHN / f"{n:02}.json", root / JOHN)
+    shutil.copy(PAGE, root)
+    return root / JOHN / "02.json"
+
+
+# Each alone: "<!--<script>" and "</script>" in one text could cancel each other out.
+@pytest.mark.parametrize("text", ["</script>", "<!--", "<!--<script>", "<script>", "]]>", "&lt;"])
+def test_one_hostile_text_does_not_stop_the_page(reader, tmp_path, text):
+    path = copy_of_the_page(tmp_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verses"][0]["hints"][0]["text"] = text
+    path.write_text(json.dumps(data), encoding="utf-8")
+    build_page(tmp_path)
+    r = reader().open("#2", page=tmp_path / "index.html")
+    r.expect_chapter(2, 25)
+    r.hints_button(1).click()
+    assert r.hint(1).text_content() in ("Notice" + text, "Watch out" + text)
+
+
+def test_markup_in_the_data_is_shown_and_not_obeyed(reader, tmp_path):
+    path = copy_of_the_page(tmp_path)
     data = json.loads(path.read_text(encoding="utf-8"))
     verse = data["verses"][0]
     word = verse["greek"][0]
