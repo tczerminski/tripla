@@ -7,7 +7,7 @@ Date: 2026-12-22
 
 The own translation was only in the storage of one browser. Clearing the browser's data or changing the device lost it, and a teacher could not see it. "Copy my translation" copies the text of one chapter, without the links, and nothing could put it back.
 
-The page is opened from disk and has no server. A browser does not tell a page whether a download succeeded.
+The page is opened from disk and has no server. A browser does not tell a page whether a download succeeded. Some browsers (Chrome and Edge on a computer) also let a page open the system's "Save as" window, and there the page learns that the file was written.
 
 ## Options
 
@@ -19,9 +19,15 @@ What happens to the work that is already here when a file is opened:
 
 Where the work goes: to a file, or to a server. A server would need accounts, upkeep and care for other people's texts, and the page would no longer work from disk alone.
 
+How the file is saved:
+
+1. **Download only.** It works everywhere and is one way to test. The reader cannot pick the place, and the page never knows whether the copy exists.
+2. **The "Save as" window only.** Both of those are solved, but Safari, Firefox and phones could not save at all.
+3. **The window, with the download as fallback.** Two ways to test, and no setting for the reader.
+
 ## Decision
 
-Option 2, with files and no server. The dialog "My work" saves the file, opens it, and hands it to the system's share window where the browser can share files.
+Ask to save and then replace, with files and no server; saving through the window, with the download as fallback. The dialog "My work" saves the file, opens it, and hands it to the system's share window where the browser can share files.
 
 **The file.** `tripla-john-YYYY-MM-DD.txt`, with JSON inside:
 
@@ -44,11 +50,17 @@ Option 2, with files and no server. The dialog "My work" saves the file, opens i
 - Opened verses and the language are left out: a file from someone else must not uncover a translation or switch the page.
 - A chapter that could never be read from the storage is named in the dialog as not in the file. That holds even if something was typed in it since. The new text is then in the file, but the rest of the chapter is not, and the warning errs on the safe side.
 
-**A file is checked whole before anything changes.** One wrong place refuses all of it. A record in the storage is treated more gently, and whatever is sound in it is used, because it is the only copy. Unknown extra keys are ignored, and a missing or odd date is not shown.
+**Saving.** With the window the reader picks the place and the page learns that the copy is there, so it says "Saved" and goes on without asking. It says so only after the file has been written and closed. Closing the window is not an error and changes nothing. If the window or the writing fails for another reason, the file is downloaded.
 
-**Asking.** With no work here the file opens at once. Otherwise the page offers to save first, and then asks whether the file is there, because it cannot see that itself. If the work has changed since that copy was made, in another tab for example, nothing is replaced and the first question returns.
+**A file is checked whole before anything changes.** One wrong place refuses all of it, and so does text that is not UTF-8, because its letters would be lost without a word. A record in the storage is treated more gently, and whatever is sound in it is used, because it is the only copy. Unknown extra keys are ignored, and a missing or odd date is not shown.
 
-**All or nothing, through the same saving as any other change** (ADR 0006). The chapters of the file are held as if every verse had just been changed here, and are then stored. If any write is refused, the chapters held before return to memory and the old records to the storage, byte for byte. The new records are removed before the first old one is put back, because a full storage has no room for both. A record that cannot be read could not be put back, so then nothing is replaced at all.
+**Asking.** With no work here the file opens at once. Otherwise the page offers to save first. After a download it also asks whether the file is there, because it cannot see that itself.
+
+**A file replaces only the work that the reader was asked about, or has a copy of.** Before replacing, the page compares the work here, and which chapters could not be read, with what the question showed or the copy holds. If they differ, nothing is replaced and the question returns. The work can differ because of another tab, or because a chapter that could not be read now can. If a chapter still cannot be read when the reader answers, the file is refused, even if the next reading would work: the reader was never told what is in that chapter.
+
+**What ends late does nothing.** Reading a file, saving and sharing take time. If the reader has meanwhile chosen another file, gone to another step or closed the dialog, the result is dropped.
+
+**All or nothing, through the same saving as any other change** (ADR 0006). The chapters of the file are held as if every verse had just been changed here, and are then stored. If any write is refused, the chapters held before return to memory and the old records to the storage, byte for byte. A chapter that had no record keeps an empty one. Another tab may have read the new record in between, and it lets go of that text only when it finds a record, not when the record is gone. The new records are removed before the first old one is put back, because a full storage has no room for both.
 
 **A chapter that is not in the file gets an empty record**, not a missing one. Another tab takes a missing record for a loss and would write its old text again.
 
@@ -59,5 +71,7 @@ Option 2, with files and no server. The dialog "My work" saves the file, opens i
 - After a file is opened all published translations are covered again, also on the reader's own new device.
 - If the storage also refuses to take an old record back, that chapter stays in memory as unsaved. The bar names it, and the next save that works stores it.
 - Another tab keeps the verses it has not been able to save, and takes the rest from the file.
-- Saving to a file does not remove the notice about unsaved work, because the page cannot know that the file was kept.
+- Saving to a file does not remove the notice about unsaved work: the browser still does not store it, and after a download the page cannot know that the file was kept.
+- After a refused opening up to 21 empty records can stay in the storage. They hold no work and are not counted.
+- If writing fails after the reader has picked a place, the system may leave an empty file there beside the download.
 - A later change of the file's shape needs a new `version`. This page refuses versions it does not know.

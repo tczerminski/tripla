@@ -151,7 +151,7 @@ dialog .b button:hover{border-color:var(--red)}
 dialog .b .main{background:var(--red);border-color:var(--red);color:#fbf4e3}
 dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
 </style>
-<dialog id="dlg" aria-labelledby="dlgt"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+<dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
 <aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="link" hidden></button><button id="mean"></button></aside>
 <script>
 {
@@ -1346,13 +1346,20 @@ $('ch').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(C-1);$('next').
 place();
 // The whole translation in a file (ADR 0007): saved, shared, and opened in place of the one here.
 const D=$('dlg'),CANCEL='<button class="off" data-b="x">Cancel</button>';
+// Reading a file, sharing and saving take time. turn grows with every step and every chosen file, so what ends late can tell that
+// the reader has moved on or left, and does nothing. Coming back is a new step.
+let turn=0;
+const live=t=>t===turn&&D.open;
 // One dialog for every step. on: what each button does, by its data-b; "x" closes. Texts of a file never get into the HTML.
 function step(title,html,buttons,on={}){
-  D.innerHTML=`<h2 id="dlgt">${title}</h2>${html}<div class="b">${buttons}</div>`;
-  D.onclick=e=>{
+  turn++;
+  D.innerHTML=`<h2 id="dlgt">${title}</h2><div id="dlgd">${html}</div><div class="b">${buttons}</div>`;
+  // Buttons whose work is not finished: a second click must not open a second window.
+  const busy=new Set();
+  D.onclick=async e=>{
     // The second click of a double click would answer a question that nobody has read yet.
     const b=e.detail<2&&e.target.closest('button')?.dataset.b;
-    if(b==='x')D.close();else if(b)on[b]();
+    if(b==='x')D.close();else if(b&&!busy.has(b)){busy.add(b);await on[b]();busy.delete(b)}
   };
   if(!D.open)D.showModal();
   D.querySelector('.main').focus();
@@ -1377,27 +1384,45 @@ function amount(chapters){
 // JSON in a .txt, because messengers and phones take text files more readily. The Swedish date is YYYY-MM-DD in local time.
 const file=chapters=>new File([JSON.stringify({format:'tripla',version:1,saved:new Date().toISOString(),chapters},null,2)],
   `tripla-john-${new Date().toLocaleDateString('sv')}.txt`,{type:'text/plain'});
-function download(chapters){
-  const f=file(chapters),a=document.createElement('a');
+// Saves a copy of these chapters. Where the browser has a "Save as" window, the reader picks the place and the page learns that the
+// file is there: sure. Elsewhere, and when the window or the writing fails, it is a download, which the page cannot follow.
+// Returns nothing if the reader closed the window. The copy is made before the first wait, because the lists change in place.
+async function keep(chapters){
+  const f=file(chapters);let place;
+  if(window.showSaveFilePicker)try{
+    place=await showSaveFilePicker({suggestedName:f.name,types:[{accept:{'text/plain':['.txt']}}]});
+    await f.stream().pipeTo(await place.createWritable());
+    return{name:place.name,sure:true};
+  // Once a place is chosen, an AbortError comes from the browser and not from the reader.
+  }catch(e){if(!place&&e.name==='AbortError')return}
+  const a=document.createElement('a');
   a.href=URL.createObjectURL(f);a.download=f.name;a.click();
   // The browser may still be reading it, and nothing tells the page when it has finished.
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  return f.name;
+  return{name:f.name};
 }
 // Emptied first: a browser says nothing when the same file is chosen again.
 const choose=()=>{$('file').value='';$('file').click()};
 function menu(note){
-  const{chapters,missing}=work(),any=verses(chapters)>0,one=missing.length===1;
+  const{chapters,missing}=work(),any=verses(chapters)>0;
   step('My work',`<p>Your translation and its links: ${amount(chapters)}.</p>`
     +'<p class="s">It is kept only in this browser. A file is your copy: keep it, move it to another device, or send it to your teacher.</p>'
-    +(missing.length?`<p>John ${missing.join(', ')} could not be read and ${one?'is':'are'} not in the file.</p>`:'')
+    // With no storage at all, a list of every chapter would name those written here too, which are in the file.
+    +(missing.length===J.length?'<p>Nothing that this browser may have kept earlier could be read. The file holds only what was written since this page was opened.</p>'
+      :missing.length?`<p>John ${missing.join(', ')} could not be read and ${missing.length===1?'is':'are'} not in the file.</p>`:'')
     +(note?`<p role="status"><b>${note}</b></p>`:''),
     (any?`<button class="main" data-b="save">Save to file</button>${navigator.canShare?.({files:[file(chapters)]})?'<button data-b="share">Share</button>':''}`:'')
     +`<button data-b="open"${any?'':' class="main"'}>Open from file</button><button class="off" data-b="x">Close</button>`,{
-    save:()=>menu(`Saving ${download(work().chapters)}. Look for it in your downloads.`),
+    save:async()=>{
+      const t=turn,kept=await keep(work().chapters);
+      if(kept&&live(t))menu(kept.sure?`Saved: ${esc(kept.name)}.`:`Saving ${kept.name}. Look for it in your downloads.`);
+    },
     // An AbortError means that the reader has closed the share window.
-    share:()=>navigator.share({files:[file(work().chapters)]}).catch(e=>{
-      if(e.name!=='AbortError')menu('Sharing did not work here. Save to a file and attach it to a message.')}),
+    share:()=>{
+      const t=turn;
+      return navigator.share({files:[file(work().chapters)]}).catch(e=>{
+        if(e.name!=='AbortError'&&live(t))menu('Sharing did not work here. Save to a file and attach it to a message.')});
+    },
     open:choose});
 }
 // The chapters of a file and its date, or an error if anything in it is wrong. Stricter than sound(): a record is the only copy, so
@@ -1406,7 +1431,7 @@ function parse(text){
   const{format,version,saved,chapters}=JSON.parse(text),all=Object.entries(chapters);
   const lists=(x,most,ok)=>Array.isArray(x)&&x.length<=most&&x.every(ok);
   const link=(g,gr)=>g===''||g.split(',').every(n=>String(+n)===n&&gr[n-1]);
-  if(format!=='tripla'||version!==1||Array.isArray(chapters)||!all.length||!all.every(([n,o])=>{
+  if(format!=='tripla'||version!==1||!all.length||!all.every(([n,o])=>{
     const t=String(+n)===n&&J[n-1];
     return t&&lists(o.mine,t.length,x=>typeof x==='string')
       &&lists(o.links,t.length,()=>true)&&o.links.every((x,v)=>lists(x,Infinity,g=>link(g,t[v].gr)));
@@ -1428,42 +1453,52 @@ function replace(chapters){
   if(done){load(C);draw()}
   else{
     Object.assign(held,was);
-    // All new records go before the first old one returns: a full storage has no room for both. An old one that the storage no longer
-    // takes stays in memory as unsaved.
+    // All new records go before the first old one returns: a full storage has no room for both. What the storage no longer takes stays
+    // in memory as unsaved. A chapter that had no record keeps an empty one: another tab may have read the new record in between, and
+    // only a record, not a missing one, makes it let go of that text.
     const back=(c,put)=>{try{put()}catch(e){mark(held[c])}};
     for(const c of written)back(c,()=>localStorage.removeItem(key(c)));
-    for(const c of written)if(old[c]!==null)back(c,()=>localStorage.setItem(key(c),old[c]));
+    for(const c of written.filter(c=>old[c]!==null))back(c,()=>localStorage.setItem(key(c),old[c]));
+    for(const c of written.filter(c=>old[c]===null))back(c,()=>localStorage.setItem(key(c),'{}'));
   }
   notice();
   return done;
 }
-function finish({chapters}){
-  if(replace(chapters))step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>`,'<button class="main" data-b="x">Done</button>');
+// missing: the chapters that could not be read when the reader answered. Nobody was asked about them, so nothing is replaced, even
+// if they can be read a moment later.
+function finish({chapters},{missing}){
+  if(!missing.length&&replace(chapters))step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>`,'<button class="main" data-b="x">Done</button>');
   else step('The file could not be opened','<p>This browser cannot store it. Nothing was changed.</p>','<button class="main" data-b="x">Close</button>');
 }
 // Asks before work is replaced. Nothing is merged: the saved file is the way back.
 function offer(f){
-  const here=work().chapters;
-  if(!verses(here)){finish(f);return}
-  step('Save your current work first?',`<p>Opening the file replaces your whole translation in this browser.</p><dl><dt>Now here</dt><dd>${amount(here)}</dd><dt>In the file</dt><dd>${amount(f.chapters)}${f.when&&', saved '+f.when}</dd></dl>`,
+  const here=work();
+  if(!verses(here.chapters)){finish(f,here);return}
+  // A file replaces only the work that the reader was asked about, or has a copy of. That work is kept as text, because the lists change
+  // in place. If it is another by now, from another tab or a storage that can be read again, the question comes back.
+  const open=known=>{const now=work();if(JSON.stringify(now)===known)finish(f,now);else offer(f)},asked=JSON.stringify(here);
+  step('Save your current work first?',`<p>Opening the file replaces your whole translation in this browser.</p><dl><dt>Now here</dt><dd>${amount(here.chapters)}</dd><dt>In the file</dt><dd>${amount(f.chapters)}${f.when&&', saved '+f.when}</dd></dl>`,
     `<button class="main" data-b="save">Save and open</button><button data-b="skip">Open without saving</button>${CANCEL}`,{
-    skip:()=>finish(f),
-    save:()=>{
-      // Kept as text, because the lists change in place. If another tab changes the work meanwhile, the copy is out of date.
-      const now=work().chapters,copy=JSON.stringify(now);
-      step('Is the file saved?',`<p>Check that <b>${download(now)}</b> is in your downloads. The page cannot see that for you.</p>`,
-        `<button class="main" data-b="go">It is there, open the other file</button>${CANCEL}`,
-        {go:()=>JSON.stringify(work().chapters)===copy?finish(f):offer(f)});
+    skip:()=>open(asked),
+    save:async()=>{
+      const t=turn,now=work(),copy=JSON.stringify(now),kept=await keep(now.chapters);
+      if(!kept||!live(t))return;
+      if(kept.sure){open(copy);return}
+      step('Is the file saved?',`<p>Check that <b>${kept.name}</b> is in your downloads. The page cannot see that for you.</p>`,
+        `<button class="main" data-b="go">It is there, open the other file</button>${CANCEL}`,{go:()=>open(copy)});
       // Not the main button: an Enter held down since the last step would answer for the reader.
       D.querySelector('.off').focus();
     }});
 }
 $('file').onchange=async e=>{
   const chosen=e.target.files[0];if(!chosen)return;
-  let f;try{f=parse(await chosen.text())}catch(e){
-    step('This file cannot be opened','<p>It is not a Tripla file, or it is damaged. Nothing was changed.</p>',
-      `<button class="main" data-b="open">Choose another file</button>${CANCEL}`,{open:choose});return}
-  offer(f);
+  const t=++turn;
+  // Not text(), which puts a sign for "unknown" in place of every letter of another encoding and reports nothing.
+  let f;try{f=parse(new TextDecoder('utf-8',{fatal:true}).decode(await chosen.arrayBuffer()))}catch(e){}
+  if(!live(t))return;
+  if(f)offer(f);
+  else step('This file cannot be opened','<p>It is not a Tripla file, or it is damaged. Nothing was changed.</p>',
+    `<button class="main" data-b="open">Choose another file</button>${CANCEL}`,{open:choose});
 };
 // The dialog gives the focus back to where it was, and Safari does not move it to a clicked button.
 $('work').onclick=()=>{$('work').focus();menu()};
