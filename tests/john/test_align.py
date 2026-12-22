@@ -557,6 +557,11 @@ def test_words_around_a_dash_without_spaces_are_one_segment(tmp_path):
     assert links(tmp_path, 2, 3) == [Segment("word—the", [1, 2]), Segment("Son", [3])]
 
 
+def test_a_dash_between_spaces_keeps_both(tmp_path):
+    write_sources(tmp_path, "εἷς δύο", "εἷς δύο", "one – two", [([1], [1]), ([2], [3])])
+    assert links(tmp_path, 2, 3) == [Segment("one –", [1]), Segment("two", [2])]
+
+
 def test_punctuation_after_a_space_stays_with_the_word_before_it(tmp_path):
     # As at the end of 9:35 in the BSB file.
     write_sources(tmp_path, "λόγος", "λόγος", "word ?_ ”", [([1], [1])])
@@ -566,11 +571,15 @@ def test_punctuation_after_a_space_stays_with_the_word_before_it(tmp_path):
 # links: corrections made by hand
 
 
-def write_corrections(root, *rows):
+def write_corrections_file(root, text):
     path = root / CORRECTIONS
     path.parent.mkdir(parents=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def write_corrections(root, *rows):
     lines = ["chapter\tverse\tlinks", *("\t".join(row) for row in rows)]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_corrections_file(root, "\n".join(lines) + "\n")
 
 
 def write_verse(root):
@@ -647,6 +656,9 @@ def test_straight_quotes_in_a_correction_are_text(tmp_path):
         # Numbers of no Nestle word; 3 is a number of SBLGNT only
         "But=/the=1/word.=3",
         "But=/the=0/word.=2",
+        # Numbers out of order or repeated
+        "But=/the=1/word.=2,1",
+        "But=/the=1,1/word.=2",
     ],
 )
 def test_a_wrong_correction_is_refused_by_chapter_and_verse(tmp_path, written):
@@ -668,3 +680,67 @@ def test_a_correction_of_a_verse_the_bsb_lacks_is_refused(tmp_path):
     write_corrections(tmp_path, ("5", "4", "For=2/an angel=1"))
     with pytest.raises(ValueError, match=r"\b5\D+4\b"):
         links(tmp_path, 5, 4)
+
+
+@pytest.mark.parametrize("written", ["=", "word=", ""])
+def test_a_correction_of_no_verse_at_all_is_refused_whichever_verse_is_read(tmp_path, written):
+    # Nobody asks for the links of 99:1, so waiting for that would hide a mistyped number.
+    write_verse(tmp_path)
+    write_corrections(tmp_path, ("99", "1", written))
+    with pytest.raises(ValueError, match=r"\b99\D+1\b"):
+        links(tmp_path, 2, 3)
+
+
+def test_an_empty_correction_of_a_verse_the_bsb_lacks_is_refused(tmp_path):
+    # Its text is empty in the correction and in BSB alike, so the two do not differ.
+    shutil.copytree(ROOT / SOURCES, tmp_path / SOURCES)
+    write_corrections(tmp_path, ("5", "4", "="))
+    with pytest.raises(ValueError, match=r"\b5\D+4\b"):
+        links(tmp_path, 5, 4)
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        # Without a header the first correction would be taken for one and lost.
+        "",
+        "\n",
+        "chapter\tverse\n",
+        "verse\tchapter\tlinks\n",
+        "chapter\tverse\tlinks\tnote\n",
+        "chapter verse links\n",
+    ],
+)
+@pytest.mark.parametrize("rows", ["", "2\t3\tBut=/the=1/word.=2\n"])
+def test_a_corrections_file_without_its_header_is_refused_by_name(tmp_path, header, rows):
+    write_verse(tmp_path)
+    write_corrections_file(tmp_path, header + rows)
+    with pytest.raises(ValueError, match=r"corrections\.tsv"):
+        links(tmp_path, 2, 3)
+
+
+@pytest.mark.parametrize("row", [("2", "3"), ("2", "3", "But=/the=1/word.=2", "a note")])
+def test_a_correction_with_a_wrong_number_of_columns_is_refused(tmp_path, row):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, row)
+    with pytest.raises(ValueError, match=r"\b2\D+3\b"):
+        links(tmp_path, 2, 3)
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        ("2", "three", "But=/the=1/word.=2"),
+        ("two", "3", "But=/the=1/word.=2"),
+        ("2:3", "But=/the=1/word.=2"),
+        ("", "", ""),
+        ("",),
+    ],
+)
+@pytest.mark.parametrize("after", [[], [("12", "3", "other=1")]])
+def test_a_row_without_a_readable_verse_is_refused_with_the_file_and_the_row(tmp_path, row, after):
+    write_verse(tmp_path)
+    write_corrections(tmp_path, row, *after)
+    with pytest.raises(ValueError, match=r"corrections\.tsv") as refusal:
+        links(tmp_path, 2, 3)
+    assert all(cell in str(refusal.value) for cell in row)
