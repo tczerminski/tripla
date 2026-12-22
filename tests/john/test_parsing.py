@@ -97,7 +97,8 @@ WORDING = [
     ("ADV-I", "πῶς", "interrogative adverb"),
     # Coded as a particle, but the same kind of word as ποῦ and πῶς.
     ("PRT-I", "πότε", "interrogative adverb"),
-    # Μή ποτε (7:26) has the lemma of the question word, but asks nothing about time.
+    # The source gives μή ποτε (7:26) the lemma of the question word, though it asks nothing
+    # about time. The build corrects that place; the code alone still reads as an adverb.
     ("ADV", "πότε", "adverb"),
     ("ADV-N", "οὔπω", "negative adverb"),
     # οὐκοῦν (18:37) means "so then"; the accent marks that οὐκ no longer negates.

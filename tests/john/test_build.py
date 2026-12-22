@@ -773,6 +773,44 @@ def read_source(name):
 
 # Upstream lemmas that are not the plain word: what the chapters have instead.
 PLAIN_LEMMAS = {"δοῦλος (II)": "δοῦλος", "ἔξεστι(ν)": "ἔξεστι"}
+# Words whose source tags mislead where they stand, as (chapter, verse, word): the text,
+# then the lemma and code of the build, then the form that follows from them.
+MENDED = {
+    # The object of λέγῃ.
+    (2, 5, 7): ("Ὅ", "ὅς", "R-ASN", "relative pronoun, accusative singular, neuter"),
+    (2, 5, 8): ("τι", "τὶς", "X-ASN", "indefinite pronoun, accusative singular, neuter"),
+    # The subject of ἦλθεν.
+    (6, 23, 3): ("πλοιάρια", "πλοιάριον", "N-NPN", "noun, nominative plural, neuter"),
+    # Μή ποτε: the enclitic of 9:13, not the question "when?".
+    (7, 26, 10): ("ποτε", "ποτέ", "PRT", "particle"),
+    # It goes with δηναρίων.
+    (12, 5, 8): ("τριακοσίων", "τριακόσιοι", "A-GPN", "numeral, genitive plural, neuter"),
+    (13, 30, 7): ("εὐθύς·", "εὐθύς", "ADV", "adverb"),
+    (13, 32, 15): ("εὐθὺς", "εὐθύς", "ADV", "adverb"),
+    # A plain negative: it asks nothing by itself.
+    (14, 22, 17): ("οὐχὶ", "οὐχί", "PRT-N", "negative particle"),
+    # Its article τὸ is accusative.
+    (16, 18, 9): ("μικρόν;", "μικρός", "A-ASN", "adjective, accusative singular, neuter"),
+    (19, 34, 12): ("εὐθὺς", "εὐθύς", "ADV", "adverb"),
+}
+# The same words elsewhere, where the source is right.
+KEPT = {
+    (5, 9, 2): ("εὐθέως", "εὐθέως", "ADV", "adverb"),
+    (6, 21, 9): ("εὐθέως", "εὐθέως", "ADV", "adverb"),
+    (6, 25, 10): ("πότε", "πότε", "PRT-I", "interrogative adverb"),
+    (9, 13, 7): ("ποτε", "ποτέ", "PRT", "particle"),
+    (10, 24, 10): ("πότε", "πότε", "PRT-I", "interrogative adverb"),
+    (11, 9, 3): ("Οὐχὶ", "οὐχί", "PRT-I", "interrogative particle"),
+    (18, 27, 6): ("εὐθέως", "εὐθέως", "ADV", "adverb"),
+}
+# Ἰσκαριώθ is not a Greek lemma of the name: the nominative ends in -ης wherever it stands.
+ISCARIOT = {
+    (6, 71, 6): ("Ἰσκαριώτου·", "N-GSM", "noun, genitive singular, masculine"),
+    (12, 4, 5): ("Ἰσκαριώτης", "N-NSM", "noun, nominative singular, masculine"),
+    (13, 2, 16): ("Ἰσκαριώτης,", "N-NSM", "noun, nominative singular, masculine"),
+    (13, 26, 24): ("Ἰσκαριώτου.", "N-GSM", "noun, genitive singular, masculine"),
+    (14, 22, 6): ("Ἰσκαριώτης", "N-NSM", "noun, nominative singular, masculine"),
+}
 
 
 @pytest.fixture(scope="session")
@@ -796,6 +834,8 @@ def john(tmp_path_factory):
     # Only corrected lemmas have a meaning, so a lookup by the upstream one is refused.
     lemmas = {r["lemma"] for r in read_source("nestle1904.tsv")}
     lemmas = lemmas - {"πού", "αὐτοῦ", *PLAIN_LEMMAS} | {"ποῦ", *PLAIN_LEMMAS.values()}
+    # Lemmas that no row of the source spells this way.
+    lemmas |= {"εὐθύς", "Ἰσκαριώτης"}
     write_meanings(root, [f"{lemma}\tmeaning of {lemma}" for lemma in sorted(lemmas)])
     write(root / JOHN / "topics.txt", [])
     built = {
@@ -845,10 +885,66 @@ def test_only_wrong_upstream_lemmas_and_codes_are_corrected(john):
         assert new == (PLAIN_LEMMAS[old], old_code)
     # "Where he was staying": the question word, not πού, "somewhere".
     # "Fell at his feet": the pronoun, not the adverb αὐτοῦ, "there".
+    # The rest are explained where MENDED and ISCARIOT are.
+    name = "Ἰσκαριώθ"
     assert [c for c in changed if c not in plain] == [
         ((1, 39), "ποῦ", ("πού", "ADV"), ("ποῦ", "ADV-I")),
+        ((2, 5), "Ὅ", ("ὅς", "R-NSN"), ("ὅς", "R-ASN")),
+        ((2, 5), "τι", ("τὶς", "X-NSN"), ("τὶς", "X-ASN")),
+        ((6, 23), "πλοιάρια", ("πλοιάριον", "N-APN"), ("πλοιάριον", "N-NPN")),
+        ((6, 71), "Ἰσκαριώτου·", (name, "N-GSM"), ("Ἰσκαριώτης", "N-GSM")),
+        ((7, 26), "ποτε", ("πότε", "ADV"), ("ποτέ", "PRT")),
         ((11, 32), "αὐτοῦ", ("αὐτοῦ", "ADV"), ("αὐτός", "P-GSM")),
+        ((12, 4), "Ἰσκαριώτης", (name, "N-NSM"), ("Ἰσκαριώτης", "N-NSM")),
+        ((12, 5), "τριακοσίων", ("τριακόσιοι", "A-GPM"), ("τριακόσιοι", "A-GPN")),
+        ((13, 2), "Ἰσκαριώτης,", (name, "N-NSM"), ("Ἰσκαριώτης", "N-NSM")),
+        ((13, 26), "Ἰσκαριώτου.", (name, "N-GSM"), ("Ἰσκαριώτης", "N-GSM")),
+        ((13, 30), "εὐθύς·", ("εὐθέως", "ADV"), ("εὐθύς", "ADV")),
+        ((13, 32), "εὐθὺς", ("εὐθέως", "ADV"), ("εὐθύς", "ADV")),
+        ((14, 22), "Ἰσκαριώτης", (name, "N-NSM"), ("Ἰσκαριώτης", "N-NSM")),
+        ((14, 22), "οὐχὶ", ("οὐχί", "PRT-I"), ("οὐχί", "PRT-N")),
+        ((16, 18), "μικρόν;", ("μικρός", "A-NSN"), ("μικρός", "A-ASN")),
+        ((19, 34), "εὐθὺς", ("εὐθέως", "ADV"), ("εὐθύς", "ADV")),
     ]
+
+
+def built_word(verses, place):
+    chapter, number, n = place
+    found = verses[chapter, number]["greek"][n - 1]
+    return tuple(found[key] for key in ("text", "lemma", "code", "form", "meaning"))
+
+
+@pytest.mark.parametrize("place", [*MENDED, *KEPT])
+def test_a_word_is_tagged_for_the_place_where_it_stands(john, place):
+    _, verses = john
+    text, lemma, code, form = (MENDED | KEPT)[place]
+    assert built_word(verses, place) == (text, lemma, code, form, f"meaning of {lemma}")
+
+
+@pytest.mark.parametrize("place", ISCARIOT)
+def test_iscariot_has_one_greek_lemma(john, place):
+    _, verses = john
+    text, code, form = ISCARIOT[place]
+    name = "Ἰσκαριώτης"
+    assert built_word(verses, place) == (text, name, code, form, f"meaning of {name}")
+
+
+@pytest.mark.parametrize("place", MENDED)
+def test_another_word_at_a_corrected_place_is_refused(john, tmp_path, place):
+    # A source that shifted would otherwise put the tag on the wrong word without a sound.
+    real, _ = john
+    root = shutil.copytree(real, tmp_path / "john")
+    chapter, number, n = place
+    path = root / JOHN / "sources" / "nestle1904.tsv"
+    rows = path.read_text(encoding="utf-8").removesuffix("\n").split("\n")
+    before = f"John {chapter}:{number}\t"
+    at = [i for i, row in enumerate(rows) if row.startswith(before)][n - 1]
+    rows[at] = f"{before}καὶ\tCONJ\tCONJ\t2532\tκαί\tκαί"
+    write(path, rows)
+    with pytest.raises(DataError, match=names(f"{chapter}:{number}")):
+        build(root, chapter)
+    # Chapter 3 has no corrected place, so nothing of it is in doubt.
+    assert build(root, 3)["chapter"] == 3
 
 
 def test_mary_falls_at_his_feet_not_there(john):
