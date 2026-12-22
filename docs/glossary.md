@@ -27,6 +27,7 @@ Names as they appear in the data and the code.
 | **unsaved** | Changed in the page but not yet in the record, because the storage failed. The bar shows a notice while there is any. |
 | **work** | The own translation of all chapters, with its links. The dialog "My work" says how much there is; only verses with text count. |
 | **work file** | The work as a file, `tripla-john-YYYY-MM-DD.txt`, with `format`, `version`, `saved` and `chapters` (ADR 0007). |
+| **copy** | The work file saved before another file is opened. The page is sure of it only after the "Save as" window. |
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
-| **bar** | The strip at the bottom that describes the lit Greek words. |
+| **bar** | The strip at the bottom that describes the lit Greek words. Several stand in columns: three in a row, two up to 1120 px, one up to 680 px. |
 | **first page** | The page as it was with only 1:1-18. Its forms and meanings are kept for the tests in `tests/john/prologue.tsv`. |

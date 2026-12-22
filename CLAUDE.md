@@ -48,7 +48,7 @@ In a record `open` lists the opened verses (from 0). In the page `S` is the stat
 `mine[v]` is the verse's text, and `links[v][n]` holds the Greek word numbers for its n-th word (e.g. `"4,5"`, empty = not linked).
 The third column is a text field with a mirror, `.own p`, laid over it: both must have the same typeface, line height and line breaks.
 At a new address the storage will be empty: the translation is carried over with "My work", by saving it to a file and opening the file there (ADR 0007).
-A file holds `mine` and `links` of every chapter with text, never the opened verses or the language. Opening one replaces the whole translation or changes nothing, and stores it with `store()`, like any other change. `parse()` refuses a file with anything wrong in it. Keep files of version 1 readable, because they may be the only copy.
+A file holds `mine` and `links` of every chapter with text, never the opened verses or the language. Opening one replaces the whole translation or changes nothing, and stores it with `store()`, like any other change. It replaces only the work that the reader was asked about or has a copy of: `offer()` compares `work()` before it goes on. What waits (reading, saving, sharing) checks `live(t)` before it touches the dialog. `parse()` refuses a file with anything wrong in it. Keep files of version 1 readable, because they may be the only copy.
 
 ## Next
 1. The teacher's corrections to the UBG links and the hints.
