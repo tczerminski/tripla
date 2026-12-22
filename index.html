@@ -60,10 +60,6 @@ nav button:disabled{visibility:hidden}
 .w.on{background:var(--red);color:#fbf4e3}
 .cap{display:none}
 textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:linear-gradient(#0000 calc(100% - 1px),#d3bf98 0) 0 0/100% 1.72em local;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;padding:0}
-/* The mirror lies over the field and breaks lines the same way; only highlighted words are visible in it. */
-.own{position:relative}
-.own p{position:absolute;inset:0;margin:0;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;white-space:pre-wrap;overflow-wrap:break-word;color:#0000;pointer-events:none}
-.own.ln p{pointer-events:auto}
 textarea::placeholder{color:var(--soft);font-style:italic;opacity:.8}
 .more{border:0;background:none;padding:0;min-height:44px;cursor:pointer;color:var(--soft);font-size:16px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .more:hover{text-decoration-color:var(--red)}
@@ -111,20 +107,19 @@ footer a:hover{text-decoration-color:var(--red)}
 #out em{font:italic 19px/1.2 Cardo,serif}
 #out p{margin:0;font-size:16px;line-height:1.3}
 #out .m{grid-column:2;margin-top:4px}
-#mean,#link{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
-#mean:hover,#link:hover{border-color:var(--red)}
+#mean{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
+#mean:hover{border-color:var(--red)}
 /* No box of its own: empty, it must not change the bar, and with display:none a screen reader could miss the first notice. */
 #unsaved{display:contents}
 #unsaved p{flex:1 0 100%;margin:0;font-size:16px;line-height:1.3;color:var(--red)}
 #info:has(#unsaved p){flex-wrap:wrap}
 @media(max-width:1120px){#out{grid-template-columns:repeat(2,auto minmax(0,max-content))}}
-/* The buttons go under the words, which need the whole width. */
+/* The button goes under the words, which need the whole width. */
 @media(max-width:900px){#info:has(#out div){flex-wrap:wrap}#out:has(div){flex-basis:100%}#out em,#out p{padding-inline-end:12px}}
 @media(max-width:680px){#out{grid-template-columns:auto minmax(0,max-content)}#out em,#out p{padding-inline-end:0}
-#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:clamp(18px,6vw,27px)}#mean,#link{padding:0 12px}
+#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:clamp(18px,6vw,27px)}#mean{padding:0 12px}
 /* A hint can name many words: with their parsing the bar would fill half of a phone. */
-#info.brief #out{display:flex;flex-wrap:wrap;flex-basis:0;gap:4px 18px}#info.brief #out div{display:block}#info.brief #out strong{font-size:21px;margin-inline-end:6px}#info.brief #out em{font-size:16px}#info.brief #out p:not(.m){display:none}
-#info:has(#link:not([hidden])){flex-wrap:wrap}#info:has(#link:not([hidden])) #out{flex-basis:100%}}
+#info.brief #out{display:flex;flex-wrap:wrap;flex-basis:0;gap:4px 18px}#info.brief #out div{display:block}#info.brief #out strong{font-size:21px;margin-inline-end:6px}#info.brief #out em{font-size:16px}#info.brief #out p:not(.m){display:none}}
 </style>
 <footer>
 <section><h2>Greek text</h2>
@@ -152,7 +147,7 @@ dialog .b .main{background:var(--red);border-color:var(--red);color:#fbf4e3}
 dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
 </style>
 <dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
-<aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="link" hidden></button><button id="mean"></button></aside>
+<aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="mean"></button></aside>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -1092,11 +1087,10 @@ let C,T,S,lock,hinted,demo,last;
 // One record for each chapter, so that saving one cannot harm another.
 const key=c=>`tripla-john-${+c+1}`,list=x=>Array.isArray(x)?x:[],str=x=>typeof x==='string'?x:'';
 // The state in a record. It can be missing or damaged: whatever is sound in it is used, and the rest starts empty.
-// links[verse][n] holds the Greek word numbers for the n-th word of the own translation, e.g. '4,5'; empty = not linked.
+// Older pages kept links of the own words in it too. They are not read, and the next save of the chapter drops them (ADR 0008).
 function sound(c,text){
   let o={};try{o=Object(JSON.parse(text))}catch(e){}
-  return{open:J[c].map((_,v)=>list(o.open).includes(v)),mine:J[c].map((_,v)=>str(list(o.mine)[v])),
-    links:J[c].map((t,v)=>list(list(o.links)[v]).map(g=>str(g).split(',').filter(n=>t.gr[n-1]).join()))};
+  return{open:J[c].map((_,v)=>list(o.open).includes(v)),mine:J[c].map((_,v)=>str(list(o.mine)[v]))};
 }
 // Every chapter opened since the page was loaded. text and eyes: the verses whose translation, or whose eye, was changed here
 // and is not saved yet. They are apart, because opening a verse must not count as emptying a text that could not be read.
@@ -1109,11 +1103,10 @@ function sync(c){
   let text;try{text=localStorage.getItem(key(c))}catch(e){return false}
   h.read=true;
   if(text===null)return true;
-  // Links are joined by a space, because a comma stands inside a link too: '4,5' and '6' must differ from '4' and '5,6'.
   const o=sound(c,text),news=J[c].map((_,v)=>v).filter(v=>
-    !h.text.has(v)&&(h.mine[v]!==o.mine[v]||h.links[v].join(' ')!==o.links[v].join(' '))||!h.eyes.has(v)&&h.open[v]!==o.open[v]);
+    !h.text.has(v)&&h.mine[v]!==o.mine[v]||!h.eyes.has(v)&&h.open[v]!==o.open[v]);
   for(const v of news){
-    if(!h.text.has(v)){h.mine[v]=o.mine[v];h.links[v]=o.links[v]}
+    if(!h.text.has(v))h.mine[v]=o.mine[v];
     if(!h.eyes.has(v))h.open[v]=o.open[v];
   }
   if(h===S&&news.length)show(news);
@@ -1121,22 +1114,7 @@ function sync(c){
 }
 function load(c){
   sync(c);C=c;T=J[c];S=held[c];
-  lock=c?null:{v:0,g:['4','5']};demo=!c;last=null;linking=false;hinted=new Set();
-}
-let linking=false,base=null;
-const WORD=/[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu,words=t=>t.match(WORD)||[];
-// Carries links over to the edited text: common words (longest common subsequence) keep them,
-// and an equal number of words between them means a one-for-one replacement.
-function carry(a,b,links){
-  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0)),out=Array(m).fill('');
-  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
-  let i=0,j=0,i0=0,j0=0;
-  const gap=()=>{if(i-i0===j-j0)for(let k=0;k<i-i0;k++)out[j0+k]=links[i0+k]||''};
-  while(i<n&&j<m){
-    if(a[i]===b[j]){gap();out[j++]=links[i++]||'';i0=i;j0=j}
-    else if(L[i+1][j]>=L[i][j+1])i++;else j++;
-  }
-  i=n;j=m;gap();return out;
+  lock=c?null:{v:0,g:['4','5']};demo=!c;last=null;hinted=new Set();
 }
 // Saves every chapter with unsaved changes, not only the open one, so a storage that works again gets all that it missed.
 // What cannot be read is not written over: the record may hold text that this page has never seen.
@@ -1144,7 +1122,7 @@ function store(){
   for(const c in held){
     const h=held[c];
     if(unsaved(h)&&sync(c))try{
-      localStorage.setItem(key(c),JSON.stringify({open:J[c].map((_,v)=>v).filter(v=>h.open[v]),mine:h.mine,links:h.links}));
+      localStorage.setItem(key(c),JSON.stringify({open:J[c].map((_,v)=>v).filter(v=>h.open[v]),mine:h.mine}));
       h.text.clear();h.eyes.clear();
     }catch(e){}
   }
@@ -1176,7 +1154,7 @@ function hints(v){
 function cell(k,v){
   const no=`<span class="no">${v+1}</span>`;
   if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
-  if(k==='my')return `<span class="cap">My translation</span><div class="own"><textarea id="mine${v}" data-m="${v}" rows="2" lang="pl" aria-label="My translation, verse ${v+1}" placeholder="Verse ${v+1}…"></textarea><p aria-hidden="true"></p></div>${hints(v)}`;
+  if(k==='my')return `<span class="cap">My translation</span><textarea id="mine${v}" data-m="${v}" rows="2" lang="pl" aria-label="My translation, verse ${v+1}" placeholder="Verse ${v+1}…"></textarea>${hints(v)}`;
   if(!T[v][k])return `<p class="t x">${no}${LANGS[k][1]} has no verse ${v+1}.</p>`;
   const ws=T[v][k].split('/').map(s=>s.split('='));
   // The eye shows what a click will do: plain uncovers, crossed out covers.
@@ -1186,16 +1164,6 @@ function cell(k,v){
   return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>${eye}`;
 }
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
-// The user's text goes into the mirror as text nodes, never as HTML.
-function mirror(v){
-  const p=$('mine'+v).nextElementSibling,t=S.mine[v];let at=0,i=0;p.textContent='';
-  for(const m of t.matchAll(WORD)){
-    const s=document.createElement('span');s.className='w';s.textContent=m[0];
-    s.dataset.v=v;s.dataset.i=i;s.dataset.g=S.links[v][i++]||='';
-    p.append(t.slice(at,m.index),s);at=m.index+m[0].length;
-  }
-  p.append(t.slice(at));
-}
 function draw(){
   const P=$('page'),cols=['gr',lang,'my'];
   P.innerHTML='<div class="k h gr">Greek</div>'
@@ -1203,7 +1171,7 @@ function draw(){
    +'<div class="k h my">My translation</div>'
    +T.map((_,v)=>cols.map(k=>`<div class="k ${k}">${cell(k,v)}</div>`).join('')).join('')
    +(J[C+1]?`<div class="go"><button data-next>John ${C+2} ›</button></div>`:'')+'<svg id="net" aria-hidden="true"></svg>';
-  P.querySelectorAll('textarea').forEach(t=>{t.value=S.mine[t.dataset.m];mirror(+t.dataset.m);grow(t)});
+  P.querySelectorAll('textarea').forEach(t=>{t.value=S.mine[t.dataset.m];grow(t)});
   label();light(lock);
 }
 // A verse that the translation does not have cannot be opened, so it does not count.
@@ -1212,8 +1180,7 @@ const label=()=>{$('all').textContent=whole()?'Hide translation':'Show translati
 // Puts verses taken over from the storage into the open page. Not with draw(), which would take the focus from the field in use.
 function show(verses){
   for(const v of verses){
-    const t=$('mine'+v);t.value=S.mine[v];mirror(v);grow(t);t.closest('.k').previousElementSibling.innerHTML=cell(lang,v);
-    if(t===document.activeElement)refer(v);
+    const t=$('mine'+v);t.value=S.mine[v];grow(t);t.closest('.k').previousElementSibling.innerHTML=cell(lang,v);
   }
   label();light(cur);
 }
@@ -1221,46 +1188,29 @@ let cur=null;
 // The thread runs under the line, across the margin between columns, to the counterpart.
 function net(){
   const s=$('net');if(!s)return;const o=$('page').getBoundingClientRect();let d='';
-  const cols=['gr',lang,'my'].map(k=>[...document.querySelectorAll(`.${k} .w.on`)]).filter(a=>a.length);
-  for(let i=1;i<cols.length;i++){
-    const a=[...cols[i-1].at(-1).getClientRects()].at(-1),b=cols[i][0].getClientRects()[0];
+  const from=[...document.querySelectorAll('.gr .w.on')].at(-1),to=document.querySelector(`.${lang} .w.on`);
+  if(from&&to){
+    const a=[...from.getClientRects()].at(-1),b=to.getClientRects()[0];
     const x1=(a.left+a.right)/2-o.left,y1=a.bottom-o.top,x2=(b.left+b.right)/2-o.left,y2=b.bottom-o.top;
-    const cell=cols[i][0].closest('.k').getBoundingClientRect(),g=cell.left-o.left,u=y1+5,w=y2+5,r=Math.min(7,Math.abs(w-u)/2),q=Math.sign(w-u);
-    d+=`<path d="M${x1} ${y1}V${u}H${g-r}Q${g} ${u} ${g} ${u+q*r}V${w-q*r}Q${g} ${w} ${g+r} ${w}H${x2}V${y2}"/>`;
+    const cell=to.closest('.k').getBoundingClientRect(),g=cell.left-o.left,u=y1+5,w=y2+5,r=Math.min(7,Math.abs(w-u)/2),q=Math.sign(w-u);
+    d=`<path d="M${x1} ${y1}V${u}H${g-r}Q${g} ${u} ${g} ${u+q*r}V${w-q*r}Q${g} ${w} ${g+r} ${w}H${x2}V${y2}"/>`;
   }
   s.innerHTML=d;
 }
-function paint(){
-  const h=cur;
+function light(h){
+  cur=h;if(h&&h!==lock&&!h.hint)last=h;
   // A hint lights Greek words only: a lit word of a translation would point at the answer.
   document.querySelectorAll('.w').forEach(w=>w.classList.toggle('on',!!h&&+w.dataset.v===h.v&&(!h.hint||!!w.closest('.gr'))&&w.dataset.g.split(',').some(g=>h.g.includes(g))));
   const is=(x,h)=>!!h&&+x.dataset.v===h.v&&x.dataset.h===h.hint;
   document.querySelectorAll('.hint').forEach(x=>{x.classList.toggle('on',is(x,h));x.setAttribute('aria-pressed',is(x,lock))});
-  document.querySelectorAll('.own').forEach((o,v)=>{
-    const on=linking&&lock.v===v;
-    o.classList.toggle('ln',on);o.firstChild.inert=on;o.lastChild.setAttribute('aria-hidden',!on);
-    o.querySelectorAll('.w').forEach(w=>{
-      if(on){w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-pressed',w.classList.contains('on'))}
-      else['tabindex','role','aria-pressed'].forEach(a=>w.removeAttribute(a))});
-  });
-  $('link').hidden=!lock||!!lock.hint||!words(S.mine[lock.v]).length;$('link').textContent=linking?'Done':'Link';
   net();
-}
-function light(h){
-  cur=h;if(h&&h!==lock&&!h.hint)last=h;paint();
   $('mean').textContent=mean?'Hide meaning':'Show meaning';$('mean').setAttribute('aria-pressed',mean);
   $('info').classList.toggle('brief',!!h&&!!h.hint);
   $('out').innerHTML=h?h.g.map(g=>{const[t,d]=T[h.v].gr[g-1],[l,f,m]=esc(d).split('|');
     return `<div><strong lang="grc">${esc(t.replace(/^[(—]+|[.,·;)—]+$/g,''))}</strong><em lang="grc">${l}</em><p>${f}</p>${mean?`<p class="m"><b>${m}</b></p>`:''}</div>`}).join('')+(!h.hint&&S.open[h.v]&&T[h.v][lang]&&!document.querySelector(`.${lang} .w.on`)?`<p>No counterpart in ${LANGS[lang][1]}</p>`:''):'<p>Choose a word to see its dictionary form and parsing.</p>';
 }
-const pick=e=>{const w=e.target.closest?.('.w,.hint');return w&&!w.dataset.i?{v:+w.dataset.v,g:w.dataset.g.split(','),hint:w.dataset.h}:null};
+const pick=e=>{const w=e.target.closest?.('.w,.hint');return w?{v:+w.dataset.v,g:w.dataset.g.split(','),hint:w.dataset.h}:null};
 const P=$('page');
-// A text field does not know the words under the cursor, so they are looked up in the mirror by coordinates.
-function under(e){
-  if(!e.target.dataset?.m)return pick(e);
-  const w=[...e.target.nextElementSibling.children].find(s=>s.dataset.g&&[...s.getClientRects()].some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom));
-  return w?{v:+w.dataset.v,g:w.dataset.g.split(',')}:null;
-}
 // The bar grows with the number of words and can slide under a mouse that does not move. The browser reports that as leaving the
 // hint; if it went dark, the bar would shrink and the hint light up again, without end. So a report from the same spot is
 // ignored, unless the page was scrolled: then the text itself moved.
@@ -1269,37 +1219,26 @@ function point(e){
   const at=e.clientX+' '+e.clientY;
   if(e.pointerType!=='mouse'||at===spot)return;
   spot=at;
-  // Over the bar the chosen word is shown again, the one that "Link" acts on. The bar keeps its height until the mouse
+  // Over the bar the chosen word is shown again, the one that "Show meaning" acts on. The bar keeps its height until the mouse
   // leaves it: a shrinking bar would take the button away and put a hint in its place.
   const bar=$('info'),on=bar.contains(e.target);
   bar.style.minHeight=on?bar.offsetHeight+'px':'';
-  const h=under(e)||lock;
+  const h=pick(e)||lock;
   if(JSON.stringify(h)!==JSON.stringify(cur))light(h);
 }
 ['pointerover','pointermove'].forEach(n=>document.addEventListener(n,point));
 addEventListener('scroll',()=>spot='');
 document.documentElement.addEventListener('pointerleave',()=>{$('info').style.minHeight='';light(lock)});
-// From the keyboard too, the bar shows the word that "Link" acts on as soon as one of its buttons has the focus.
+// From the keyboard too, the bar shows the word that "Show meaning" acts on as soon as the button has the focus.
 $('info').addEventListener('focusin',()=>{if(cur!==lock)light(lock)});
 P.addEventListener('focusin',e=>{const p=pick(e);if(p&&e.target.matches(':focus-visible'))light(p)});
 const hold=p=>{
-  if(linking){lock=p;linking=!p.hint&&words(S.mine[p.v]).length>0}
-  else{lock=!demo&&lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;demo=false}
+  lock=!demo&&lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;demo=false;
   light(lock);
   // The bar may have grown over the hint just chosen.
   const x=lock?.hint&&P.querySelector('.hint.on');
   if(x)scrollBy(0,Math.max(0,x.getBoundingClientRect().bottom-$('info').getBoundingClientRect().top))};
-const own=e=>linking&&e.target.closest?.('.own .w');
-// A highlighted word is unlinked, any other is linked: a click always reverses what is visible.
-function toggle(w){
-  const v=lock.v,g=new Set(w.dataset.g.split(',').filter(Boolean)),on=lock.g.some(x=>g.has(x));
-  lock.g.forEach(x=>on?g.delete(x):g.add(x));
-  w.dataset.g=S.links[v][w.dataset.i]=[...g].sort((a,b)=>a-b).join(',');
-  S.text.add(v);save();light(lock);
-}
-$('link').onclick=()=>{linking=!linking;light(lock)};
 P.addEventListener('click',e=>{
-  const mine=own(e);if(mine){toggle(mine);return}
   if(e.target.closest('[data-next]')){go(C+1);return}
   const q=e.target.closest('[data-hints]');
   if(q){
@@ -1314,13 +1253,9 @@ P.addEventListener('click',e=>{
     lock=demo?last||lock:lock||last;lang=l.dataset.lang;try{localStorage.setItem('tripla-lang',lang)}catch(e){}save();draw();P.querySelector(`[data-lang=${lang}]`).focus({preventScroll:true});return}
   const p=pick(e);if(p)hold(p);
 });
-P.addEventListener('keydown',e=>{const mine=own(e);if(mine&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(mine);return}const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
-// The reference is the text at the moment the field got focus, so deleting a word letter by letter does not break its link before a new one is typed.
-const refer=v=>{base={a:words(S.mine[v]),links:[...S.links[v]]}};
-P.addEventListener('focusin',e=>{const v=e.target.dataset.m;if(v)refer(v)});
+P.addEventListener('keydown',e=>{const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
 P.addEventListener('input',e=>{const v=e.target.dataset.m;if(v){
-  S.mine[v]=e.target.value;S.links[v]=carry(base.a,words(S.mine[v]),base.links);
-  mirror(+v);grow(e.target);paint();S.text.add(+v);save()}});
+  S.mine[v]=e.target.value;grow(e.target);net();S.text.add(+v);save()}});
 $('all').onclick=()=>{const on=!whole();T.forEach((_,v)=>{S.open[v]=on;S.eyes.add(v)});save();draw()};
 $('mean').onclick=()=>{mean=!mean;light(cur)};
 $('copy').onclick=async()=>{let m='Copied';try{await navigator.clipboard.writeText(S.mine.map((t,i)=>`${C+1}:${i+1} ${t}`).join('\n'))}catch(e){m='Could not copy'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy my translation',1800)};
@@ -1371,7 +1306,7 @@ function work(){
   J.forEach((_,c)=>{
     if(!sync(c))stale=true;
     const h=held[c];
-    if(h.mine.some(t=>t.trim()))chapters[c+1]={mine:h.mine,links:h.links};
+    if(h.mine.some(t=>t.trim()))chapters[c+1]={mine:h.mine};
     if(!h.read)missing.push(c+1);
   });
   return{chapters,missing,stale};
@@ -1406,7 +1341,7 @@ async function keep(chapters){
 const choose=()=>{$('file').value='';$('file').click()};
 function menu(note){
   const{chapters,missing}=work(),any=verses(chapters)>0;
-  step('My work',`<p>Your translation and its links: ${amount(chapters)}.</p>`
+  step('My work',`<p>Your translation: ${amount(chapters)}.</p>`
     +'<p class="s">It is kept only in this browser. A file is your copy: keep it, move it to another device, or send it to your teacher.</p>'
     // With no storage at all, a list of every chapter would name those written here too, which are in the file.
     +(missing.length===J.length?'<p>Nothing that this browser may have kept earlier could be read. The file holds only what was written since this page was opened.</p>'
@@ -1427,15 +1362,12 @@ function menu(note){
     open:choose});
 }
 // The chapters of a file and its date, or an error if anything in it is wrong. Stricter than sound(): a record is the only copy, so
-// whatever can be is used, but a file that is damaged in one place must not replace good work with the rest.
+// whatever can be is used, but a file that is damaged in one place must not replace good work with the rest. What the page does not know, such as the links of older files, is ignored.
 function parse(text){
   const{format,version,saved,chapters}=JSON.parse(text),all=Object.entries(chapters);
-  const lists=(x,most,ok)=>Array.isArray(x)&&x.length<=most&&x.every(ok);
-  const link=(g,gr)=>g===''||g.split(',').every(n=>String(+n)===n&&gr[n-1]);
   if(format!=='tripla'||version!==1||!all.length||!all.every(([n,o])=>{
     const t=String(+n)===n&&J[n-1];
-    return t&&lists(o.mine,t.length,x=>typeof x==='string')
-      &&lists(o.links,t.length,()=>true)&&o.links.every((x,v)=>lists(x,Infinity,g=>link(g,t[v].gr)));
+    return t&&Array.isArray(o.mine)&&o.mine.length<=t.length&&o.mine.every(x=>typeof x==='string');
   }))throw Error('not a Tripla file');
   // Only a date as this page writes it: Date would read null or "5" as a year too.
   const day=new Date(saved);

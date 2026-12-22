@@ -1,7 +1,9 @@
 # 0007. The reader's work in a file
 
-Status: accepted
+Status: accepted; the links of the own translation are removed by [0008](0008-own-translation-is-plain-text.md)
 Date: 2026-12-22
+
+> Since ADR 0008 a chapter in a file holds only `mine`. The example below shows a file of an older page; its `links` are ignored.
 
 ## Context
 
