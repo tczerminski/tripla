@@ -1,0 +1,17 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The scripts in tools/john run directly and import each other by bare name,
+# so the tests see them the same way.
+pythonpath = ["tools/john"]
+addopts = "--strict-markers --cov --cov-report=term-missing"
+markers = ["fuzz: random input; the suite must reach full coverage without these too"]
+
+[tool.coverage.run]
+source = ["tools/john"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+# Running a script for real reads the network and rewrites the committed data.
+exclude_also = ['if __name__ == "__main__":']
