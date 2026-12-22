@@ -44,6 +44,26 @@ WHOLE = {
     "ARAM": "Aramaic word",
     "N-PRI": "proper noun, indeclinable",
     "A-NUI": "numeral, indeclinable",
+    # Not an upstream code: the target of a correction below.
+    "NUM": "numeral",
+}
+# Upstream codes some frozen forms as the verbs they came from, and a few other words in a
+# way that would mislead a learner. Each is read as the code given here instead.
+CORRECTED = {
+    ("V-PAM-2P", "δεῦτε"): "ADV",
+    ("V-PAM-2S", "δεῦρο"): "ADV",
+    # ἰδού, "behold"; the real imperative is accented ἰδοῦ.
+    ("V-2AMM-2S", "ὁράω"): "PRT",
+    # "So then": the accent marks that οὐκ no longer negates.
+    ("ADV-N", "οὐκοῦν"): "ADV",
+    ("PRT-I", "πότε"): "ADV-I",
+    # A comparative coded without its -C.
+    ("A-NSN", "χείρων"): "A-NSN-C",
+    # Deponent perfects coded as passives.
+    ("V-RPP-ASN", "γίνομαι"): "V-RNP-ASN",
+    ("V-RPI-3S", "κοιμάομαι"): "V-RNI-3S",
+    # δύο has a dative, δυσί(ν), so it is not indeclinable.
+    ("A-NUI", "δύο"): "NUM",
 }
 KINDS = {
     "N": "noun",
@@ -76,7 +96,17 @@ PREPOSITION_CASES = {
     "ἐνώπιον": "genitive",
 }
 # Coded as adverbs, but prepositions when a genitive follows.
-ADVERBS_WITH_GENITIVE = {"χωρίς", "ὀπίσω"}
+ADVERBS_WITH_GENITIVE = {
+    "χωρίς",
+    "ὀπίσω",
+    "πέραν",
+    "ἐγγύς",
+    "ἕως",
+    "ἐπάνω",
+    "ὑποκάτω",
+    "πλησίον",
+    "πλήν",
+}
 # Coded as deponent, though these have an active in the same tense and a true middle sense.
 NOT_DEPONENT = {"ποιέω", "βουλεύω", "θερμαίνω"}
 
@@ -109,9 +139,7 @@ def describe(code, lemma, governs=None):
         return f"preposition with {case}" if oblique else "preposition"
     if code == "ADV" and lemma in ADVERBS_WITH_GENITIVE and governs == "genitive":
         return "preposition with genitive"
-    # The accent marks that οὐκοῦν ("so then") no longer negates, whatever its code says.
-    if lemma == "οὐκοῦν":
-        code = "ADV"
+    code = CORRECTED.get((code, lemma), code)
     if code in WHOLE:
         return WHOLE[code]
     if nominal := NOMINAL.fullmatch(code):
