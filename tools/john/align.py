@@ -25,7 +25,8 @@ class Segment:
 def _letters(text):
     """Without accents, case and punctuation."""
     bare = "".join(c for c in unicodedata.normalize("NFD", text) if c.isalpha()).casefold()
-    # SBLGNT assimilates the nu of syn- before sigma (19:32), so the lemmas differ too.
+    # The nu of syn- before sigma is only a spelling (19:32). The lemmas there differ in
+    # voice, so they cannot bring the two words together.
     return re.sub("^συνσ", "συσ", bare)
 
 
@@ -100,15 +101,33 @@ def _read(root):
 
     # Some published links are wrong at the source (17:23 joins "the world" to ἵνα), and no
     # conversion can repair them. A corrected verse replaces the converted one.
-    corrections = {}
     path = Path(root) / "data" / "john" / "links-en" / "corrections.tsv"
-    for chapter, verse, written in _rows(path) if path.exists() else []:
-        key = int(chapter), int(verse)
-        text = "".join(token + space for _, token, space in bsb.get(key, [])).strip()
-        if key in corrections or not _is_sound(written, text, len(nestle.get(key, []))):
-            raise ValueError(f"wrong correction of the links in John {chapter}:{verse}")
-        corrections[key] = written
+    corrections = _corrections(path, nestle, bsb) if path.exists() else {}
     return nestle, sblgnt, bsb, sources, corrections
+
+
+def _corrections(path, nestle, bsb):
+    """The corrected verses. The file is written by hand, so any doubt about it is refused."""
+    header, *lines = path.read_text(encoding="utf-8").splitlines() or [""]
+    # Without this check the first correction of a file with no header would be lost unseen.
+    if header != "chapter\tverse\tlinks":
+        raise ValueError(f"{path.name}: the first line is not the header: {header!r}")
+    corrections = {}
+    for line in lines:
+        cells = line.split("\t")
+        if len(cells) < 2 or not all(re.fullmatch("[0-9]+", cell) for cell in cells[:2]):
+            raise ValueError(f"{path.name}: no chapter and verse in the row {line!r}")
+        key = int(cells[0]), int(cells[1])
+        text = "".join(token + space for _, token, space in bsb.get(key, [])).strip()
+        if (
+            len(cells) != 3
+            or key not in bsb
+            or key in corrections
+            or not _is_sound(cells[2], text, len(nestle[key]))
+        ):
+            raise ValueError(f"wrong correction of the links in John {cells[0]}:{cells[1]}")
+        corrections[key] = cells[2]
+    return corrections
 
 
 def _is_sound(written, text, words):
@@ -117,8 +136,13 @@ def _is_sound(written, text, words):
     return (
         all(len(s) == 2 and re.fullmatch(r"([0-9]+(,[0-9]+)*)?", s[1]) for s in segments)
         and " ".join(s[0] for s in segments) == text
-        and all(1 <= n <= words for s in segments for n in _numbers(s[1]))
+        and all(_in_order(_numbers(s[1]), words) for s in segments)
     )
+
+
+def _in_order(numbers, words):
+    """Ascending, without repeats, and each the number of a word of the verse."""
+    return numbers == sorted(set(numbers)) and all(1 <= n <= words for n in numbers)
 
 
 def _numbers(written):
@@ -141,28 +165,26 @@ def links(root, chapter, verse):
     if (chapter, verse) not in bsb:
         return None
     pairs = _pairs(root, chapter, verse)
-    segments, gap = [], ""
+    # A space is the only place to cut without changing the text, so tokens with none
+    # between them ("heaven—the") make one piece: its text and its Greek numbers.
+    pieces, new = [], True
     for identifier, text, space in bsb[chapter, verse]:
-        if not any(c.isalnum() for c in text):
-            gap += text + space
-            continue
-        greek = sorted({pairs[s] for s in sources.get(identifier, ()) if pairs[s]})
-        if segments and " " not in gap:
-            # No space between two words ("heaven—the"): a cut would add one to the text.
-            segments[-1].text += gap + text
-            segments[-1].greek = sorted({*segments[-1].greek, *greek})
+        if new:
+            pieces.append(["", set()])
+        pieces[-1][0] += text
+        pieces[-1][1].update(pairs[s] for s in sources.get(identifier, ()) if pairs[s])
+        new = bool(space)
+    segments = []
+    for text, numbers in pieces:
+        greek = sorted(numbers)
+        last = segments[-1] if segments else None
+        punctuation = not any(c.isalnum() for c in text)
+        # Neighbours with the same links are one phrase, unless punctuation parts them.
+        same = last and greek and greek == last.greek
+        if last and (punctuation or (same and last.text[-1].isalnum() and text[0].isalnum())):
+            last.text += " " + text
         else:
-            closing = gap.split(" ", 1)[0] if segments else ""
-            opening = gap[len(closing) :].strip()
-            if segments:
-                segments[-1].text += closing
-            last = segments[-1] if segments else None
-            if last and greek == last.greek and greek and last.text[-1].isalnum() and not opening:
-                last.text += " " + text
-            else:
-                segments.append(Segment(opening + text, greek))
-        gap = space
-    segments[-1].text += gap.rstrip()
+            segments.append(Segment(text, greek))
     return segments
 
 
