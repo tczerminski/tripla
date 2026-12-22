@@ -1213,16 +1213,16 @@
           "n": 7,
           "text": "Ὅ",
           "lemma": "ὅς",
-          "code": "R-NSN",
-          "form": "relative pronoun, nominative singular, neuter",
+          "code": "R-ASN",
+          "form": "relative pronoun, accusative singular, neuter",
           "meaning": "who, which, that, what, he (in ὃς δέ)"
         },
         {
           "n": 8,
           "text": "τι",
           "lemma": "τὶς",
-          "code": "X-NSN",
-          "form": "indefinite pronoun, nominative singular, neuter",
+          "code": "X-ASN",
+          "form": "indefinite pronoun, accusative singular, neuter",
           "meaning": "someone, something, anyone, anything, a certain, some"
         },
         {
@@ -1384,7 +1384,7 @@
             8
           ],
           "topic": "forms that look alike",
-          "text": "Ὅ τι, printed as two words, is not the conjunction ὅτι. The form lines call it nominative, but the accusative looks the same: which of the two does λέγῃ need?",
+          "text": "Ὅ τι, printed as two words, is not the conjunction ὅτι. The nominative and the accusative look the same here. Which word in the clause shows that it is the accusative?",
           "checked": false
         }
       ]

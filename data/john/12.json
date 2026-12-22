@@ -1412,7 +1412,7 @@
         {
           "n": 5,
           "text": "Ἰσκαριώτης",
-          "lemma": "Ἰσκαριώθ",
+          "lemma": "Ἰσκαριώτης",
           "code": "N-NSM",
           "form": "noun, nominative singular, masculine",
           "meaning": "Iscariot"
@@ -1731,8 +1731,8 @@
           "n": 8,
           "text": "τριακοσίων",
           "lemma": "τριακόσιοι",
-          "code": "A-GPM",
-          "form": "numeral, genitive plural, masculine",
+          "code": "A-GPN",
+          "form": "numeral, genitive plural, neuter",
           "meaning": "three hundred"
         },
         {

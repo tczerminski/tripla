@@ -8323,10 +8323,10 @@
         {
           "n": 10,
           "text": "ποτε",
-          "lemma": "πότε",
-          "code": "ADV",
-          "form": "adverb",
-          "meaning": "when? perhaps (in μή ποτε)"
+          "lemma": "ποτέ",
+          "code": "PRT",
+          "form": "particle",
+          "meaning": "once, formerly; perhaps (in μή ποτε)"
         },
         {
           "n": 11,

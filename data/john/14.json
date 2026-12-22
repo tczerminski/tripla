@@ -8040,7 +8040,7 @@
         {
           "n": 6,
           "text": "Ἰσκαριώτης",
-          "lemma": "Ἰσκαριώθ",
+          "lemma": "Ἰσκαριώτης",
           "code": "N-NSM",
           "form": "noun, nominative singular, masculine",
           "meaning": "Iscariot"
@@ -8129,8 +8129,8 @@
           "n": 17,
           "text": "οὐχὶ",
           "lemma": "οὐχί",
-          "code": "PRT-I",
-          "form": "interrogative particle",
+          "code": "PRT-N",
+          "form": "negative particle",
           "meaning": "not, no"
         },
         {

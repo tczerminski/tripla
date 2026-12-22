@@ -777,7 +777,7 @@
         {
           "n": 16,
           "text": "Ἰσκαριώτης,",
-          "lemma": "Ἰσκαριώθ",
+          "lemma": "Ἰσκαριώτης",
           "code": "N-NSM",
           "form": "noun, nominative singular, masculine",
           "meaning": "Iscariot"
@@ -9079,7 +9079,7 @@
         {
           "n": 24,
           "text": "Ἰσκαριώτου.",
-          "lemma": "Ἰσκαριώθ",
+          "lemma": "Ἰσκαριώτης",
           "code": "N-GSM",
           "form": "noun, genitive singular, masculine",
           "meaning": "Iscariot"
@@ -10492,7 +10492,7 @@
         {
           "n": 7,
           "text": "εὐθύς·",
-          "lemma": "εὐθέως",
+          "lemma": "εὐθύς",
           "code": "ADV",
           "form": "adverb",
           "meaning": "immediately, at once"
@@ -11115,7 +11115,7 @@
         {
           "n": 15,
           "text": "εὐθὺς",
-          "lemma": "εὐθέως",
+          "lemma": "εὐθύς",
           "code": "ADV",
           "form": "adverb",
           "meaning": "immediately, at once"
