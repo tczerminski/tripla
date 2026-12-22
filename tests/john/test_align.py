@@ -315,6 +315,27 @@ def test_the_committed_corrections_are_sound(bsb, nestle_size):
         assert {tuple(map(int, row.split("\t")[:2])) for row in rows} <= bsb.keys()
 
 
+def links_by_word(segments):
+    """The Greek numbers of each English word, however the words are joined in segments."""
+    return [(word, s.greek) for s in segments for word in s.text.split(" ")]
+
+
+@pytest.mark.skipif(not (ROOT / CORRECTIONS).exists(), reason="no corrections are written yet")
+def test_every_committed_correction_is_read_in_order_and_changes_a_link(john):
+    _, *rows = (ROOT / CORRECTIONS).read_text(encoding="utf-8").splitlines()
+    corrections = {}
+    for row in rows:
+        chapter, verse, text = row.split("\t")
+        corrections[int(chapter), int(verse)] = text
+    assert len(corrections) == len(rows) > 0
+    assert list(corrections) == sorted(corrections)
+    for verse, text in corrections.items():
+        assert shown(links(ROOT, *verse)) == text, verse
+    # A correction that repeats the published links would only hide later changes to them.
+    useless = [v for v in corrections if links_by_word(links(ROOT, *v)) == links_by_word(john[v])]
+    assert useless == []
+
+
 def test_neighbours_with_the_same_links_are_joined_unless_punctuation_is_between(john):
     for verse, segments in john.items():
         for left, right in zip(segments, segments[1:], strict=False):

@@ -16,6 +16,7 @@ from build import DataError, build, main
 
 ROOT = Path(__file__).resolve().parents[2]
 JOHN = Path("data") / "john"
+CORRECTIONS = JOHN / "links-en" / "corrections.tsv"
 
 # A small Gospel: real phrases of John under other references, so that a handful of words
 # covers what matters. SBLGNT has one word more (δὲ, 5:5), and BSB lacks 5:4.
@@ -777,6 +778,9 @@ def john(tmp_path_factory):
     """Every verse of John as built, by chapter and verse."""
     root = tmp_path_factory.mktemp("john")
     shutil.copytree(ROOT / JOHN / "sources", root / JOHN / "sources")
+    if (ROOT / CORRECTIONS).exists():
+        (root / CORRECTIONS).parent.mkdir()
+        shutil.copy(ROOT / CORRECTIONS, root / CORRECTIONS)
     rows = {chapter: [] for chapter in range(1, 22)}
     for r in read_source("ubg.tsv"):
         rows[int(r["chapter"])].append(f"{r['verse']}\t0\t{r['text']}=")
@@ -886,13 +890,28 @@ def written(translation):
     )
 
 
+def corrected_prologue_verses(root):
+    if not (root / CORRECTIONS).exists():
+        return set()
+    _, *rows = (root / CORRECTIONS).read_text(encoding="utf-8").splitlines()
+    places = [row.split("\t")[:2] for row in rows]
+    return {int(verse) for chapter, verse in places if chapter == "1" and int(verse) <= 18}
+
+
 def test_the_prologue_equals_the_page(john):
-    _, verses = john
+    root, verses = john
     prologue = [verses[1, n] for n in range(1, 19)]
     built = [(w["text"], w["form"]) for v in prologue for w in v["greek"]]
     assert built == [(text, form) for text, form, _ in page_greek()]
-    for key in ("pl", "en"):
-        assert [written(v[key]) for v in prologue] == page_links(key)
+    assert [written(v["pl"]) for v in prologue] == page_links("pl")
+    # The page shows the English links as published, and in these four verses they are wrong
+    # at the source. The chapters have them corrected, while the page stays as it is. Any
+    # other difference would be a mistake here, or a change that nobody decided on.
+    corrected = corrected_prologue_verses(root)
+    assert corrected <= {8, 14, 15, 18}
+    for number, (v, shown) in enumerate(zip(prologue, page_links("en"), strict=True), 1):
+        if number not in corrected:
+            assert written(v["en"]) == shown, number
 
 
 @pytest.mark.skipif(
