@@ -1,0 +1,126 @@
+verse	kind	words	topic	checked	text
+1	notice	2	article	0	ἀρχῇ has no article. After a preposition a noun can be definite even without one, so let the sense decide.
+1	notice	14,16,17	predicate nominative	0	In Θεὸς ἦν ὁ Λόγος both nouns are nominative. Which one is the subject? Look at the article, not at the word order.
+1	watch-out	14	article	0	A missing article does not automatically mean “a”: a predicate noun placed before the verb often lacks it. What exactly Θεὸς without the article expresses here is debated.
+2	notice	1	pronouns	0	Οὗτος is masculine, and verse 1 has two masculine nouns it could pick up. How does the end of this verse help you choose?
+2	notice	2,5	prepositions	0	πρὸς with the accusative often marks movement towards someone. Is there any movement with ἦν?
+3	notice	1,4	agreement	0	The subject πάντα is plural, but ἐγένετο is singular. This is no mistake: a neuter plural subject usually takes a singular verb.
+3	notice	4,8,12	perfect tense	0	The same verb comes twice as ἐγένετο and then as γέγονεν. What does the perfect look at that the aorist does not?
+3	watch-out	11,12	punctuation	0	Some editions put the full stop before ὃ γέγονεν and join these words to verse 4. Scholars are divided; read it both ways and see what changes.
+4	notice	3,6,7	article	0	ζωὴ comes first without the article and then with it. What does the article in ἡ ζωὴ point back to?
+4	watch-out	6,7,9,10	predicate nominative	0	Here both ἡ ζωὴ and τὸ φῶς have the article, so the article does not show which is the subject. Ask what the clause before was about.
+5	notice	7	aspect	0	φαίνει is the first present tense in the Gospel, after imperfects, aorists and a perfect. Why might the writer change tense here?
+5	notice	11	pronouns	0	Check the gender of αὐτὸ. Which noun in this verse can it refer to, and which not?
+5	watch-out	13	word meaning	0	The verb in κατέλαβεν has a physical sense and a mental one. Scholars disagree about which is meant here, and some see both. Compare the verbs in UBG and BSB.
+6	notice	1	word meaning	0	Verse 1 used ἦν of the Word; here the verb is Ἐγένετο. What does the change say about the way this man enters the story?
+6	notice	3	perfect tense	0	ἀπεσταλμένος is perfect, not aorist. Is the writer interested only in the moment of sending, or also in what the man has been since then?
+6	notice	6,7,8	words left out	0	ὄνομα αὐτῷ Ἰωάνης has no verb. Which one do you supply, and what does the dative αὐτῷ express with it?
+7	notice	5,6,10,12	ἵνα	0	Two ἵνα clauses follow each other. Does the subject stay the same? Look at the endings of the two subjunctives.
+7	watch-out	14	pronouns	0	The form αὐτοῦ can be masculine or neuter. Decide from the sense whether it refers to οὗτος or to φωτός.
+8	notice	3	pronouns	0	ἐκεῖνος stands here without a noun and does the work of a personal pronoun. Who is meant?
+8	watch-out	6,7	words left out	0	After ἀλλ’ comes ἵνα at once: the main verb is missing. Look in verse 7 for a verb that completes the thought.
+9	notice	2,3,4,5	article	0	The article is repeated: τὸ φῶς τὸ ἀληθινὸν. What does the second article tell you about ἀληθινὸν?
+9	watch-out	1,2,3	predicate nominative	0	Is τὸ φῶς the subject of Ἦν, or the predicate, with the subject to be supplied from the verses before? UBG and BSB decide differently.
+9	watch-out	3,9,10	forms that look alike	0	ἐρχόμενον can be masculine accusative, going with ἄνθρωπον, or neuter nominative, going with φῶς. The form allows both and scholars differ. Compare UBG and BSB.
+10	notice	14	agreement	0	Verses 7–9 spoke of τὸ φῶς, a neuter noun, but αὐτὸν is masculine. What does this tell you about whom the writer has in mind?
+10	watch-out	5,11	conjunctions and particles	0	καὶ joins all three clauses, but it does not say how they are related. Is the last clause a simple addition or a contrast?
+11	notice	2,3,6,7	adjectives and comparison	0	The same adjective comes twice without a noun: τὰ ἴδια is neuter, οἱ ἴδιοι masculine. What does the change of gender do to the meaning?
+11	watch-out	10	word meaning	0	παρέλαβον and κατέλαβεν (1:5) are both compounds of λαμβάνω. The prefix changes the sense, so do not carry the meaning over from there.
+12	notice	1,5,6	word order	0	The verse opens with a relative clause, and the main verb is ἔδωκεν. Which pronoun in the main clause picks up ὅσοι, and in what case?
+12	watch-out	6,8,10	forms that look alike	0	The form line calls τέκνα nominative, but the accusative looks the same. Beside the infinitive γενέσθαι it is better taken as accusative: what does it say about αὐτοῖς?
+12	watch-out	6,11,12	adjectival participle	0	On its own πιστεύουσιν could also be a 3rd person plural verb. What does τοῖς make of it, and which earlier pronoun does the phrase explain?
+13	notice	4,7,11	idiom	0	αἱμάτων is plural, though BSB has a singular noun. Look also at the two phrases with θελήματος: what do all three deny together?
+13	notice	1,2,13,16	word order	0	The subject οἳ comes first and its verb ἐγεννήθησαν last. Between them stand four phrases with ἐκ: which are denied, and which one is set against them?
+13	watch-out	12	word meaning	0	ἀνδρὸς comes from ἀνήρ, not from ἄνθρωπος. Which of the two is the narrower word?
+14	notice	3,4,5	word meaning	0	In 1:1 the verb with ὁ Λόγος was ἦν; here it is ἐγένετο, with the predicate noun σὰρξ. What does this verb say that ἦν would not?
+14	notice	7	word meaning	0	ἐσκήνωσεν is related to σκηνή, “tent”. What picture does it carry that a plain verb for living somewhere would lose?
+14	watch-out	17	word meaning	0	Scholars disagree whether the second part of μονογενής has to do with being begotten or with being one of a kind. UBG and BSB show the two views.
+15	notice	12,13,14,15	adjectival participle	0	The article Ὁ belongs to ἐρχόμενος, and two words stand between them. What role does the whole group play beside γέγονεν?
+15	watch-out	6	perfect tense	0	κέκραγεν is a perfect, but the perfect of this verb is regularly used with a present meaning. Notice the tense of μαρτυρεῖ beside it.
+15	watch-out	20,21	adjectives and comparison	0	πρῶτός is a superlative in form, but the genitive μου goes with it as with a comparative. How many persons are being compared?
+16	notice	9	conjunctions and particles	0	What does καὶ join here? No second verb follows. It may explain what comes before it rather than add something new.
+16	watch-out	1	textual difference	0	UBG begins with a different conjunction because it follows a Greek text with καί. This text has ὅτι: which earlier statement does it give a reason for?
+16	watch-out	11	prepositions	0	ἀντὶ normally marks one thing standing in the place of another or given in return for it. How that applies to χάριν ἀντὶ χάριτος is debated.
+17	notice	6,7,15	conjunctions and particles	0	No conjunction stands between the two halves of the verse; UBG adds one. Do you read a contrast or simply a second step? Compare the two verbs as well.
+17	notice	8,11,15	agreement	0	ἐγένετο is singular, though two nouns stand before it. How closely does the writer seem to hold the two together?
+18	notice	7,8	adjectival participle	0	ὁ ὢν is the article with a participle of εἰμί. How far does the phrase reach, and whom does it describe?
+18	watch-out	5,6	textual difference	0	Most manuscripts have υἱός here, and UBG follows them; this text has Θεὸς, with the oldest ones. Whether μονογενὴς then describes Θεὸς or stands beside it as a noun is debated.
+18	watch-out	15	words left out	0	ἐξηγήσατο has no object in the Greek. Notice what UBG and BSB add, and ask where they take it from.
+19	watch-out	2	forms that look alike	0	αὕτη is not αὐτή: look at the breathing and the accent. Does it point back, or forward to what follows?
+20	notice	9	pronouns	0	εἰμὶ already shows the person, so Ἐγὼ is not needed. What does it add, after the Σὺ of the question in verse 19?
+20	watch-out	8,11	ὅτι	0	After a verb of saying, ὅτι can open a report or a direct quotation. Which is it here? Look at the person of εἰμὶ.
+21	notice	13,14	article	0	προφήτης has the article. Are they asking about any prophet, or about one they expect?
+21	watch-out	4,5	words left out	0	Verse 19 asked τίς; here it is the neuter Τί, and there is no verb. UBG makes a fuller question of it. What is the shortest natural way to ask this?
+21	watch-out	18	deponent verbs	0	ἀπεκρίθη has the -θη- of the aorist passive, but its meaning is active: ἀποκρίνομαι is deponent. You will meet this form throughout the Gospel.
+22	watch-out	6,8	words left out	0	The ἵνα clause has no main verb before it. What do the speakers leave unsaid? BSB fills the gap with a verb of its own.
+23	notice	2,3	words left out	0	There is no verb between Ἐγὼ and φωνὴ, and both are nominative. What does that tell you about the missing word?
+23	watch-out	4	adjectival participle	0	βοῶντος has no article, but it does not agree with φωνὴ. What does its genitive say about the relation between the two?
+23	watch-out	5,6,7	punctuation	0	ἐν τῇ ἐρήμῳ can go with βοῶντος or with the command Εὐθύνατε. The punctuation is the editors’ choice; try both.
+24	notice	2,3	periphrastic construction	0	A perfect participle with the imperfect of εἰμί can form one verbal idea. Which single tense does the pair stand for?
+24	watch-out	2	textual difference	0	UBG follows a text with οἱ before ἀπεσταλμένοι; here there is no article. How does that change the job of the participle?
+24	watch-out	4,5,6	prepositions	0	ἐκ τῶν Φαρισαίων may say who did the sending or which group the messengers belonged to. Scholars read it both ways.
+25	notice	10,13	conditional sentences	0	εἰ with the indicative takes the condition as given for the sake of the argument. Who has just supplied that condition?
+25	watch-out	10,13	forms that look alike	0	εἰ and εἶ stand close together and differ only in the accent. Which is the conjunction and which the verb?
+26	notice	10,12	adjectives and comparison	0	μέσος is an adjective in the nominative, not a preposition. With whom does it agree?
+26	watch-out	13	pronouns	0	ὃν has no noun before it to refer to. Who is the unnamed subject of στήκει, and why is the pronoun accusative?
+26	watch-out	16	perfect tense	0	οἴδατε is a perfect in form, but οἶδα is used with a present meaning. Do not look for a past action in it.
+27	notice	5,12	pronouns	0	οὗ and αὐτοῦ refer to the same person: the Greek takes up the relative again with a pronoun. Does your language need both?
+27	watch-out	1,4	textual difference	0	UBG follows a longer Greek text in this verse. Here ὁ … ἐρχόμενος has no main verb of its own: whom in verse 26 does it describe?
+27	watch-out	9,10,11	ἵνα	0	The ἵνα clause does not express a purpose here. It completes ἄξιος, where an infinitive could also stand.
+28	notice	9,12	periphrastic construction	0	ἦν and βαπτίζων can be read as one verb form, though the subject stands between them. What does this way of speaking stress about the action?
+28	watch-out	3	textual difference	0	UBG has another place name because it follows a Greek text with Βηθαβαρᾷ. Which name do you read here?
+28	watch-out	3,5,6,7	word meaning	0	Look at πέραν τοῦ Ἰορδάνου. Can this be the Bethany near Jerusalem (11:18)?
+29	notice	1,2	words left out	0	Τῇ is an article with an adverb. Which feminine noun is understood, and what does the dative say about time?
+29	notice	3,10	historical present	0	βλέπει and λέγει are present, though the story is about the past. John often tells a story this way. Which tense suits your translation?
+29	watch-out	11,12,13	imperative	0	Ἴδε is an imperative by origin, but here it only calls for attention. Check the case of ὁ Ἀμνὸς: could it be the object?
+30	notice	7,12	prepositions	0	Ὀπίσω and ἔμπροσθέν can speak of place, time or rank. Which fits each of them here? The last clause of the verse may help.
+30	watch-out	3,4,6	prepositions	0	ὑπὲρ with the genitive often means “on behalf of”. Does that fit with εἶπον? Compare ὃν εἶπον in verse 15.
+31	notice	6,10,11,12	word order	0	The ἵνα clause comes before the main clause. Find ἦλθον first, then ask what τοῦτο points to.
+31	watch-out	3	perfect tense	0	ᾔδειν is the pluperfect of οἶδα. If the perfect of this verb has a present meaning (1:26), what does the pluperfect mean?
+31	watch-out	10,11	prepositions	0	In verses 3, 7, 10 and 17 διὰ had the genitive; here τοῦτο is accusative. How does the case change the sense?
+32	notice	9,15	participle with verbs of perception	0	After Τεθέαμαι comes a participle, καταβαῖνον, but then a finite verb, ἔμεινεν. What is the subject of ἔμεινεν?
+32	watch-out	9,10,11	conjunctions and particles	0	Does ὡς περιστερὰν describe what was seen, or the way it came down? The grammar alone does not decide.
+33	notice	6,7,12	pronouns	0	ὁ πέμψας is taken up again by ἐκεῖνός before the verb εἶπεν. What does this repetition stress?
+33	notice	16,17,18	subjunctive	0	ἂν with the subjunctive ἴδῃς leaves open who the person will be. How does your language make a relative clause general like this?
+33	watch-out	10,11,30,31,32	prepositions	0	ἐν can mark the place or the means. Which do you hear in ἐν ὕδατι, and which in ἐν Πνεύματι Ἁγίῳ?
+34	notice	2,4	perfect tense	0	ἑώρακα and μεμαρτύρηκα are both perfect, like Τεθέαμαι in verse 32. What does the speaker claim still holds?
+34	watch-out	9	textual difference	0	Some manuscripts and editions have ἐκλεκτός here instead of Υἱὸς. UBG and BSB both agree with the text you see.
+35	watch-out	4	perfect tense	0	εἱστήκει is a pluperfect in form. The perfect of ἵστημι describes a present position, so what does the pluperfect describe?
+36	notice	2,5	agreement	0	Two participles, two persons: compare the cases of ἐμβλέψας and περιπατοῦντι. Who is doing what?
+36	watch-out	2,3,4	dative case	0	τῷ Ἰησοῦ is not an indirect object. ἐμβλέπω simply takes its object in the dative.
+37	watch-out	2,5,6,7	genitive case	0	αὐτοῦ can go with μαθηταὶ, or with ἤκουσαν and λαλοῦντος, since ἀκούω often takes the person heard in the genitive. What does each choice say?
+38	notice	13,14	article	0	οἱ δὲ has no noun: the article works as a pronoun and marks a change of speaker. Who speaks now?
+38	watch-out	1	middle and passive voice	0	στραφεὶς is passive in form. Did someone else do this to Jesus, or did he do it himself?
+38	watch-out	11	questions	0	Τί can ask about a thing or about a reason, as in verse 25. Which does ζητεῖτε call for here?
+39	notice	10,11	indirect speech	0	μένει is present although εἶδαν is past: Greek keeps the tense of the original question. Does your language do the same?
+39	watch-out	5	textual difference	0	ὄψεσθε is a future, not an imperative. UBG follows a text with the imperative ἴδετε; BSB has a command too, though its Greek has the future.
+39	watch-out	13,14	prepositions	0	In 1:6 παρὰ stood with the genitive; here παρ’ has the dative αὐτῷ. Which of the meanings given for this preposition goes with which case?
+40	notice	11,12,16	adjectival participle	0	One article, τῶν, serves both ἀκουσάντων and ἀκολουθησάντων. Which word do the two participles describe?
+40	watch-out	17	pronouns	0	The nearest name before αὐτῷ is Ἰωάνου. Is that the person they followed? Check verse 37.
+41	notice	14,15,18	agreement	0	ὅ is neuter, though Μεσσίαν is masculine: it refers to the word, not to the person. Notice also the case of Χριστός.
+41	notice	7	word meaning	0	ἴδιον can stress “his own” or be hardly more than a possessive pronoun. How much weight will you give it?
+41	watch-out	3	forms that look alike	0	πρῶτον looks like an accusative that could go with ἀδελφὸν, but it is usually read as an adverb. Most manuscripts have πρῶτος, though many of the oldest have πρῶτον: whom would πρῶτος describe?
+42	notice	1,2	pronouns	0	Neither the subject of ἤγαγεν nor αὐτὸν is named. Work out from verse 41 who brings whom.
+42	watch-out	16	textual difference	0	UBG gives another name for Simon’s father because it follows a different Greek text. Which name do you read here?
+42	watch-out	17,18	forms that look alike	0	The ending -ῃ in κληθήσῃ may look like a subjunctive. What do -θησ- and the pronoun σὺ tell you? The same ending comes back in ὄψῃ (1:50).
+43	notice	16	aspect	0	Ἀκολούθει is a present imperative. Does it ask for a single step or for something that goes on?
+43	watch-out	3,9,12,15	word order	0	ὁ Ἰησοῦς comes only after λέγει. UBG names him at the start because it follows a Greek text that does so. In this text, who is the subject of ἠθέλησεν and εὑρίσκει?
+44	notice	5,7	prepositions	0	ἀπὸ and ἐκ stand side by side, and both mark origin. Do you see a difference here, or only a change of word?
+45	notice	8,9,17	word order	0	The quotation opens with Ὃν, and the main verb εὑρήκαμεν comes late. Of which verb is Ὃν the object?
+45	notice	9,10,16	agreement	0	ἔγραψεν is singular and agrees with Μωϋσῆς. How does οἱ προφῆται fit into the clause?
+45	watch-out	18,20,22	article	0	Ἰωσὴφ and Ναζαρέτ do not decline, so the articles have to guide you. Whom does τὸν ἀπὸ Ναζαρέτ describe?
+46	notice	17	imperative	0	Here ἴδε is a real command, side by side with Ἔρχου. Compare Ἴδε in verses 29, 36 and 47.
+46	watch-out	8	forms that look alike	0	τι has no accent of its own, so it is not the question word τί. What is it then, and which adjective goes with it?
+46	watch-out	7	questions	0	The question has neither οὐ nor μή, so the grammar does not show which answer is expected. The doubt you may hear comes from the context.
+47	notice	17,19	word meaning	0	δόλος is the subject, and ἔστιν has no predicate noun. Does the verb say what something is, or whether it is there at all?
+47	watch-out	13	word meaning	0	ἀληθῶς is an adverb, not the adjective ἀληθινός of verse 9. UBG and BSB treat it differently: compare them.
+48	notice	4	word meaning	0	Πόθεν asks about a place of origin, but also about a source or a reason. What does Nathanael want to know?
+48	watch-out	12,13,14,15,16	infinitive	0	Πρὸ τοῦ goes with the infinitive φωνῆσαι, and σε and Φίλιππον are both accusative. Which one is doing the action?
+48	watch-out	17,22	adverbial participle	0	By its form ὄντα could describe either σε or Φίλιππον. Which main verb does it go with, and so whom does it describe?
+49	notice	7,8,12	article	0	ὁ Υἱὸς has the article, Βασιλεὺς before its verb has none. Is the second title therefore less definite? Think back to 1:1.
+50	notice	16,17	adjectives and comparison	0	μείζω is a contracted comparative. What is the genitive τούτων doing beside it?
+50	watch-out	6,9	ὅτι	0	ὅτι comes twice and does two different jobs. Which one gives a reason, and which one introduces what was said?
+50	watch-out	15	punctuation	0	Nothing in the wording marks πιστεύεις as a question. The question mark is the editors’ choice; how would it sound as a statement?
+51	notice	3,7,8	pronouns	0	αὐτῷ is singular, but ὑμῖν and ὄψεσθε are plural. To whom do the words apply?
+51	notice	11	perfect tense	0	ἀνεῳγότα is a perfect participle. Will they see the opening itself, or its result?
+51	watch-out	8	textual difference	0	UBG has a word about time before this verb because it follows a Greek text with ἀπ’ ἄρτι. This text does not have it.
