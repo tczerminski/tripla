@@ -17,7 +17,7 @@ Reading the links against the Greek showed that some are wrong at source. In 17:
 
 ## Decision
 
-Option 3. `tools/john/align.py` matches the words of the two editions by lemma and order. A word without a match gets no link and is reported, never guessed.
+Option 3. `tools/john/align.py` matches the words of the two editions in order, first by their written form and then by lemma. A word without a match gets no link and is reported, never guessed.
 
 `data/john/links-en/corrections.tsv` replaces the links of a whole verse. The published file is not edited, so what was changed stays visible, and a later upstream version can be compared with it.
 

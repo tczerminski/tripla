@@ -30,6 +30,8 @@ The Gospel of John is in `data/john/` as data, one JSON file per chapter. No tea
 | bsb-jan1.tsv | Berean Standard Bible | public domain |
 | bsb-powiazania-jan1.json, sblgnt-jan1.tsv | github.com/Clear-Bible/Alignments | CC BY 4.0, credit as the README does (MACULA formula, SBLGNT copyright) |
 | ubg-powiazania-jan1.txt | made by Claude, not checked by the teacher | - |
+| john/sources/ | the same sources for the whole Gospel, see its README | as above |
+| john/ (the rest) | generated, or made by Claude and not checked by a teacher | texts and links inside keep the licences above |
 
 The Biblia Warszawska and the NIV are under copyright. Don't put their text in the code or download it from websites.
 Possible routes: the publisher's permission, API.Bible (NIV, non-commercial), or text the user pastes into their own browser.
