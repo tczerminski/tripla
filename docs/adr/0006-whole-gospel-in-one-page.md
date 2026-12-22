@@ -21,11 +21,17 @@ Option 1. `python3 tools/build_data.py` writes the 21 JSON files into `index.htm
 
 The address names the place: `#6` is a chapter, `#6:44` a verse. Back, forward and bookmarks therefore work without a server.
 
-**One record for each chapter.** Chapter N is saved under `prolog-jana-v1-N`, so saving one chapter cannot damage another. The language has its own key, `prolog-jana-v1-lang`.
+**One record for each chapter.** Chapter N is saved under `tripla-john-N`, so saving one chapter cannot damage another. The language has its own key, `tripla-lang`.
 
-**Chapter 1 keeps the old key**, `prolog-jana-v1`, and its format. In 1:1-18 the verses and the Greek words have the same numbers as before, so an old record opens as it is. A conversion would be one more step at which a translation could be lost.
+**Nothing is taken over from the first page.** The page of 1:1-18 kept its state under `prolog-jana-v1`. A browser may keep one storage for all pages opened from disk (Chromium does), and the first page cuts a record to its 18 verses when it saves. With a shared key, one click in an old copy would delete 1:19-51. Reading the old record once and converting it was the alternative; the work saved there was not worth the extra code. The old key is neither read nor changed, so an old copy of the page still opens its own work.
 
-**The storage counts, not the memory.** A chapter is read from the storage each time it opens, because a second tab may have saved newer text. Only a chapter whose last save failed is held in memory, until the page is closed or reloaded.
+**Every save merges verse by verse.** The page remembers which verses were changed in it and are not saved yet. Before it writes a record it reads the one in the storage and takes over every other verse. The same step runs when a chapter opens and when another tab saves the open chapter (the browser's `storage` event). It covers three cases:
+
+- The storage could not be read when the chapter opened, and works later. The text in the record and the text typed since both stay. If the record cannot be read, it is not written over.
+- Another tab has saved newer text. It is shown and kept.
+- A save has failed. The change stays in memory and is tried again with every later save, in whatever chapter. Until then the bar says "Not saved: this browser cannot store your work. Copy it before you close the page."
+
+Text and opened verses are remembered apart. Otherwise opening a verse whose text could not be read would save it as empty.
 
 ## Consequences
 
@@ -33,5 +39,8 @@ The address names the place: `#6` is a chapter, `#6:44` a verse. Back, forward a
 - The Gospel is in the repository twice, as JSON and in the page. A test fails when the two differ.
 - The page has one verse on a line of its data, so a diff shows which verses a correction changed.
 - The notes on words of 1:1-18 are gone; the hints replace them. The meanings now come from `meanings.tsv`.
-- Two tabs open on the same chapter still overwrite each other: the one that saves last wins.
+- What was written on the page of 1:1-18 has to be copied over by hand.
+- Two tabs overwrite each other only when both change the text or the links of the same verse and one has not yet seen the other's change. The one that saves last wins.
+- The `storage` event between pages opened from disk was checked in Chromium only. In a browser that does not send it, a tab shows the other tab's text after its own next change or when the chapter is opened again. Nothing is overwritten in between, because every save merges.
+- Work that is not saved is lost when the page is closed or reloaded. The page warns but does not hold the reader back.
 - If the page is ever served over a network to many readers, or gets a second book, one file for each chapter should be weighed again.

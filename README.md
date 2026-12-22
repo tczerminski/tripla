@@ -10,7 +10,7 @@ The name is Greek τριπλᾶ, "threefold". It follows Origen's Hexapla, which
 - **Try it yourself first.** The published translation starts hidden, and the eye icon uncovers it one verse at a time. Word meanings are hidden too, every time the page opens.
 - **Ask for a hint.** Many verses have one or more under your own translation: what to notice, and what to watch out for. A hint lights the Greek words it is about and never translates them.
 - **Link your own words.** Once a verse has your text, click a Greek word, press "Link", then click the words you used for it in your translation.
-- **Your translation stays with you.** It is saved only in your browser. "Copy my translation" copies the text of the open chapter, without the links.
+- **Your translation stays with you.** It is saved only in your browser, and the bar warns you if the browser cannot save it. "Copy my translation" copies the text of the open chapter, without the links.
 - **Go to any place.** Choose a chapter at the top, or write it in the address: `index.html#6` opens chapter 6 and `index.html#6:44` scrolls to a verse.
 
 ## Running it
