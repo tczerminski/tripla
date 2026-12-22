@@ -168,6 +168,21 @@ def test_saved_is_not_said_before_the_file_is_closed(saver, stage):
     assert len(files(r)) == 1
 
 
+@pytest.mark.parametrize("stage", STAGES)
+def test_my_work_stays_closed_when_the_reader_left_while_it_was_being_saved(saver, stage):
+    r = saver(wait=stage)
+    before = r.storage()
+    r.my_work().in_dialog("Save to file").click()
+    held_at(r, stage)
+    close(r)
+    let_go(r)
+    # The file is still written, but the dialog does not come back over the text.
+    r.page.wait_for_function("files.length === 1")
+    r.frames()
+    expect(r.dialog).to_have_count(0)
+    assert_untouched(r, before)
+
+
 def test_a_window_closed_without_saving_is_no_error(saver):
     r = saver(fails="window", error="AbortError")
     before = r.storage()
@@ -396,3 +411,50 @@ def test_a_chapter_that_stays_out_of_reach_is_not_replaced_after_saving(saver):
     r.in_dialog("Save and open").click()
     cannot_store(r)
     assert_untouched(r, before)
+
+
+# The next reads of the record of chapter 10 fail, as many as window.failing says.
+FAILING_READS = """
+window.failing = 0;
+{
+  const realGet = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (key) {
+    if (key === 'tripla-john-10' && window.failing > 0) {
+      window.failing--;
+      throw new DOMException('denied', 'SecurityError');
+    }
+    return realGet.call(this, key);
+  };
+}"""
+
+
+@pytest.mark.parametrize("way", ["without saving", "after the download", "after the save window"])
+def test_a_chapter_out_of_reach_at_the_answer_is_not_replaced_by_what_was_known_of_it(saver, way):
+    # The page has read chapter 10 before, so it holds a text of it. That text is old by now:
+    # another tab has saved a newer one, and the one read that would show it fails.
+    r = saver(FAILING_READS)
+    about_to_open(r)
+    if way == "after the download":
+        change_plan(r, fails="window", error="SecurityError")
+        r.save_file("Save and open")
+        r.expect_dialog("Is the file saved?")
+    elif way == "after the save window":
+        change_plan(r, wait="close")
+        r.in_dialog("Save and open").click()
+        held_at(r, "close")
+    r.tab().open("#10").field(5).fill("później")
+    # The tabs may be separate processes: the new text has to be here before the reads fail.
+    r.page.wait_for_function("localStorage.getItem('tripla-john-10').includes('później')")
+    before = r.storage()
+    r.page.evaluate("window.failing = 1")
+    if way == "without saving":
+        r.in_dialog("Open without saving").click()
+    elif way == "after the download":
+        r.in_dialog("It is there, open the other file").click()
+    else:
+        let_go(r)
+    cannot_store(r)
+    assert r.page.evaluate("window.failing") == 0
+    close(r)
+    assert_untouched(r, before)
+    assert contents(records(r))[10][0] == ["", "dziesiąty", "", "", "później"]
