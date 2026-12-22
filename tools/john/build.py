@@ -24,7 +24,7 @@ CORRECTED = {
     # A number telling homonyms apart and an optional letter are not part of the word.
     "δοῦλος (II)": ("δοῦλος", None),
     "ἔξεστι(ν)": ("ἔξεστι", None),
-    # Not a Greek lemma of the name: the nominative ends in -ης.
+    # John always declines the name; its nominative is Ἰσκαριώτης.
     "Ἰσκαριώθ": ("Ἰσκαριώτης", None),
 }
 # Words the source mistags in one place only: (chapter, verse, word number) to (word,

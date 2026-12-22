@@ -5,7 +5,7 @@ Date: 2026-12-22
 
 ## Context
 
-The parsing and the lemmas come from the Nestle 1904 file. A few are wrong or mislead a learner. In 6:23 πλοιάρια is tagged accusative although it is the subject of ἦλθεν; the lemma of Iscariot is given as Ἰσκαριώθ. The reader shows the form and the meaning under each word, so a wrong tag is taught as fact.
+The parsing and the lemmas come from the Nestle 1904 file. A few are wrong or mislead a learner. In 6:23 πλοιάρια is tagged accusative although it is the subject of ἦλθεν; the lemma of Iscariot is given as the indeclinable Ἰσκαριώθ, although John declines the name. The reader shows the form and the meaning under each word, so a wrong tag is taught as fact.
 
 ## Options
 
