@@ -1362,7 +1362,8 @@ function menu(note){
     open:choose});
 }
 // The chapters of a file and its date, or an error if anything in it is wrong. Stricter than sound(): a record is the only copy, so
-// whatever can be is used, but a file that is damaged in one place must not replace good work with the rest. What the page does not know, such as the links of older files, is ignored.
+// whatever can be is used, but a file that is damaged in one place must not replace good work with the rest. What the page does not
+// know, such as the links of older files, is ignored.
 function parse(text){
   const{format,version,saved,chapters}=JSON.parse(text),all=Object.entries(chapters);
   if(format!=='tripla'||version!==1||!all.length||!all.every(([n,o])=>{
