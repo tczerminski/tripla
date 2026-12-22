@@ -15993,7 +15993,7 @@
             13
           ],
           "topic": "conditional sentences",
-          "text": "ἐὰν μὴ with the subjunctive names the one exception. Who must act first, according to this clause, and who after that?",
+          "text": "ἐὰν μὴ with the subjunctive names the one exception. An exception to what? Say in your own words what cannot happen without it.",
           "checked": false
         },
         {
@@ -22781,6 +22781,16 @@
           ],
           "topic": "word meaning",
           "text": "BSB writes πνεῦμά with a capital letter the first time and a small one the second. Does the wording of the Greek make that difference, or the translator?",
+          "checked": false
+        },
+        {
+          "kind": "watch-out",
+          "words": [
+            6,
+            7
+          ],
+          "topic": "pronouns",
+          "text": "In verses 54 to 56 σάρξ had μου beside it; here ἡ σὰρξ stands alone. Is the same flesh meant? Interpreters differ. Compare 1:14 and 3:6.",
           "checked": false
         }
       ]

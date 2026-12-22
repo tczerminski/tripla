@@ -11377,7 +11377,7 @@
             8
           ],
           "topic": "word meaning",
-          "text": "This verb is used of a sword in 18:10 and of a net in 21:11. What picture does it bring to people who are drawn?",
+          "text": "This verb is used of a sword in 18:10 and of a net in 21:11, but here and in 6:44 of people. How strong a pull it means with people is debated. What does this verse suggest?",
           "checked": false
         },
         {
@@ -11397,6 +11397,15 @@
           ],
           "topic": "prepositions",
           "text": "In 3:14 the Son of Man was to be lifted up, and nothing was said about from where. What does ἐκ τῆς γῆς add here, and to which sense of the verb does it point? Then read verse 33.",
+          "checked": false
+        },
+        {
+          "kind": "watch-out",
+          "words": [
+            7
+          ],
+          "topic": "word meaning",
+          "text": "πάντας is masculine plural and has no noun beside it. Every single person, or people of every kind? Interpreters differ. Compare verses 20 and 47.",
           "checked": false
         }
       ]
