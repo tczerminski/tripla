@@ -1079,8 +1079,9 @@ function sync(c){
   const h=held[c]||={...sound(c),text:new Set(),eyes:new Set()};
   let text;try{text=localStorage.getItem(key(c))}catch(e){return false}
   if(text===null)return true;
+  // Links are joined by a space, because a comma stands inside a link too: '4,5' and '6' must differ from '4' and '5,6'.
   const o=sound(c,text),news=J[c].map((_,v)=>v).filter(v=>
-    !h.text.has(v)&&(h.mine[v]!==o.mine[v]||h.links[v].join()!==o.links[v].join())||!h.eyes.has(v)&&h.open[v]!==o.open[v]);
+    !h.text.has(v)&&(h.mine[v]!==o.mine[v]||h.links[v].join(' ')!==o.links[v].join(' '))||!h.eyes.has(v)&&h.open[v]!==o.open[v]);
   for(const v of news){
     if(!h.text.has(v)){h.mine[v]=o.mine[v];h.links[v]=o.links[v]}
     if(!h.eyes.has(v))h.open[v]=o.open[v];
@@ -1118,9 +1119,15 @@ function save(){
       h.text.clear();h.eyes.clear();
     }catch(e){}
   }
+  // The chapters are named, because "Copy my translation" copies only the open one.
+  const n=$('unsaved'),names=Object.keys(held).filter(c=>unsaved(held[c])).map(c=>+c+1).join(', ');
+  const t=names&&`Not saved: John ${names}. This browser cannot store your work. Copy it before you close the page.`;
   // Written only when it changes, because a screen reader reads it out each time.
-  const n=$('unsaved'),on=Object.values(held).some(unsaved);
-  if(on!==!!n.firstChild)n.innerHTML=on?'<p>Not saved: this browser cannot store your work. Copy it before you close the page.</p>':'';
+  if(t===n.textContent)return;
+  const top=()=>$('info').getBoundingClientRect().top,was=top(),a=document.activeElement;
+  n.innerHTML=t&&`<p>${t}</p>`;
+  // The bar has grown: the field in use moves up by as much as the notice has just covered, and no more.
+  if(a.dataset.m)scrollBy(0,Math.max(0,Math.min(was-top(),a.getBoundingClientRect().bottom-top())));
 }
 // Texts of the data are put into the page as HTML; without this a "<" in them would be read as a tag.
 const esc=t=>t.replace(/[&<]/g,c=>`&#${c.charCodeAt()};`);
