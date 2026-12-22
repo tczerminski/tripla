@@ -733,6 +733,7 @@ def test_a_correction_with_a_wrong_number_of_columns_is_refused(tmp_path, row):
         ("2", "three", "But=/the=1/word.=2"),
         ("two", "3", "But=/the=1/word.=2"),
         ("2:3", "But=/the=1/word.=2"),
+        ("2",),
         ("", "", ""),
         ("",),
     ],

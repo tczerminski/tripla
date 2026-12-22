@@ -898,11 +898,18 @@ def test_the_prologue_equals_the_page(john):
 @pytest.mark.skipif(
     not (ROOT / JOHN / "links-pl" / "01.tsv").exists(), reason="chapter 1 is not written yet"
 )
-def test_the_hand_written_prologue_equals_the_page():
+def test_the_hand_written_prologue_keeps_words_links_and_senses_of_the_page():
     prologue = build(ROOT, 1)["verses"][:18]
-    built = [(w["text"], w["form"], w["meaning"]) for v in prologue for w in v["greek"]]
-    assert built == page_greek()
+    words = [w for v in prologue for w in v["greek"]]
+    page = page_greek()
+    assert [(w["text"], w["form"]) for w in words] == [(text, form) for text, form, _ in page]
     assert [written(v["pl"]) for v in prologue] == page_links("pl")
+    # The page gives some words only the sense that fits its 18 verses, and the table serves
+    # the whole Gospel: διά is "through" there, but takes the accusative in 1:31. So a word
+    # may gain senses, as long as those of the page come first and in the same order.
+    for word, (text, _, meaning) in zip(words, page, strict=True):
+        senses = meaning.split(", ")
+        assert word["meaning"].split(", ")[: len(senses)] == senses, text
 
 
 def governing(john, code):
