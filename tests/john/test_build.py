@@ -795,7 +795,7 @@ def john(tmp_path_factory):
         write_links(root, chapter, lines)
     # Only corrected lemmas have a meaning, so a lookup by the upstream one is refused.
     lemmas = {r["lemma"] for r in read_source("nestle1904.tsv")}
-    lemmas = lemmas - {"πού", *PLAIN_LEMMAS} | {"ποῦ", *PLAIN_LEMMAS.values()}
+    lemmas = lemmas - {"πού", "αὐτοῦ", *PLAIN_LEMMAS} | {"ποῦ", *PLAIN_LEMMAS.values()}
     write_meanings(root, [f"{lemma}\tmeaning of {lemma}" for lemma in sorted(lemmas)])
     write(root / JOHN / "topics.txt", [])
     built = {
@@ -844,9 +844,25 @@ def test_only_wrong_upstream_lemmas_and_codes_are_corrected(john):
     for _, _, (old, old_code), new in plain:
         assert new == (PLAIN_LEMMAS[old], old_code)
     # "Where he was staying": the question word, not πού, "somewhere".
+    # "Fell at his feet": the pronoun, not the adverb αὐτοῦ, "there".
     assert [c for c in changed if c not in plain] == [
-        ((1, 39), "ποῦ", ("πού", "ADV"), ("ποῦ", "ADV-I"))
+        ((1, 39), "ποῦ", ("πού", "ADV"), ("ποῦ", "ADV-I")),
+        ((11, 32), "αὐτοῦ", ("αὐτοῦ", "ADV"), ("αὐτός", "P-GSM")),
     ]
+
+
+def test_mary_falls_at_his_feet_not_there(john):
+    _, verses = john
+    words = verses[11, 32]["greek"]
+    [after] = [i for i, w in enumerate(words) if w["text"] == "ἔπεσεν"]
+    his = words[after + 1]
+    assert (his["text"], his["lemma"], his["code"], his["form"], his["meaning"]) == (
+        "αὐτοῦ",
+        "αὐτός",
+        "P-GSM",
+        "personal pronoun, genitive singular, masculine",
+        "meaning of αὐτός",
+    )
 
 
 def test_every_lemma_of_john_is_a_plain_word(john):
@@ -901,19 +917,38 @@ def test_the_prologue_equals_the_page(john):
         assert [written(v[key]) for v in prologue] == page_links(key)
 
 
+def copy_page_script(root):
+    """The command that runs a copy of the page's script: it writes to the page beside it."""
+    for folder in ("tools", "data"):
+        ignored = shutil.ignore_patterns("__pycache__")
+        shutil.copytree(ROOT / folder, root / folder, ignore=ignored)
+    shutil.copy(ROOT / "index.html", root)
+    return [sys.executable, "-X", "utf8", str(root / "tools" / "build_data.py")]
+
+
 def test_the_page_is_what_its_script_generates(tmp_path):
     # An edit of its data by hand, or a correction without a rebuild, would make them differ.
     page = ROOT / "index.html"
     before = page.read_bytes(), page.stat().st_mtime_ns
-    # The script writes to the page beside its own folder, so it runs as a copy.
-    for folder in ("tools", "data"):
-        ignored = shutil.ignore_patterns("__pycache__")
-        shutil.copytree(ROOT / folder, tmp_path / folder, ignore=ignored)
-    shutil.copy(page, tmp_path)
-    script = [sys.executable, "-X", "utf8", str(tmp_path / "tools" / "build_data.py")]
+    script = copy_page_script(tmp_path)
     subprocess.run(script, cwd=tmp_path, check=True, capture_output=True, timeout=60)
     assert (page.read_bytes(), page.stat().st_mtime_ns) == before
     assert (tmp_path / "index.html").read_bytes() == before[0]
+
+
+@pytest.mark.parametrize("row", ["1\t8\t", "1\t8"], ids=["empty", "absent"])
+def test_a_correction_without_links_stops_the_page_script(tmp_path, row):
+    # The published links of the verse are wrong, so falling back to them would hide the slip.
+    script = copy_page_script(tmp_path)
+    page, corrections = tmp_path / "index.html", tmp_path / CORRECTIONS
+    before = page.read_bytes()
+    text = corrections.read_text(encoding="utf-8")
+    text, count = re.subn(r"(?m)^1\t8\t.+$", lambda _: row, text)
+    assert count == 1
+    corrections.write_text(text, encoding="utf-8")
+    ran = subprocess.run(script, cwd=tmp_path, capture_output=True, timeout=60)
+    assert ran.returncode != 0
+    assert page.read_bytes() == before
 
 
 @pytest.mark.skipif(

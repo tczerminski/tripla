@@ -456,6 +456,7 @@ def test_adverbs_of_john_are_prepositions_only_where_they_take_a_genitive():
 
 UNKNOWN = [
     "",
+    "NUM",
     "V-XXX",
     "N",
     "N-",
