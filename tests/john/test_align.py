@@ -322,9 +322,7 @@ def test_every_verse_keeps_its_text_and_has_ordered_numbers_of_nestle(john, bsb,
 
 def test_the_committed_corrections_are_sound(bsb, nestle_size):
     assert_sound({verse: links(ROOT, *verse) for verse in bsb}, bsb, nestle_size)
-    if (ROOT / CORRECTIONS).exists():
-        _, *rows = (ROOT / CORRECTIONS).read_text(encoding="utf-8").splitlines()
-        assert {tuple(map(int, row.split("\t")[:2])) for row in rows} <= bsb.keys()
+    assert committed_corrections().keys() <= bsb.keys()
 
 
 def links_by_word(segments):
@@ -332,7 +330,6 @@ def links_by_word(segments):
     return [(word, s.greek) for s in segments for word in s.text.split(" ")]
 
 
-@pytest.mark.skipif(not (ROOT / CORRECTIONS).exists(), reason="no corrections are written yet")
 def test_every_committed_correction_is_read_in_order_and_changes_a_link(john):
     corrections = committed_corrections()
     assert list(corrections) == sorted(corrections)

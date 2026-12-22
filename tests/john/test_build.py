@@ -433,6 +433,9 @@ LINK_REFUSALS = {
     "checked is a word": (2, "5\ttrue\tIdzie=3/za=1/mną.=2", "5:5"),
     "checked is empty": (2, "5\t\tIdzie=3/za=1/mną.=2", "5:5"),
     "tab in the text": (2, "5\t0\tIdzie=3/za\tmną.=1,2", "5:5"),
+    "a space before the text": (2, "5\t0\t Idzie=3/za=1/mną.=2", "5:5"),
+    # On a segment without numbers, so that only the text can be at fault.
+    "a space after the text": (1, "4\t0\tA=2/potem=1,3/znajduje=4/go. =", "5:4"),
     "verse repeated": (2, "4\t0\tA=2/potem=1,3/znajduje=4/go.=", "5:4"),
     "verse of no chapter": (2, "9\t0\tIdzie=3/za=1/mną.=2", "5:9"),
     "verse is not a number": (2, "x\t0\tIdzie=3/za=1/mną.=2", "x"),
@@ -818,9 +821,8 @@ def john(tmp_path_factory):
     """Every verse of John as built, by chapter and verse."""
     root = tmp_path_factory.mktemp("john")
     shutil.copytree(ROOT / JOHN / "sources", root / JOHN / "sources")
-    if (ROOT / CORRECTIONS).exists():
-        (root / CORRECTIONS).parent.mkdir()
-        shutil.copy(ROOT / CORRECTIONS, root / CORRECTIONS)
+    (root / CORRECTIONS).parent.mkdir()
+    shutil.copy(ROOT / CORRECTIONS, root / CORRECTIONS)
     rows = {chapter: [] for chapter in range(1, 22)}
     for r in read_source("ubg.tsv"):
         rows[int(r["chapter"])].append(f"{r['verse']}\t0\t{r['text']}=")
@@ -1072,9 +1074,6 @@ def test_a_correction_without_links_stops_the_page_script(tmp_path, row):
     assert page.read_bytes() == before
 
 
-@pytest.mark.skipif(
-    not (ROOT / JOHN / "links-pl" / "01.tsv").exists(), reason="chapter 1 is not written yet"
-)
 def test_the_hand_written_prologue_keeps_words_links_and_senses_of_the_page():
     prologue = build(ROOT, 1)["verses"][:18]
     words = [w for v in prologue for w in v["greek"]]
@@ -1238,3 +1237,32 @@ def test_any_change_is_built_faithfully_or_refused(small_gospel, broken):
             for text in (hint["text"], hint["topic"]):
                 assert text
                 assert text == text.strip()
+
+
+# The committed chapters, which are what a reader gets
+
+CHAPTER_FILES = [f"{chapter:02}.json" for chapter in range(1, 22)]
+
+
+def test_the_committed_chapters_are_what_the_committed_files_build(tmp_path):
+    # A JSON file edited by hand, or left behind by a change of what it is built from,
+    # would otherwise pass unseen.
+    # Without the chapters, so that each one compared has been written by this run.
+    shutil.copytree(ROOT / JOHN, tmp_path / JOHN, ignore=shutil.ignore_patterns("??.json"))
+    main(tmp_path)
+    built = outputs(tmp_path)
+    committed = outputs(ROOT)
+    assert sorted(committed) == sorted(built) == CHAPTER_FILES
+    assert [name for name in CHAPTER_FILES if built[name] != committed[name]] == []
+    assert sum(len(json.loads(text)["verses"]) for text in built.values()) == 879
+
+
+def test_the_notices_of_a_committed_verse_come_before_its_watch_outs():
+    # The order is kept by whoever writes the hints: the build does not ask for it.
+    wrong = []
+    for name in CHAPTER_FILES:
+        for v in json.loads((ROOT / JOHN / name).read_text(encoding="utf-8"))["verses"]:
+            kinds = [hint["kind"] for hint in v["hints"]]
+            if kinds != sorted(kinds, key=["notice", "watch-out"].index):
+                wrong.append((name, v["verse"]))
+    assert wrong == []
