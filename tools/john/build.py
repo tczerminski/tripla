@@ -18,6 +18,9 @@ from parsing import describe, governed_case
 CORRECTED = {
     # The only πού in John is 1:39, "where he was staying": a question, not "somewhere".
     "πού": ("ποῦ", "ADV-I"),
+    # 11:32 ἔπεσεν αὐτοῦ πρὸς τοὺς πόδας, "at his feet": the pronoun, as SBLGNT has it, not
+    # the adverb "there".
+    "αὐτοῦ": ("αὐτός", "P-GSM"),
     # A number telling homonyms apart and an optional letter are not part of the word.
     "δοῦλος (II)": ("δοῦλος", None),
     "ἔξεστι(ν)": ("ἔξεστι", None),

@@ -40,7 +40,7 @@ L={}
 for r in A:
     for x in r['target']:
         if x.startswith('43001'):L.setdefault(x,set()).update(int(y[9:12]) for y in r['source'])
-FIX={r['verse']:r['links'] for r in rd('john/links-en/corrections.tsv') if r['chapter']=='1'}
+FIX={r['verse']:r['links'] or '' for r in rd('john/links-en/corrections.tsv') if r['chapter']=='1'}
 EN=[]
 for v in range(1,19):
     s=[nf(r['lemma']) for r in src if r['id'][1:9]==f'43001{v:03d}'];n=[r[5] for r in V[v]]
@@ -59,7 +59,7 @@ for v in range(1,19):
         else:sp.append([w,g])
     sp[-1][0]+=txt[pos:];assert ' '.join(a for a,_ in sp)==txt,(v,sp)
     # Some published links are wrong at the source: a hand-corrected verse replaces them.
-    c=FIX.get(str(v));assert not c or ' '.join(x.rsplit('=',1)[0] for x in c.split('/'))==txt,(v,c)
+    c=FIX.get(str(v));assert c is None or ' '.join(x.rsplit('=',1)[0] for x in c.split('/'))==txt,(v,c)
     EN.append(c or '/'.join(a+'='+','.join(map(str,g)) for a,g in sp))
 out=[]
 for v in range(1,19):

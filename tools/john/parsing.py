@@ -44,8 +44,6 @@ WHOLE = {
     "ARAM": "Aramaic word",
     "N-PRI": "proper noun, indeclinable",
     "A-NUI": "numeral, indeclinable",
-    # Not an upstream code: the target of a correction below.
-    "NUM": "numeral",
 }
 # Upstream codes some frozen forms as the verbs they came from, and a few other words in a
 # way that would mislead a learner. Each is read as the code given here instead.
@@ -62,8 +60,6 @@ CORRECTED = {
     # Deponent perfects coded as passives.
     ("V-RPP-ASN", "γίνομαι"): "V-RNP-ASN",
     ("V-RPI-3S", "κοιμάομαι"): "V-RNI-3S",
-    # δύο has a dative, δυσί(ν), so it is not indeclinable.
-    ("A-NUI", "δύο"): "NUM",
 }
 KINDS = {
     "N": "noun",
@@ -139,6 +135,9 @@ def describe(code, lemma, governs=None):
         return f"preposition with {case}" if oblique else "preposition"
     if code == "ADV" and lemma in ADVERBS_WITH_GENITIVE and governs == "genitive":
         return "preposition with genitive"
+    # δύο has a dative, δυσί(ν), so it is not indeclinable. No code says just "numeral".
+    if (code, lemma) == ("A-NUI", "δύο"):
+        return "numeral"
     code = CORRECTED.get((code, lemma), code)
     if code in WHOLE:
         return WHOLE[code]
