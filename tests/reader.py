@@ -7,6 +7,7 @@ below stand for places on the screen that have no name of their own.
 import copy
 import json
 import re
+from pathlib import Path
 
 from playwright.sync_api import expect
 
@@ -50,9 +51,12 @@ def plain(text):
 
 
 class Reader:
-    def __init__(self, browser, width=1440, height=900, touch=False, script=None):
+    def __init__(self, browser, width=1440, height=900, touch=False, script=None, zone=None):
         self.context = browser.new_context(
-            viewport={"width": width, "height": height}, has_touch=touch, reduced_motion="reduce"
+            viewport={"width": width, "height": height},
+            has_touch=touch,
+            reduced_motion="reduce",
+            timezone_id=zone,
         )
         self.context.set_default_timeout(5000)
         self.context.add_init_script(SPY)
@@ -233,6 +237,44 @@ class Reader:
         box = self.box(locator)
         assert -3 <= box["y"] + box["height"] - self.box(self.bar)["y"] <= 0
         return box
+
+    # The dialog about the reader's work, and files
+
+    @property
+    def dialog(self):
+        return self.page.get_by_role("dialog")
+
+    def in_dialog(self, name):
+        return self.dialog.get_by_role("button", name=name, exact=True)
+
+    def expect_dialog(self, title, *texts):
+        """The dialog that is open has this title and says all of these."""
+        expect(self.dialog.get_by_role("heading")).to_have_text(re.compile(f"^{re.escape(title)}"))
+        for text in texts:
+            expect(self.dialog).to_contain_text(text)
+
+    def my_work(self):
+        self.button("My work").click()
+        self.expect_dialog("My work")
+        return self
+
+    def choose_file(self, file, button="Open from file"):
+        """Chooses a file in the window that this button of the dialog opens. The file is given
+        as its text, as its bytes, or as what its JSON holds."""
+        if not isinstance(file, bytes):
+            file = (file if isinstance(file, str) else json.dumps(file)).encode()
+        with self.page.expect_file_chooser() as chosen:
+            self.in_dialog(button).click()
+        # A browser says nothing when the file chosen is the one that is still there.
+        assert chosen.value.element.evaluate("input => input.files.length") == 0
+        chosen.value.set_files({"name": "work.txt", "mimeType": "text/plain", "buffer": file})
+
+    def save_file(self, button="Save to file"):
+        """Clicks this button of the dialog; returns the name of the saved file and its text."""
+        with self.page.expect_download() as saved:
+            self.in_dialog(button).click()
+        text = Path(saved.value.path()).read_bytes().decode("utf-8")
+        return saved.value.suggested_filename, text
 
     # Storage
 

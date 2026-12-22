@@ -368,7 +368,7 @@ def expect_notice(r, *chapters):
         names = ", ".join(map(str, chapters))
         expect(notice).to_have_text(
             f"Not saved: John {names}. This browser cannot store your work. "
-            "Copy it before you close the page."
+            "Save it to a file before you close the page."
         )
         expect(notice).to_be_visible()
     else:
