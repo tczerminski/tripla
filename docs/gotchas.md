@@ -23,15 +23,28 @@ Behaviour that is correct but surprising.
 
 ## The page
 - **Work saved by the page of 1:1-18 does not appear.** It is under another key, `prolog-jana-v1`, which this page neither reads nor changes (ADR 0006).
-- **Text can appear in an open chapter without being typed there.** It comes from another tab, or from a storage that could not be read before. Verses changed here and not saved yet are never replaced.
+- **Text can appear in an open chapter without being typed there.** It comes from another tab, where a file may have been opened, or from a storage that could not be read before. Verses changed here and not saved yet are never replaced.
 - **A save writes other chapters too**, if they have unsaved changes.
 - **A record deleted while the page is open comes back** with the next change in that chapter, because the page takes a missing record for a loss and not for an empty chapter.
+- **Opening a file covers every verse again**, and chapters that are not in the file become empty. They get an empty record, because a missing one would come back (ADR 0007).
+- **A file with one wrong place is refused whole**, while a damaged record in the storage is used as far as it is sound. The record is the only copy; the file is not.
+- **"John 6 could not be read and is not in the file" is shown even if John 6 has new text**, and that text is in the file. The rest of the chapter is not. If no chapter could be read, another sentence says that the file holds only what was written since the page was opened.
+- **The notice about unsaved work stays after "Save to file"**, because the browser still does not store the work.
+- **"Is the file saved?" is asked only after a download.** After the "Save as" window the page knows, and opens the other file at once.
+- **The question "Save your current work first?" can come back** after an answer. The work here is then no longer what the question showed.
+- **A refused opening can leave empty records** (`{}`) for chapters that had none. Without them another tab could keep text of the refused file (ADR 0007).
+- **A file saved again in another encoding is refused**, also in UTF-16, which some editors call "Unicode".
+- **"Is the file saved?" has the focus on "Cancel"**, and the second click of a double click does nothing in the dialog. Otherwise a held Enter could replace the work before the question is read.
 - **The `storage` event was checked in Chromium only.** Without it another tab's text appears later, but is not overwritten (ADR 0006).
+- **On a phone, four or more words can push "Show meaning" below the edge of the bar.** The bar takes at most 46% of the height and scrolls inside, so that the text stays in sight.
 - **A report of a mouse that has not moved is ignored.** The bar can grow over the hint under the mouse, and the browser then says that the mouse has left the hint. After a scroll the report counts, because the text has moved. If the page moves in one single jump, the old word stays lit until the mouse moves: Chromium reports the mouse before the scroll.
 - **The bar keeps its height while the mouse is over it**, even if it has less to show. Otherwise the button would move away from the mouse and a hint could take its place.
 - **`#6:99` opens the top of chapter 6, and `#22` opens chapter 1.** An address never gives an error.
 
+- **The bar needs `min-width:max-content` on its red words.** The page sets `min-width:0` for everything, and in a grid a long word would then lie over its own description.
+
 ## Testing
+- **The page tests take `showSaveFilePicker` away**, because no test can answer the system's window. The tests of that window put their own in its place, so the real one has to be tried by hand.
 - **`tests/john/prologue.tsv` is never updated.** It holds the forms and meanings of 1:1-18 made by hand for the first page. A meaning in the table may have more senses than there; the tests allow exactly that.
 - **The `*-jan1*` files in `data/` are read only by the tests**, as a reference made apart from `data/john/`.
 - **Playwright is pinned to 1.62.0**, because each version wants its own Chromium. If that browser is missing, the page tests fail and say how to install it; they are never skipped.

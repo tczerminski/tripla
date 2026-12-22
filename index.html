@@ -32,9 +32,11 @@ header nav button{min-width:44px;font:30px/1 Cardo,serif;text-decoration:none;co
 header nav button:hover{color:var(--red)}
 /* Hidden, not removed: a missing arrow keeps its place, so the title does not move. */
 nav button:disabled{visibility:hidden}
-@media(max-width:1040px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
+/* With the page's own fonts the three buttons fit beside the title a little below this width, with the fallback fonts only a little above it. */
+@media(max-width:1120px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
+@media(max-width:480px){.do{gap:0 8px;font-size:15px}}
 </style>
-<header><nav aria-label="Chapters"><button id="prev" aria-label="Previous chapter" title="Previous chapter">‹</button><h1 id="head" tabindex="-1">John <select id="ch" aria-label="Chapter"></select></h1><button id="next" aria-label="Next chapter" title="Next chapter">›</button></nav><div class="do"><button id="all"></button><button id="copy">Copy my translation</button></div></header>
+<header><nav aria-label="Chapters"><button id="prev" aria-label="Previous chapter" title="Previous chapter">‹</button><h1 id="head" tabindex="-1">John <select id="ch" aria-label="Chapter"></select></h1><button id="next" aria-label="Next chapter" title="Next chapter">›</button></nav><div class="do"><button id="all"></button><button id="work">My work</button><button id="copy">Copy my translation</button></div></header>
 <style>
 #page{position:relative;min-height:calc(100vh - 64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
 .k{padding:14px clamp(18px,2.6vw,44px);background:var(--b)}
@@ -99,21 +101,29 @@ footer a:hover{text-decoration-color:var(--red)}
 @media(max-width:680px){footer{display:block}footer section+section{margin-top:12px}}
 /* sticky, not fixed: at the end of the page the bar stops below the footer and covers nothing, whatever its height. */
 #info{position:sticky;bottom:0;z-index:4;background:var(--dock);display:flex;align-items:center;gap:8px 28px;padding:12px clamp(16px,2.6vw,40px);box-shadow:0 -1px 0 var(--line),0 -8px 22px #5a3a1430;max-height:46vh;overflow:auto}
-#out{flex:1;display:flex;flex-wrap:wrap;gap:8px 40px}
-#out div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;max-width:620px}
-#out strong{font:400 34px/1.1 Cardo,serif;color:var(--red);grid-row:span 2}
+/* Every Greek word takes two of the bar's columns, itself and its description, so that several words stand under one another. */
+#out{flex:1;display:grid;grid-template-columns:repeat(3,auto minmax(0,max-content));gap:8px 14px;justify-content:start}
+#out div{display:grid;grid-column:span 2;grid-template-columns:subgrid;row-gap:0;align-items:center;align-self:start}
+#out em,#out p{padding-inline-end:26px}
+#out>p{grid-column:1/-1}
+/* Never narrower than the word: it would lie over its description. */
+#out strong{font:400 34px/1.1 Cardo,serif;color:var(--red);grid-row:span 2;min-width:max-content}
 #out em{font:italic 19px/1.2 Cardo,serif}
 #out p{margin:0;font-size:16px;line-height:1.3}
-#out .m{grid-column:1/-1;margin-top:4px}
+#out .m{grid-column:2;margin-top:4px}
 #mean,#link{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
 #mean:hover,#link:hover{border-color:var(--red)}
 /* No box of its own: empty, it must not change the bar, and with display:none a screen reader could miss the first notice. */
 #unsaved{display:contents}
 #unsaved p{flex:1 0 100%;margin:0;font-size:16px;line-height:1.3;color:var(--red)}
 #info:has(#unsaved p){flex-wrap:wrap}
-@media(max-width:680px){#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:27px}#mean,#link{padding:0 12px}
+@media(max-width:1120px){#out{grid-template-columns:repeat(2,auto minmax(0,max-content))}}
+/* The buttons go under the words, which need the whole width. */
+@media(max-width:900px){#info:has(#out div){flex-wrap:wrap}#out:has(div){flex-basis:100%}#out em,#out p{padding-inline-end:12px}}
+@media(max-width:680px){#out{grid-template-columns:auto minmax(0,max-content)}#out em,#out p{padding-inline-end:0}
+#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:clamp(18px,6vw,27px)}#mean,#link{padding:0 12px}
 /* A hint can name many words: with their parsing the bar would fill half of a phone. */
-#info.brief #out{gap:4px 18px}#info.brief #out div{display:block}#info.brief #out strong{font-size:21px;margin-inline-end:6px}#info.brief #out em{font-size:16px}#info.brief #out p:not(.m){display:none}
+#info.brief #out{display:flex;flex-wrap:wrap;flex-basis:0;gap:4px 18px}#info.brief #out div{display:block}#info.brief #out strong{font-size:21px;margin-inline-end:6px}#info.brief #out em{font-size:16px}#info.brief #out p:not(.m){display:none}
 #info:has(#link:not([hidden])){flex-wrap:wrap}#info:has(#link:not([hidden])) #out{flex-basis:100%}}
 </style>
 <footer>
@@ -127,6 +137,21 @@ footer a:hover{text-decoration-color:var(--red)}
 <h3>Lighter italics</h3><p>Words with no counterpart in this Greek text.</p>
 <h3>Your translation</h3><p>Saved only in this browser.</p></section>
 </footer>
+<style>
+dialog{width:min(480px,calc(100vw - 32px));border:1px solid var(--line);border-radius:4px;background:var(--a);color:var(--ink);padding:26px 28px 22px;box-shadow:0 12px 44px #5a3a1459}
+dialog::backdrop{background:#2f211780}
+dialog h2{margin:0 0 8px;font:400 27px/1.2 Cardo,Georgia,serif}
+dialog p{margin:0 0 14px;line-height:1.45}
+dialog .s{color:var(--soft)}
+dialog dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0 0 18px;padding:12px 0;border-block:1px solid var(--line)}
+dialog dt{color:var(--soft)}dialog dd{margin:0}
+dialog .b{display:flex;flex-wrap:wrap;gap:10px}
+dialog .b button{min-height:44px;padding:0 18px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
+dialog .b button:hover{border-color:var(--red)}
+dialog .b .main{background:var(--red);border-color:var(--red);color:#fbf4e3}
+dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+</style>
+<dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
 <aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="link" hidden></button><button id="mean"></button></aside>
 <script>
 {
@@ -1075,12 +1100,14 @@ function sound(c,text){
 }
 // Every chapter opened since the page was loaded. text and eyes: the verses whose translation, or whose eye, was changed here
 // and is not saved yet. They are apart, because opening a verse must not count as emptying a text that could not be read.
-const held={};
+// read: the storage could be read at least once, so nothing in the record is unknown here.
+const held={},fresh=(c,text)=>({...sound(c,text),text:new Set(),eyes:new Set()}),unsaved=h=>h.text.size+h.eyes.size>0;
 // Takes over from the storage every verse not changed here: another tab may have saved newer text, or the storage may have been out
 // of reach before. Without a record, or without the storage, the chapter stays as it is held. Returns whether the storage could be read.
 function sync(c){
-  const h=held[c]||={...sound(c),text:new Set(),eyes:new Set()};
+  const h=held[c]||=fresh(c);
   let text;try{text=localStorage.getItem(key(c))}catch(e){return false}
+  h.read=true;
   if(text===null)return true;
   // Links are joined by a space, because a comma stands inside a link too: '4,5' and '6' must differ from '4' and '5,6'.
   const o=sound(c,text),news=J[c].map((_,v)=>v).filter(v=>
@@ -1113,8 +1140,7 @@ function carry(a,b,links){
 }
 // Saves every chapter with unsaved changes, not only the open one, so a storage that works again gets all that it missed.
 // What cannot be read is not written over: the record may hold text that this page has never seen.
-function save(){
-  const unsaved=h=>h.text.size+h.eyes.size>0;
+function store(){
   for(const c in held){
     const h=held[c];
     if(unsaved(h)&&sync(c))try{
@@ -1122,9 +1148,11 @@ function save(){
       h.text.clear();h.eyes.clear();
     }catch(e){}
   }
-  // The chapters are named, because "Copy my translation" copies only the open one.
+}
+function notice(){
+  // The chapters are named, because the unsaved work need not be in the open one.
   const n=$('unsaved'),names=Object.keys(held).filter(c=>unsaved(held[c])).map(c=>+c+1).join(', ');
-  const t=names&&`Not saved: John ${names}. This browser cannot store your work. Copy it before you close the page.`;
+  const t=names&&`Not saved: John ${names}. This browser cannot store your work. Save it to a file before you close the page.`;
   // Written only when it changes, because a screen reader reads it out each time.
   if(t===n.textContent)return;
   const top=()=>$('info').getBoundingClientRect().top,was=top(),a=document.activeElement;
@@ -1132,6 +1160,7 @@ function save(){
   // The bar has grown: the field in use moves up by as much as the notice has just covered, and no more.
   if(a.dataset.m)scrollBy(0,Math.max(0,Math.min(was-top(),a.getBoundingClientRect().bottom-top())));
 }
+const save=()=>{store();notice()};
 // Texts of the data are put into the page as HTML; without this a "<" in them would be read as a tag.
 const esc=t=>t.replace(/[&<]/g,c=>`&#${c.charCodeAt()};`);
 // A word with no Greek number (empty ids) has no counterpart in this Greek text.
@@ -1315,6 +1344,165 @@ addEventListener('hashchange',place);
 addEventListener('storage',e=>{if(e.key===key(C))sync(C)});
 $('ch').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(C-1);$('next').onclick=()=>go(C+1);
 place();
+// The whole translation in a file (ADR 0007): saved, shared, and opened in place of the one here.
+const D=$('dlg'),CANCEL='<button class="off" data-b="x">Cancel</button>';
+// Reading a file, sharing and saving take time. turn grows with every step and every chosen file, so what ends late can tell that
+// the reader has moved on or left, and does nothing. Coming back is a new step.
+let turn=0;
+const live=t=>t===turn&&D.open;
+// One dialog for every step. on: what each button does, by its data-b; "x" closes. Texts of a file never get into the HTML.
+function step(title,html,buttons,on={}){
+  turn++;
+  D.innerHTML=`<h2 id="dlgt">${title}</h2><div id="dlgd">${html}</div><div class="b">${buttons}</div>`;
+  // Buttons whose work is not finished: a second click must not open a second window.
+  const busy=new Set();
+  D.onclick=async e=>{
+    // The second click of a double click would answer a question that nobody has read yet.
+    const b=e.detail<2&&e.target.closest('button')?.dataset.b;
+    if(b==='x')D.close();else if(b&&!busy.has(b)){busy.add(b);await on[b]();busy.delete(b)}
+  };
+  if(!D.open)D.showModal();
+  D.querySelector('.main').focus();
+}
+// All chapters with text, and the numbers of those that could never be read. Such a chapter is named even if something was typed
+// in it since: the new text is in the file, but what the record holds is not. stale: some chapter could not be read just now.
+function work(){
+  const chapters={},missing=[];let stale=false;
+  J.forEach((_,c)=>{
+    if(!sync(c))stale=true;
+    const h=held[c];
+    if(h.mine.some(t=>t.trim()))chapters[c+1]={mine:h.mine,links:h.links};
+    if(!h.read)missing.push(c+1);
+  });
+  return{chapters,missing,stale};
+}
+const verses=chapters=>Object.values(chapters).flatMap(o=>o.mine).filter(t=>t.trim()).length;
+function amount(chapters){
+  const many=(n,what)=>`${n} ${what}${n===1?'':'s'}`,v=verses(chapters);
+  return v?`${many(Object.values(chapters).filter(o=>verses([o])).length,'chapter')}, ${many(v,'verse')}`:'nothing yet';
+}
+// Opened verses and the language stay out: a file from someone else must not uncover a translation or switch the page.
+// JSON in a .txt, because messengers and phones take text files more readily. The Swedish date is YYYY-MM-DD in local time.
+const file=chapters=>new File([JSON.stringify({format:'tripla',version:1,saved:new Date().toISOString(),chapters},null,2)],
+  `tripla-john-${new Date().toLocaleDateString('sv')}.txt`,{type:'text/plain'});
+// Saves a copy of these chapters. Where the browser has a "Save as" window, the reader picks the place and the page learns that the
+// file is there: sure. Elsewhere, and when the window or the writing fails, it is a download, which the page cannot follow.
+// Returns nothing if the reader closed the window. The copy is made before the first wait, because the lists change in place.
+async function keep(chapters){
+  const f=file(chapters);let place;
+  if(window.showSaveFilePicker)try{
+    place=await showSaveFilePicker({suggestedName:f.name,types:[{accept:{'text/plain':['.txt']}}]});
+    await f.stream().pipeTo(await place.createWritable());
+    return{name:place.name,sure:true};
+  // Once a place is chosen, an AbortError comes from the browser and not from the reader.
+  }catch(e){if(!place&&e.name==='AbortError')return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+  // The browser may still be reading it, and nothing tells the page when it has finished.
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return{name:f.name};
+}
+// Emptied first: a browser says nothing when the same file is chosen again.
+const choose=()=>{$('file').value='';$('file').click()};
+function menu(note){
+  const{chapters,missing}=work(),any=verses(chapters)>0;
+  step('My work',`<p>Your translation and its links: ${amount(chapters)}.</p>`
+    +'<p class="s">It is kept only in this browser. A file is your copy: keep it, move it to another device, or send it to your teacher.</p>'
+    // With no storage at all, a list of every chapter would name those written here too, which are in the file.
+    +(missing.length===J.length?'<p>Nothing that this browser may have kept earlier could be read. The file holds only what was written since this page was opened.</p>'
+      :missing.length?`<p>John ${missing.join(', ')} could not be read and ${missing.length===1?'is':'are'} not in the file.</p>`:'')
+    +(note?`<p role="status"><b>${note}</b></p>`:''),
+    (any?`<button class="main" data-b="save">Save to file</button>${navigator.canShare?.({files:[file(chapters)]})?'<button data-b="share">Share</button>':''}`:'')
+    +`<button data-b="open"${any?'':' class="main"'}>Open from file</button><button class="off" data-b="x">Close</button>`,{
+    save:async()=>{
+      const t=turn,kept=await keep(work().chapters);
+      if(kept&&live(t))menu(kept.sure?`Saved: ${esc(kept.name)}.`:`Saving ${kept.name}. Look for it in your downloads.`);
+    },
+    // An AbortError means that the reader has closed the share window.
+    share:()=>{
+      const t=turn;
+      return navigator.share({files:[file(work().chapters)]}).catch(e=>{
+        if(e.name!=='AbortError'&&live(t))menu('Sharing did not work here. Save to a file and attach it to a message.')});
+    },
+    open:choose});
+}
+// The chapters of a file and its date, or an error if anything in it is wrong. Stricter than sound(): a record is the only copy, so
+// whatever can be is used, but a file that is damaged in one place must not replace good work with the rest.
+function parse(text){
+  const{format,version,saved,chapters}=JSON.parse(text),all=Object.entries(chapters);
+  const lists=(x,most,ok)=>Array.isArray(x)&&x.length<=most&&x.every(ok);
+  const link=(g,gr)=>g===''||g.split(',').every(n=>String(+n)===n&&gr[n-1]);
+  if(format!=='tripla'||version!==1||!all.length||!all.every(([n,o])=>{
+    const t=String(+n)===n&&J[n-1];
+    return t&&lists(o.mine,t.length,x=>typeof x==='string')
+      &&lists(o.links,t.length,()=>true)&&o.links.every((x,v)=>lists(x,Infinity,g=>link(g,t[v].gr)));
+  }))throw Error('not a Tripla file');
+  // Only a date as this page writes it: Date would read null or "5" as a year too.
+  const day=new Date(saved);
+  return{chapters,when:day.toJSON()===saved?day.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''};
+}
+// Puts these chapters in place of the whole translation, or changes nothing. They are held as if every verse had just been changed
+// here, and stored like any other change. All chapters get a record, the empty ones too: a tab takes a missing record for a loss
+// and would write its old text again. Returns whether it was done.
+function replace(chapters){
+  const mark=h=>{h.mine.forEach((_,v)=>{h.text.add(v);h.eyes.add(v)});return h},all=J.map((_,c)=>c),was={};
+  // What cannot be read could not be put back either.
+  let old;try{old=all.map(c=>localStorage.getItem(key(c)))}catch(e){return false}
+  for(const c of all){sync(c);was[c]=held[c];held[c]=mark(fresh(c,JSON.stringify({...chapters[c+1],open:[]})))}
+  store();
+  const written=all.filter(c=>!unsaved(held[c])),done=written.length===all.length;
+  if(done){load(C);draw()}
+  else{
+    Object.assign(held,was);
+    // All new records go before the first old one returns: a full storage has no room for both. What the storage no longer takes stays
+    // in memory as unsaved. A chapter that had no record keeps an empty one: another tab may have read the new record in between, and
+    // only a record, not a missing one, makes it let go of that text.
+    const back=(c,put)=>{try{put()}catch(e){mark(held[c])}};
+    for(const c of written)back(c,()=>localStorage.removeItem(key(c)));
+    for(const c of written.filter(c=>old[c]!==null))back(c,()=>localStorage.setItem(key(c),old[c]));
+    for(const c of written.filter(c=>old[c]===null))back(c,()=>localStorage.setItem(key(c),'{}'));
+  }
+  notice();
+  return done;
+}
+// stale: a chapter could not be read when the reader answered. Another tab may have saved something there that nobody was asked about,
+// so nothing is replaced, even if an older text of it is held here and it can be read a moment later.
+function finish({chapters},{stale}){
+  if(!stale&&replace(chapters))step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>`,'<button class="main" data-b="x">Done</button>');
+  else step('The file could not be opened','<p>This browser cannot store it. Nothing was changed.</p>','<button class="main" data-b="x">Close</button>');
+}
+// Asks before work is replaced. Nothing is merged: the saved file is the way back.
+function offer(f){
+  const here=work();
+  if(!verses(here.chapters)){finish(f,here);return}
+  // A file replaces only the work that the reader was asked about, or has a copy of. That work is kept as text, because the lists change
+  // in place. If it is another by now, from another tab or a storage that can be read again, the question comes back.
+  const open=known=>{const now=work();if(now.stale||JSON.stringify(now)===known)finish(f,now);else offer(f)},asked=JSON.stringify(here);
+  step('Save your current work first?',`<p>Opening the file replaces your whole translation in this browser.</p><dl><dt>Now here</dt><dd>${amount(here.chapters)}</dd><dt>In the file</dt><dd>${amount(f.chapters)}${f.when&&', saved '+f.when}</dd></dl>`,
+    `<button class="main" data-b="save">Save and open</button><button data-b="skip">Open without saving</button>${CANCEL}`,{
+    skip:()=>open(asked),
+    save:async()=>{
+      const t=turn,now=work(),copy=JSON.stringify(now),kept=await keep(now.chapters);
+      if(!kept||!live(t))return;
+      if(kept.sure){open(copy);return}
+      step('Is the file saved?',`<p>Check that <b>${kept.name}</b> is in your downloads. The page cannot see that for you.</p>`,
+        `<button class="main" data-b="go">It is there, open the other file</button>${CANCEL}`,{go:()=>open(copy)});
+      // Not the main button: an Enter held down since the last step would answer for the reader.
+      D.querySelector('.off').focus();
+    }});
+}
+$('file').onchange=async e=>{
+  const chosen=e.target.files[0];if(!chosen)return;
+  const t=++turn;
+  // Not text(), which puts a sign for "unknown" in place of every letter of another encoding and reports nothing.
+  let f;try{f=parse(new TextDecoder('utf-8',{fatal:true}).decode(await chosen.arrayBuffer()))}catch(e){}
+  if(!live(t))return;
+  if(f)offer(f);
+  else step('This file cannot be opened','<p>It is not a Tripla file, or it is damaged. Nothing was changed.</p>',
+    `<button class="main" data-b="open">Choose another file</button>${CANCEL}`,{open:choose});
+};
+// The dialog gives the focus back to where it was, and Safari does not move it to a clicked button.
+$('work').onclick=()=>{$('work').focus();menu()};
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});
 document.fonts?.ready.then(()=>{document.querySelectorAll('textarea').forEach(grow);net()});
 }

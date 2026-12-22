@@ -336,7 +336,8 @@ def test_an_older_record_does_not_replace_work_that_could_not_be_saved(reader, c
 
 # Stands before the storage and fails as window.fault says: "getItem", "setItem", "both", or
 # null for not at all. A page opens with the first fault; the empty page for seeding has none.
-# With window.failing = [method, n] only the n-th call of that method fails.
+# With window.failing = [method, n] only the n-th call of that method fails, and with
+# [method, n, true] every call from the n-th on.
 FAULTY = """window.fault = location.href.endsWith('empty.html') ? null : FAULT;
 window.calls = {getItem: 0, setItem: 0};
 window.failing = location.href.endsWith('empty.html') ? [] : NTH;
@@ -345,7 +346,8 @@ for (const name of ['getItem', 'setItem']) {
   Storage.prototype[name] = function (...args) {
     const now = ++window.calls[name];
     if ([name, 'both'].includes(window.fault)
-        || (window.failing[0] === name && window.failing[1] === now)) {
+        || (window.failing[0] === name
+          && (window.failing[1] === now || (window.failing[2] && window.failing[1] < now)))) {
       throw new DOMException('out of order', 'QuotaExceededError');
     }
     return real.apply(this, args);
@@ -368,7 +370,7 @@ def expect_notice(r, *chapters):
         names = ", ".join(map(str, chapters))
         expect(notice).to_have_text(
             f"Not saved: John {names}. This browser cannot store your work. "
-            "Copy it before you close the page."
+            "Save it to a file before you close the page."
         )
         expect(notice).to_be_visible()
     else:

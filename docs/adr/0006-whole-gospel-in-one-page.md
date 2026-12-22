@@ -29,7 +29,7 @@ The address names the place: `#6` is a chapter, `#6:44` a verse. Back, forward a
 
 - The storage could not be read when the chapter opened, and works later. The text in the record and the text typed since both stay; in a verse that has both, the typed one wins, even if it was typed and deleted again. If the record cannot be read, it is not written over.
 - Another tab has saved newer text. It is shown and kept.
-- A save has failed. The change stays in memory and is tried again with every later save, in whatever chapter. Until then the bar names the chapters: "Not saved: John 6, 7. This browser cannot store your work. Copy it before you close the page." They are named because the copy button copies only the open chapter.
+- A save has failed. The change stays in memory and is tried again with every later save, in whatever chapter. Until then the bar names the chapters: "Not saved: John 6, 7. This browser cannot store your work. Save it to a file before you close the page." They are named because the unsaved work need not be in the open chapter.
 
 Text and opened verses are remembered apart. Otherwise opening a verse whose text could not be read would save it as empty.
 
