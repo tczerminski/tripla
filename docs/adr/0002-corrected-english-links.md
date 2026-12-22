@@ -1,0 +1,30 @@
+# 0002. Published English links, converted and corrected
+
+Status: accepted
+Date: 2026-12-22
+
+## Context
+
+The links between the Greek and the Berean Standard Bible (BSB) are published by Clear Bible under CC BY 4.0. They number the words of the SBL Greek New Testament, while the data uses Nestle 1904. The two editions differ in the number of words in 65 verses of John.
+
+Reading the links against the Greek showed that some are wrong at source. In 17:23 and 5:29 words point to the wrong Greek; 14:13 has no links at all. A learner who points at a word and is shown the wrong one learns something false.
+
+## Options
+
+1. **Use the links as published.** No work, and known errors stay.
+2. **Make all links again.** Full control, but good published work is thrown away and new mistakes come in.
+3. **Convert the numbers, and correct single verses in a separate file.**
+
+## Decision
+
+Option 3. `tools/john/align.py` matches the words of the two editions by lemma and order. A word without a match gets no link and is reported, never guessed.
+
+`data/john/links-en/corrections.tsv` replaces the links of a whole verse. The published file is not edited, so what was changed stays visible, and a later upstream version can be compared with it.
+
+A correction must differ from the published links; a test refuses useless rows. One construction gets one treatment in the whole Gospel, for example μή in a question is linked to the word that opens the question.
+
+## Consequences
+
+- The licence asks that changes be stated. `data/john/sources/README.md` does so.
+- In 1:8, 1:14, 1:15 and 1:18 the data differs from `index.html`, which still has the published links. A test allows these four verses and no others.
+- If upstream corrects its links, rows here become useless and the test names them.

@@ -30,3 +30,4 @@ The parsing codes are read from `func_morph`, not `form_morph`: the former separ
 - Only John is kept, and all text is in Unicode NFC.
 - `bsb-links.json` keeps only the `source` and `target` of each record.
 - `ubg.tsv` has the columns `chapter`, `verse` and `text`. The words and punctuation are unchanged, as the licence requires.
+- `bsb-links.json` itself is not corrected. The chapters built from it differ from the published links: word numbers are converted from the SBLGNT to Nestle 1904, adjacent words with the same link are joined, and the links of the verses listed in `../links-en/corrections.tsv` are replaced. These changes are not by Biblica or Clear Bible.
