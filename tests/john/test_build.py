@@ -2,6 +2,8 @@ import io
 import json
 import re
 import shutil
+import subprocess
+import sys
 import unicodedata
 from collections import Counter
 from contextlib import redirect_stdout
@@ -890,28 +892,28 @@ def written(translation):
     )
 
 
-def corrected_prologue_verses(root):
-    if not (root / CORRECTIONS).exists():
-        return set()
-    _, *rows = (root / CORRECTIONS).read_text(encoding="utf-8").splitlines()
-    places = [row.split("\t")[:2] for row in rows]
-    return {int(verse) for chapter, verse in places if chapter == "1" and int(verse) <= 18}
-
-
 def test_the_prologue_equals_the_page(john):
-    root, verses = john
+    _, verses = john
     prologue = [verses[1, n] for n in range(1, 19)]
     built = [(w["text"], w["form"]) for v in prologue for w in v["greek"]]
     assert built == [(text, form) for text, form, _ in page_greek()]
-    assert [written(v["pl"]) for v in prologue] == page_links("pl")
-    # The page shows the English links as published, and in these four verses they are wrong
-    # at the source. The chapters have them corrected, while the page stays as it is. Any
-    # other difference would be a mistake here, or a change that nobody decided on.
-    corrected = corrected_prologue_verses(root)
-    assert corrected <= {8, 14, 15, 18}
-    for number, (v, shown) in enumerate(zip(prologue, page_links("en"), strict=True), 1):
-        if number not in corrected:
-            assert written(v["en"]) == shown, number
+    for key in ("pl", "en"):
+        assert [written(v[key]) for v in prologue] == page_links(key)
+
+
+def test_the_page_is_what_its_script_generates(tmp_path):
+    # An edit of its data by hand, or a correction without a rebuild, would make them differ.
+    page = ROOT / "index.html"
+    before = page.read_bytes(), page.stat().st_mtime_ns
+    # The script writes to the page beside its own folder, so it runs as a copy.
+    for folder in ("tools", "data"):
+        ignored = shutil.ignore_patterns("__pycache__")
+        shutil.copytree(ROOT / folder, tmp_path / folder, ignore=ignored)
+    shutil.copy(page, tmp_path)
+    script = [sys.executable, "-X", "utf8", str(tmp_path / "tools" / "build_data.py")]
+    subprocess.run(script, cwd=tmp_path, check=True, capture_output=True, timeout=60)
+    assert (page.read_bytes(), page.stat().st_mtime_ns) == before
+    assert (tmp_path / "index.html").read_bytes() == before[0]
 
 
 @pytest.mark.skipif(

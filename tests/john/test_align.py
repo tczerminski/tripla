@@ -297,11 +297,23 @@ def assert_sound(verses, bsb, nestle_size):
             assert all(1 <= n <= nestle_size[verse] for n in segment.greek), (verse, segment)
 
 
-def test_the_first_eighteen_verses_equal_the_page(john):
+def committed_corrections():
+    """The hand-written links of BSB as text, by chapter and verse."""
+    _, *rows = (ROOT / CORRECTIONS).read_text(encoding="utf-8").splitlines()
+    cells = [row.split("\t") for row in rows]
+    corrections = {(int(chapter), int(verse)): text for chapter, verse, text in cells}
+    assert len(corrections) == len(rows) > 0
+    return corrections
+
+
+def test_the_first_verses_equal_the_page_where_nothing_is_corrected(john):
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     expected = [json.loads(text) for text in re.findall(r'^en:(".*")\}', page, re.MULTILINE)]
     assert len(expected) == 18
-    assert [shown(john[1, verse]) for verse in range(1, 19)] == expected
+    # The page has the corrected links; this is about the conversion of the published ones.
+    kept = {n: text for n, text in enumerate(expected, 1) if (1, n) not in committed_corrections()}
+    assert len(kept) >= 14
+    assert {n: shown(john[1, n]) for n in kept} == kept
 
 
 def test_every_verse_keeps_its_text_and_has_ordered_numbers_of_nestle(john, bsb, nestle_size):
@@ -322,12 +334,7 @@ def links_by_word(segments):
 
 @pytest.mark.skipif(not (ROOT / CORRECTIONS).exists(), reason="no corrections are written yet")
 def test_every_committed_correction_is_read_in_order_and_changes_a_link(john):
-    _, *rows = (ROOT / CORRECTIONS).read_text(encoding="utf-8").splitlines()
-    corrections = {}
-    for row in rows:
-        chapter, verse, text = row.split("\t")
-        corrections[int(chapter), int(verse)] = text
-    assert len(corrections) == len(rows) > 0
+    corrections = committed_corrections()
     assert list(corrections) == sorted(corrections)
     for verse, text in corrections.items():
         assert shown(links(ROOT, *verse)) == text, verse
