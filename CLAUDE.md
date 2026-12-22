@@ -15,6 +15,13 @@ A working mockup in a single file, `index.html`: plain HTML, CSS and JS, with no
 - Own words are linked to Greek ones with the "Link" button on the bottom bar. The app does not mark unlinked Greek words.
 - The whole translation is hidden by default; the eye icon shows and hides each verse. Word meanings are turned on separately and are hidden again every time the page opens. The app must not give hints before the author's own attempt.
 
+## The whole Gospel
+The current step is the Gospel of John as data in `data/john/`, one JSON file per chapter; chapter 1 comes first.
+- `python3 tools/john/build.py` writes the JSON. Never edit the JSON or `sources/` by hand; correct `links-pl/`, `links-en/corrections.tsv`, `hints/`, `meanings.tsv` and `topics.txt`.
+- A hint points at a difficulty and never translates the verse. `checked` is set only after a teacher's review.
+- Content is judged by measured language-model judges, not by the tests. Decisions are in `docs/adr/`, terms in `docs/glossary.md`, surprises in `docs/gotchas.md`.
+- Tests: `uv run --no-project --with pytest --with pytest-cov --with hypothesis pytest`, with 100% branch coverage of `tools/john/`.
+
 ## Data and licences
 | File in `data/` | Source | Licence |
 |---|---|---|
@@ -39,7 +46,8 @@ At a new address the storage will be empty: the translation is carried over with
 
 ## Next
 1. The teacher's corrections to the UBG links.
-2. Only once the reader is in regular use: more chapters, separate data files per chapter, an own domain (e.g. Astro on Cloudflare).
+2. Chapters 2-21 of John as data.
+3. A new reader in Go, templ and htmx that uses these files; later a space shared by student and teacher. Tripla stays free of charge.
    The Septuagint later: its numbering differs, and in places so does its text.
 
 This is a side project with limited time. Suggest small steps.

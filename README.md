@@ -23,9 +23,19 @@ python3 tools/build_data.py
 
 The script lists the Greek words that have no counterpart in a translation. Those lines are expected.
 
+## The whole Gospel as data
+
+`data/john/` is being filled with the whole Gospel of John for a later version of the reader: one JSON file per chapter, with the Greek, its parsing and meanings, both translations with word links, and short hints on what to notice in a verse and what to beware of. Chapter 1 is ready; the page does not use these files yet.
+
+```sh
+python3 tools/john/build.py
+```
+
+The JSON is generated. Corrections go into the tables beside it: `links-pl/`, `links-en/corrections.tsv`, `hints/`, `meanings.tsv` and `topics.txt`. See the [glossary](docs/glossary.md), the [gotchas](docs/gotchas.md) and the [decisions](docs/adr).
+
 ## Accuracy
 
-The links between the Greek and the Polish text, the word meanings and the notes were prepared by Claude, an AI model, and no teacher has checked them yet. Corrections are welcome.
+The links between the Greek and the Polish text, the word meanings, the notes and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links in `data/john/`. Corrections are welcome.
 
 ## Sources and licences
 
@@ -36,7 +46,7 @@ The code is under the [MIT licence](LICENSE). It does not cover the Bible texts 
 | [Nestle 1904](https://github.com/biblicalhumanities/Nestle1904), morphology by Ulrik Sandborg-Petersen, based on the work of Maurice A. Robinson | Greek text and parsing | text in the public domain, morphology [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Uwspółcześniona Biblia Gdańska, © 2018 [Fundacja Wrota Nadziei](https://wrotanadziei.org/), from [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) | Polish translation, text unchanged | [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/) |
 | [Berean Standard Bible](https://berean.bible/) | English translation | public domain |
-| [Bible Word Alignments](https://github.com/Clear-Bible/Alignments), © 2022 Clear Bible, Inc. | links between the Greek and the English text, adjacent words merged | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Bible Word Alignments](https://github.com/Clear-Bible/Alignments), © 2022 Clear Bible, Inc. | links between the Greek and the English text, adjacent words merged; in `data/john/` some verses are corrected | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | SBL Greek New Testament, © 2010 Society of Biblical Literature and Logos Bible Software, from the same repository | matching the alignment's word numbers to the Nestle 1904 text | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 The alignment data asks to be credited as: MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/.
