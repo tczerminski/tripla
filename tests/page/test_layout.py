@@ -47,6 +47,82 @@ def test_a_verse_is_in_three_columns_or_on_a_phone_in_three_rows(reader, width):
         assert greek["x"] <= 1 and own["x"] + own["width"] >= width - 20
 
 
+# The header: the title between its arrows, and two buttons. At 1040 px it still has two rows.
+
+HEADER = [375, 800, 1040, 1041, 1440, 1920]
+ARROWS = {1: ["Next chapter"], 6: ["Previous chapter", "Next chapter"], 21: ["Previous chapter"]}
+
+
+def middle(box):
+    return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+
+@pytest.mark.parametrize("width", HEADER)
+def test_the_title_stands_between_its_arrows_in_the_middle_of_the_page(reader, width):
+    r = reader(width=width, height=800)
+    titles = []
+    for chapter, arrows in ARROWS.items():
+        r.open(f"#{chapter}")
+        r.expect_chapter(chapter)
+        title = r.box(r.page.get_by_role("heading", level=1))
+        titles.append(title)
+        x, y = middle(title)
+        assert abs(x - r.page.evaluate("document.documentElement.clientWidth") / 2) < 1
+        for name in ("Previous chapter", "Next chapter"):
+            if name not in arrows:
+                expect(r.button(name)).to_have_count(0)
+                continue
+            arrow = r.box(r.button(name))
+            assert abs(middle(arrow)[1] - y) < 1
+            # Beside the title, and not at the edge of the window.
+            if name == "Previous chapter":
+                gap = title["x"] - (arrow["x"] + arrow["width"])
+            else:
+                gap = arrow["x"] - (title["x"] + title["width"])
+            assert 0 <= gap <= 12
+    # Where an arrow is missing, its place stays empty.
+    for side in ("x", "y", "width"):
+        assert max(t[side] for t in titles) - min(t[side] for t in titles) < 1
+
+
+@pytest.mark.parametrize("width", HEADER)
+@pytest.mark.parametrize("chapter", ARROWS)
+def test_the_buttons_are_at_the_right_or_in_a_row_under_the_title(reader, width, chapter):
+    r = reader(width=width, height=800).open(f"#{chapter}")
+    title = r.box(r.page.get_by_role("heading", level=1))
+    show, copy = (r.box(r.button(f"{name} translation")) for name in ("Show", "Copy my"))
+    right = copy["x"] + copy["width"]
+    window = r.page.evaluate("document.documentElement.clientWidth")
+    assert show["x"] + show["width"] <= copy["x"]
+    assert abs(middle(show)[1] - middle(copy)[1]) < 1
+    if width <= 1040:
+        assert show["y"] >= title["y"] + title["height"] - 1
+        assert abs((show["x"] + right) / 2 - window / 2) < 1
+    else:
+        assert abs(middle(show)[1] - middle(title)[1]) < 1
+        # The header ends with the margin that the columns have, at most 44 px.
+        assert 0 <= window - right <= 44
+        if chapter != 21:
+            arrow = r.box(r.button("Next chapter"))
+            assert arrow["x"] + arrow["width"] <= show["x"]
+    assert r.page.evaluate(OUTSIDE) == []
+    assert r.page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+@pytest.mark.parametrize("width", [375, 800, 1440, 1920])
+@pytest.mark.parametrize("chapter", ARROWS)
+def test_tab_goes_through_the_header_as_it_is_seen(reader, width, chapter):
+    r = reader(width=width, height=800).open(f"#{chapter}")
+    names = ["Previous chapter", "Chapter", "Next chapter"]
+    names = [name for name in names if name == "Chapter" or name in ARROWS[chapter]]
+    names += ["Show translation", "Copy my translation"]
+    reached = []
+    for _ in names:
+        r.page.keyboard.press("Tab")
+        reached.append(r.in_focus())
+    assert reached == names
+
+
 # Texts of the data that look like code
 
 MARKUP = "<b>x<b> &amp; \"q\" 'q' `${1}` \\n <!--<script> </script><img src=y onerror=boom()>"
