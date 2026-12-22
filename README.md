@@ -25,7 +25,7 @@ The script lists the Greek words that have no counterpart in a translation. Thos
 
 ## The whole Gospel as data
 
-`data/john/` is being filled with the whole Gospel of John for a later version of the reader: one JSON file per chapter, with the Greek, its parsing and meanings, both translations with word links, and short hints on what to notice in a verse and what to beware of. Chapter 1 is ready; the page does not use these files yet.
+`data/john/` holds the whole Gospel of John for a later version of the reader: one JSON file per chapter, with the Greek, its parsing and meanings, both translations with word links, and short hints on what to notice in a verse and what to beware of. The page does not use these files yet.
 
 ```sh
 python3 tools/john/build.py

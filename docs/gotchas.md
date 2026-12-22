@@ -7,6 +7,8 @@ Behaviour that is correct but surprising.
 - **UBG follows another Greek text**, close to the Textus Receptus. Polish words without a link are often right: their Greek is not in Nestle 1904 (1:27, 1:28, 1:42).
 - **One meaning line per lemma.** διά shows "through, because of" in every verse; the case decides. A hint has to help where that misleads.
 - **`form` can repeat a doubtful tag of the source.** In 1:12 τέκνα is tagged nominative, though beside γενέσθαι it is better taken as accusative. The hint there says so.
+- **Some words show another tag than the source.** `tools/john/build.py` corrects a lemma everywhere (`CORRECTED`) or one word in one verse (`CORRECTED_AT`); see ADR 0004.
+- **εὐθέως and εὐθύς are two lemmas** with one meaning. The source files both under εὐθέως; 13:30, 13:32 and 19:34 are corrected.
 - **Parsing comes from `func_morph`, not `form_morph`.** Only the former separates middle from passive by meaning.
 
 ## Building
