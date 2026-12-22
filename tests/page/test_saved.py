@@ -325,6 +325,60 @@ def test_a_blocked_storage_does_not_stop_the_page(reader, reason):
     r.expect_chapter(2, 25)
 
 
+def work_in_a_chapter(r):
+    r.field(2).fill("nowy wers")
+    r.link(2, 1, 2)
+    r.button("Show verse 2").click()
+
+
+def assert_the_work_is_there(r):
+    assert r.fields()[1] == "nowy wers"
+    assert r.linked(2, 2) == {1: ["wers"]}
+    assert 2 in r.shown_verses()
+
+
+@pytest.mark.parametrize("reason", BLOCKED)
+def test_work_that_cannot_be_saved_survives_a_change_of_chapter(reader, reason):
+    r = reader(script=BLOCKED[reason]).open()
+    work_in_a_chapter(r)
+    r.go("#6")
+    r.expect_chapter(6, 71)
+    # What is held for one chapter must not turn up in another.
+    assert set(r.fields()) == {""}
+    assert r.shown_verses() == []
+    work_in_a_chapter(r)
+    r.field(3).fill("tylko szósty")
+    r.go("#1")
+    r.expect_chapter(1, 51)
+    assert_the_work_is_there(r)
+    assert r.fields()[2] == ""
+    r.page.go_back()
+    r.expect_chapter(6, 71)
+    assert_the_work_is_there(r)
+    assert r.fields()[2] == "tylko szósty"
+
+
+@pytest.mark.parametrize("chapter", [1, 6])
+@pytest.mark.parametrize("reason", BLOCKED)
+def test_an_older_record_does_not_replace_work_that_could_not_be_saved(reader, chapter, reason):
+    # The storage fails after the page was opened, so it still holds the text from before.
+    key = FIRST if chapter == 1 else f"{FIRST}-{chapter}"
+    record = {"open": [0], "mine": ["dawny", "dawny wers"], "links": [["1"], ["3", "4"]]}
+    r = reader().seed({key: record}).open(f"#{chapter}")
+    assert r.fields()[:2] == ["dawny", "dawny wers"]
+    r.page.evaluate(f"() => {{ {BLOCKED[reason]} }}")
+    r.field(2).fill("")
+    work_in_a_chapter(r)
+    r.go("#7")
+    r.expect_chapter(7)
+    r.go(f"#{chapter}")
+    r.expect_chapter(chapter)
+    assert_the_work_is_there(r)
+    assert r.fields()[0] == "dawny"
+    assert r.linked(1, 1) == {1: ["dawny"]}
+    assert r.shown_verses() == [1, 2]
+
+
 JUNK = st.sampled_from(
     [None, True, 0, 5, -1, 1e308, 0.5, "", "4,5", "x", "99", "pl", "en", "de", "__proto__", [], {}]
 )

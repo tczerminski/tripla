@@ -190,6 +190,23 @@ def test_the_bar_is_brief_for_a_hint_on_a_phone(linked, verse, width, form_shown
     expect(form).to_be_visible()
 
 
+def test_the_bar_shows_the_meanings_of_a_hint_on_a_phone_when_they_are_on(linked, verse):
+    r = linked(width=375, height=800)
+    words = [verse["greek"][n - 1] for n in verse["hints"][0]["words"]]
+    r.hint(44).click()
+    r.rest()
+    meanings = r.bar.locator("b")
+    expect(meanings).to_have_count(0)
+    r.button("Show meaning").click()
+    assert meanings.all_text_contents() == [word["meaning"] for word in words]
+    for n, word in enumerate(words):
+        expect(meanings.nth(n)).to_be_visible()
+        # The form stays out, as it does without the meanings.
+        expect(r.bar.get_by_text(word["form"], exact=True).first).not_to_be_visible()
+    r.button("Hide meaning").click()
+    expect(meanings).to_have_count(0)
+
+
 # The bar at the bottom grows with the number of words it lists. Below are the verses whose
 # hints name the most, each with the hint that does.
 
