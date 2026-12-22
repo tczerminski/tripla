@@ -32,13 +32,9 @@ def test_all_work_is_there_when_the_page_opens_again(reader):
         14: "Słowo stało się ciałem — „i zamieszkało” wśród nas\ni widzieliśmy",
         51: "Zobaczycie niebo otwarte",
     }
-    links = {1: ["Na"], 2: ["początku"], 5: ["Słowo", "Słowo"]}
     r = reader().open()
     for verse, text in texts.items():
         r.field(verse).fill(text)
-    r.link(1, 1, 1)
-    r.link(1, 2, 2)
-    r.link(1, 5, 4, 6)
     for verse in (1, 14):
         r.button(f"Show verse {verse}").click()
     r.button("English").click()
@@ -48,8 +44,6 @@ def test_all_work_is_there_when_the_page_opens_again(reader):
     r.open()
     r.expect_chapter(1, 51)
     assert r.fields() == [texts.get(v, "") for v in range(1, 52)]
-    assert r.linked(1, 17) == links
-    assert r.linked(14, 23) == {}
     assert r.shown_verses() == [1, 14]
     assert pressed(r) == ["English"]
     # They would answer before the reader's own attempt, so they are hidden on every load.
@@ -80,6 +74,7 @@ def test_a_record_of_the_page_of_1_1_18_is_neither_used_nor_changed(reader):
 
 
 def test_opening_reading_and_changing_the_chapter_write_nothing(reader):
+    # Not even to drop the links that an older page has left in the record.
     record = {"open": [0], "mine": ["Potem"], "links": [["1"]]}
     r = reader().seed({key(6): record})
     before = r.storage()
@@ -101,6 +96,7 @@ def test_opening_reading_and_changing_the_chapter_write_nothing(reader):
 
 @pytest.mark.parametrize("chapter", [1, 2, 11, 21])
 def test_an_edit_writes_only_the_record_of_its_chapter(reader, chapter):
+    # As an older page wrote them, with links: the other records keep even those.
     numbers = (1, 2, 11, 21)
     records = {
         key(n): {"open": [n], "mine": [f"rozdział {n}"], "links": [["1", ""]]} for n in numbers
@@ -112,7 +108,6 @@ def test_an_edit_writes_only_the_record_of_its_chapter(reader, chapter):
     assert r.fields()[:2] == [f"rozdział {chapter}", ""]
     assert r.shown_verses() == [chapter + 1]
     r.field(2).fill("nowy wers")
-    r.link(2, 1, 2)
     r.button("Show verse 1").click()
     after = r.storage()
     others = set(before) - {key(chapter)}
@@ -120,12 +115,10 @@ def test_an_edit_writes_only_the_record_of_its_chapter(reader, chapter):
     assert set(after) - set(before) <= {LANGUAGE}
     record = r.record(chapter)
     assert record["mine"][:3] == [f"rozdział {chapter}", "nowy wers", ""]
-    assert record["links"][0][0] == "1"
-    assert record["links"][1] == ["", "1"]
+    assert set(record) == {"open", "mine"}
     assert sorted(record["open"]) == [0, chapter]
     r.open(f"#{chapter}")
     assert r.fields()[:3] == [f"rozdział {chapter}", "nowy wers", ""]
-    assert r.linked(2, 2) == {1: ["wers"]}
     assert r.shown_verses() == [1, chapter + 1]
 
 
@@ -150,26 +143,6 @@ def test_what_is_typed_in_turn_in_two_chapters_stays_apart(reader):
     assert r.fields()[:3] == ["szósty", "dalej", ""]
 
 
-def test_links_follow_their_words_through_an_edit(reader):
-    r = reader().open("#6")
-    r.field(1).fill("Potem odszedł")
-    r.link(1, 1, 1)
-    r.link(1, 3, 2)
-    r.field(1).press("Home")
-    r.page.keyboard.type("A ")
-    r.open("#6")
-    assert r.fields()[0] == "A Potem odszedł"
-    assert r.linked(1, 4) == {1: ["Potem"], 3: ["odszedł"]}
-
-
-def test_a_replaced_word_keeps_its_link(reader):
-    r = reader().open("#6")
-    r.field(1).fill("Potem odszedł Jezus")
-    r.link(1, 3, 2)
-    r.field(1).fill("Potem poszedł Jezus")
-    assert r.linked(1, 4) == {3: ["poszedł"]}
-
-
 def test_an_own_translation_is_shown_as_it_was_typed(reader):
     text = "<img src=x onerror=boom()> &amp; </textarea></script><b>słowo</b>"
     r = reader().open("#6")
@@ -177,7 +150,6 @@ def test_an_own_translation_is_shown_as_it_was_typed(reader):
     r.open("#6")
     assert r.fields()[0] == text
     expect(r.page.locator("main img")).to_have_count(0)
-    assert text in r.cell("my", 1).text_content()
 
 
 # The language
@@ -234,12 +206,10 @@ def test_a_malformed_record_does_not_stop_the_page(reader, john, chapter, record
     assert r.storage() == before
     # And the page still works: a verse can be opened, a word chosen, a translation kept.
     r.field(3).fill("nowy wers")
-    r.link(3, 1, 1)
     if 3 not in r.shown_verses():
         r.button("Show verse 3").click()
     r.open(f"#{chapter}")
     assert r.fields()[2] == "nowy wers"
-    assert r.linked(3, 2) == {1: ["nowy"]}
     assert 3 in r.shown_verses()
 
 
@@ -250,6 +220,53 @@ def test_a_translation_survives_damage_to_the_rest_of_its_record(reader):
     r.field(2).fill("drugi")
     r.open()
     assert r.fields()[:4] == ["pierwszy", "drugi", "trzeci", ""]
+
+
+# Links to the Greek words, which an older page made and this one ignores. They say nothing of
+# the text beside them, whatever they hold.
+LINKS = {
+    "sound": [["1", "", "2,3"], [], ["1"]],
+    "for one verse": [["1"]],
+    "for more verses than there are": [["1"]] * 99,
+    "for more words than there are": [["1"] * 500] * 3,
+    "to words that do not exist": [["0", "999", "-1", "1.5"], ["x"], [",", "1,,2"]],
+    "of another kind": [None, 5, {}, "1", [None, 5, {}, ["1"], True]],
+    "none": [],
+    "null": None,
+    "a number": 5,
+    "a text": "links",
+    "an object": {"0": ["1"], "length": 3, "map": "x"},
+    "hostile": [["<img src=x onerror=boom()>", "</script>", "__proto__"], {"__proto__": ["1"]}],
+}
+
+
+@pytest.mark.parametrize("change", ["a text", "an eye", "all eyes"])
+@pytest.mark.parametrize("links", LINKS.values(), ids=LINKS)
+def test_a_record_with_links_keeps_all_its_text(reader, links, change):
+    texts = ["Potem odszedł Jezus", "", "trzeci\n<b>wers</b>"] + [""] * 67 + ["ostatni"]
+    old = {"open": [1], "mine": texts, "links": links}
+    r = reader().seed({key(n): old for n in (6, 7)})
+    before = r.storage()
+    r.open("#6")
+    assert r.fields() == texts
+    assert r.shown_verses() == [2]
+    assert r.writes() == []
+    # The next save of this chapter drops the links, and nothing else.
+    shown = [1]
+    if change == "a text":
+        r.field(5).fill("nowy")
+        texts = [*texts[:4], "nowy", *texts[5:]]
+    elif change == "an eye":
+        r.button("Show verse 5").click()
+        shown = [1, 4]
+    else:
+        r.button("Show translation").click()
+        shown = list(range(71))
+    assert r.record(6) == {"open": shown, "mine": texts}
+    assert r.storage()[key(7)] == before[key(7)]
+    r.open("#6")
+    assert r.fields() == texts
+    assert r.shown_verses() == [v + 1 for v in shown]
 
 
 BLOCKED = {
@@ -281,13 +298,11 @@ def test_a_blocked_storage_does_not_stop_the_page(reader, reason):
 
 def work_in_a_chapter(r):
     r.field(2).fill("nowy wers")
-    r.link(2, 1, 2)
     r.button("Show verse 2").click()
 
 
 def assert_the_work_is_there(r):
     assert r.fields()[1] == "nowy wers"
-    assert r.linked(2, 2) == {1: ["wers"]}
     assert 2 in r.shown_verses()
 
 
@@ -328,7 +343,6 @@ def test_an_older_record_does_not_replace_work_that_could_not_be_saved(reader, c
     r.expect_chapter(chapter)
     assert_the_work_is_there(r)
     assert r.fields()[0] == "dawny"
-    assert r.linked(1, 1) == {1: ["dawny"]}
     assert r.shown_verses() == [1, 2]
 
 
@@ -382,6 +396,7 @@ def saved(r, chapter):
     return r.tab().open(f"#{chapter}")
 
 
+# As an older page wrote it, with links.
 PRECIOUS = {"open": [1], "mine": ["cenny tekst", "drugi"], "links": [["1", "2"], []]}
 
 
@@ -396,7 +411,6 @@ def test_a_record_out_of_reach_at_the_opening_is_not_overwritten_later(reader, c
     after = saved(r, chapter)
     texts = ["cenny tekst", "drugi", "wpisany w czasie awarii", "wpisany po niej", ""]
     assert after.fields()[:5] == texts
-    assert after.linked(1, 2) == {1: ["cenny"], 2: ["tekst"]}
     assert 2 in after.shown_verses()
 
 
@@ -424,7 +438,6 @@ def test_opening_all_verses_does_not_empty_a_record_that_is_out_of_reach(reader)
     r.field(3).fill("trzeci")
     after = saved(r, 6)
     assert after.fields()[:4] == ["cenny tekst", "drugi", "trzeci", ""]
-    assert after.linked(1, 2) == {1: ["cenny"], 2: ["tekst"]}
     assert len(after.shown_verses()) == 71
 
 
@@ -589,7 +602,7 @@ def test_no_single_fault_of_the_storage_loses_work_in_silence(reader, method):
     # The same session over and over, with the first, the second... call failing, until the
     # session ends before the failure comes.
     old = {n: f"dawny {n}" for n in (1, 6, 7)}
-    records = {key(n): {"open": [], "mine": [text], "links": []} for n, text in old.items()}
+    records = {key(n): {"open": [], "mine": [text]} for n, text in old.items()}
     for nth in range(1, 100):
         r = reader(script=faulty(nth=(method, nth))).seed(records).open("#6")
         r.field(2).fill("a6")
@@ -642,7 +655,6 @@ def test_a_tab_takes_over_what_another_tab_saves_in_its_chapter(reader, chapter)
     r = reader().open(f"#{chapter}")
     other = r.tab().open(f"#{chapter}")
     other.field(1).fill("druga karta")
-    other.link(1, 1, 1)
     other.button("Show verse 3").click()
     expect(r.field(1)).to_have_value("druga karta")
     expect(r.button("Hide verse 3")).to_be_visible()
@@ -650,7 +662,6 @@ def test_a_tab_takes_over_what_another_tab_saves_in_its_chapter(reader, chapter)
     r.button("Show verse 2").click()
     after = saved(r, chapter)
     assert after.fields()[0] == "druga karta"
-    assert after.linked(1, 1) == {1: ["druga"]}
     assert after.shown_verses() == [2, 3]
 
 
@@ -666,41 +677,45 @@ def test_taking_over_leaves_the_reader_in_the_field(reader):
     assert saved(r, 6).fields()[:2] == ["druga karta", "moje słowa"]
 
 
-def test_links_moved_in_another_tab_are_not_put_back(reader):
-    # Joined by commas the links before and after would read the same: 4,5,6.
-    record = {"open": [], "mine": ["raz dwa"], "links": [["4,5", "6"]]}
-    r = reader().seed({key(6): record}).open("#6")
-    r.go("#7")
-    r.expect_chapter(7)
-    other = r.tab().open("#6")
-    assert other.linked(1, 6) == {4: ["raz"], 5: ["raz"], 6: ["dwa"]}
-    other.link(1, 5, 1, 2)
-    moved = {4: ["raz"], 5: ["dwa"], 6: ["dwa"]}
-    assert other.linked(1, 6) == moved
-    r.go("#6")
-    r.expect_chapter(6)
-    assert r.linked(1, 6) == moved
-    r.field(3).fill("dalej")
-    after = saved(r, 6)
-    assert after.linked(1, 6) == moved
-    assert after.fields()[:3] == ["raz dwa", "", "dalej"]
-
-
-def test_typing_on_in_a_text_taken_over_keeps_its_links(reader):
-    # Links are carried over from the text the field had when it got the focus, and that is
-    # no longer the text in it.
+def test_typing_on_in_a_text_taken_over_keeps_that_text(reader):
+    # What the field held when it got the focus is no longer the text in it.
     r = reader().open("#6")
     r.field(1).focus()
     other = r.tab().open("#6")
     other.field(1).fill("druga")
-    other.link(1, 1, 1)
     other.field(1).fill("druga karta")
     expect(r.field(1)).to_have_value("druga karta")
     r.page.keyboard.press("End")
     r.page.keyboard.type(" dalej")
-    after = saved(r, 6)
-    assert after.fields()[0] == "druga karta dalej"
-    assert after.linked(1, 1) == {1: ["druga"]}
+    assert saved(r, 6).fields()[0] == "druga karta dalej"
+
+
+@pytest.mark.parametrize("links", LINKS.values(), ids=LINKS)
+def test_text_that_an_older_page_saves_in_another_tab_is_taken_over(reader, links):
+    # That tab was opened before the page was changed, and still writes links.
+    r = reader().open("#7")
+    r.go("#6")
+    r.expect_chapter(6)
+    r.field(2).fill("z tej karty")
+    older = r.tab().open("#1")
+    # The open chapter last: when it is heard of, the other one is there too.
+    for chapter in (7, 6):
+        record = {"open": [2], "mine": ["ze starej karty", "z tej karty"], "links": links}
+        older.page.evaluate(
+            "([key, text]) => localStorage.setItem(key, text)", [key(chapter), json.dumps(record)]
+        )
+    expect(r.field(1)).to_have_value("ze starej karty")
+    expect(r.button("Hide verse 3")).to_be_visible()
+    for chapter in (6, 7):
+        r.go(f"#{chapter}")
+        r.expect_chapter(chapter)
+        r.field(4).fill("dalej")
+        texts = ["ze starej karty", "z tej karty", "", "dalej"]
+        assert r.fields()[:5] == [*texts, ""]
+        record = r.record(chapter)
+        assert set(record) == {"open", "mine"}
+        assert record["open"] == [2]
+        assert record["mine"][:4] == texts
 
 
 def test_the_button_for_all_verses_follows_another_tab(reader):
@@ -741,7 +756,6 @@ def test_a_tab_that_hears_nothing_of_another_keeps_what_it_saved(reader):
     r.field(1).fill("pierwsza karta")
     other = r.tab().open("#6")
     other.field(2).fill("druga karta")
-    other.link(2, 1, 1)
     other.button("Show verse 3").click()
     # Otherwise this test would say nothing about a page that did not hear.
     r.frames()
@@ -749,7 +763,6 @@ def test_a_tab_that_hears_nothing_of_another_keeps_what_it_saved(reader):
     r.field(4).fill("znów pierwsza")
     after = saved(r, 6)
     assert after.fields()[:5] == ["pierwsza karta", "druga karta", "", "znów pierwsza", ""]
-    assert after.linked(2, 1) == {1: ["druga"]}
     assert after.shown_verses() == [3]
 
 
@@ -757,7 +770,6 @@ def test_a_tab_that_hears_nothing_of_another_keeps_what_it_saved(reader):
 def test_work_on_the_screen_outlives_a_storage_that_was_cleared(reader, clear):
     r = reader().open("#6")
     r.field(1).fill("na ekranie")
-    r.link(1, 1, 1)
     r.button("Show verse 2").click()
     r.page.evaluate("addEventListener('storage', () => { window.heard = true })")
     r.tab().open("#7").page.evaluate(clear)
@@ -768,7 +780,6 @@ def test_work_on_the_screen_outlives_a_storage_that_was_cleared(reader, clear):
     r.field(3).fill("dalej")
     after = saved(r, 6)
     assert after.fields()[:3] == ["na ekranie", "", "dalej"]
-    assert after.linked(1, 1) == {1: ["na"]}
     assert after.shown_verses() == [2]
 
 
@@ -836,6 +847,7 @@ def test_no_text_of_any_record_is_lost(browser):
             assert text is None or shown == as_in_a_field(text)
         # Typing in one verse saves the whole record, so it is the moment to lose the others.
         r.field(25).fill("nowy")
+        assert set(r.record(chapter)) == {"open", "mine"}
         r.open(f"#{chapter}")
         shown = r.fields()
         assert shown[24] == "nowy"

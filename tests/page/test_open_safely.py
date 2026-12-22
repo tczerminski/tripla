@@ -123,7 +123,7 @@ def test_a_chapter_missing_from_the_copy_is_asked_about_when_it_can_be_read(read
     assert r.storage() == before
 
 
-@pytest.mark.parametrize("change", ["a new verse", "another text", "a link"])
+@pytest.mark.parametrize("change", ["a new verse", "another text"])
 def test_work_changed_under_the_question_is_asked_about_again(reader, change):
     r = reader().seed(HERE).open("#6")
     r.my_work().choose_file(OTHER)
@@ -133,10 +133,8 @@ def test_work_changed_under_the_question_is_asked_about_again(reader, change):
     if change == "a new verse":
         other.field(5).fill("później")
         now = "3 chapters, 6 verses"
-    elif change == "another text":
-        other.field(2).fill("zmieniony")
     else:
-        other.link(2, 1, 1)
+        other.field(2).fill("zmieniony")
     before = r.storage()
     r.in_dialog("Open without saving").click()
     r.frames()
@@ -148,11 +146,31 @@ def test_work_changed_under_the_question_is_asked_about_again(reader, change):
     assert_replaced(r, OTHER)
 
 
+@pytest.mark.parametrize("way", ["Open without saving", "Save and open"])
+def test_a_change_of_links_alone_is_no_change_of_the_work(reader, way):
+    # A tab that still runs an older page can link words while the question is open.
+    r = reader().seed(HERE).open("#6")
+    r.my_work().choose_file(OTHER)
+    r.expect_dialog(QUESTION, "3 chapters, 5 verses")
+    if way == "Save and open":
+        r.save_file(way)
+        r.expect_dialog("Is the file saved?")
+    for n in (10, 6, 1):
+        linked = HERE[key(n)] | {"links": [["2", "", "1,3"]]}
+        r.tab().open("#2").page.evaluate(
+            "([key, text]) => localStorage.setItem(key, text)", [key(n), json.dumps(linked)]
+        )
+    r.page.wait_for_function("localStorage.getItem('tripla-john-1').includes('1,3')")
+    r.in_dialog("It is there, open the other file" if way == "Save and open" else way).click()
+    r.expect_dialog("Opened", "3 chapters, 4 verses")
+    assert_replaced(r, OTHER)
+
+
 # Bytes that are no text
 
 
 def test_a_file_in_another_encoding_is_refused(reader):
-    text = json.dumps(file_of({6: (["Początku było Słowo, żółć"], [])}), ensure_ascii=False)
+    text = json.dumps(file_of({6: ["Początku było Słowo, żółć"]}), ensure_ascii=False)
     utf8 = text.encode()
     bad = {
         "Windows-1250": text.encode("cp1250"),
@@ -175,7 +193,7 @@ def test_a_file_in_another_encoding_is_refused(reader):
 
 def test_a_byte_order_mark_does_no_harm(reader):
     # Some editors put it in front of a text that they save.
-    text = json.dumps(file_of({6: (["Początku było Słowo"], [])}), ensure_ascii=False)
+    text = json.dumps(file_of({6: ["Początku było Słowo"]}), ensure_ascii=False)
     r = reader().open("#6")
     r.my_work().choose_file(b"\xef\xbb\xbf" + text.encode())
     r.expect_dialog("Opened", "1 chapter, 1 verse")
@@ -253,7 +271,7 @@ for (const name of ['text', 'arrayBuffer']) {
     return real.call(this);
   };
 }"""
-FIRST = file_of({3: (["z pierwszego"], [])})
+FIRST = file_of({3: ["z pierwszego"]})
 
 
 def read(r, n):
@@ -319,7 +337,7 @@ def test_when_nothing_could_be_read_that_is_what_is_said(reader, reason):
     name, text = r.save_file()
     r.expect_dialog("My work", name, told)
     expect(r.dialog).not_to_contain_text("not in the file")
-    assert contents(json.loads(text)["chapters"]) == {6: (["Potem"], [])}
+    assert contents(json.loads(text)["chapters"]) == {6: ["Potem"]}
 
 
 @pytest.mark.parametrize("meanwhile", ["left", "left and come back", "at the question"])

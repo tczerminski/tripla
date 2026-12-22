@@ -150,8 +150,8 @@ def test_on_a_phone_the_buttons_stand_under_the_words(reader, john, width):
             r.rest()
             pieces = r.bar.evaluate(PIECES)
             names = [name for name, _ in pieces["buttons"]]
-            # "Link" is there only when the verse has a text of one's own.
-            assert ("Link" in names) == (place[1] == 26)
+            # The same button for the verse with a text of one's own and for the one without.
+            assert names == ["Hide meaning" if meanings else "Show meaning"]
             end = max(around(lines)[3] for _, lines in pieces["texts"])
             assert all(around(box)[1] >= end - 1 for _, box in pieces["buttons"])
             word.click()
@@ -188,12 +188,10 @@ def test_nothing_in_the_bar_overlaps_or_reaches_out_of_it(reader, john, width):
     assert_nothing_collides(r, "the start")
     for place in CROWDED:
         word, _ = word_of(r, john, *place)
-        r.field(place[1]).fill("własny tekst")
         for meanings in (False, True):
             show_meanings(r, meanings)
             word.click()
             r.rest()
-            expect(r.button("Link")).to_be_visible()
             assert_nothing_collides(r, place)
             word.click()
     # A word without a counterpart, which the bar says in a line of its own.

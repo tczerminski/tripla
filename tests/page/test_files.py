@@ -14,6 +14,7 @@ from reader import OUTSIDE, Reader
 from test_saved import (
     BLOCKED,
     LANGUAGE,
+    LINKS,
     TEXT,
     as_in_a_field,
     expect_notice,
@@ -36,40 +37,36 @@ AWKWARD = [
 
 
 def file_of(chapters, /, **changes):
-    """What a file holds, for chapters given as {number: (texts, links)}."""
+    """What a file holds, for chapters given as {number: texts}."""
     whole = {
         "format": "tripla",
         "version": 1,
         "saved": "2026-12-20T10:00:00.000Z",
-        "chapters": {
-            str(n): {"mine": list(mine), "links": [list(verse) for verse in links]}
-            for n, (mine, links) in chapters.items()
-        },
+        "chapters": {str(n): {"mine": list(mine)} for n, mine in chapters.items()},
     }
     return whole | changes
 
 
-def record(mine, links=(), opened=()):
-    return {"open": list(opened), "mine": list(mine), "links": [list(verse) for verse in links]}
+def record(mine, opened=()):
+    return {"open": list(opened), "mine": list(mine)}
 
 
-def trimmed(items, nothing):
-    items = list(items)
-    while items and items[-1] == nothing:
-        items.pop()
-    return items
+def trimmed(texts):
+    texts = list(texts)
+    while texts and texts[-1] == "":
+        texts.pop()
+    return texts
 
 
 def content(chapter):
-    """The texts and links of a chapter, without the empty ends that may or may not be written."""
-    texts = trimmed((as_in_a_field(text) for text in chapter.get("mine", [])), "")
-    return texts, trimmed((trimmed(verse, "") for verse in chapter.get("links", [])), [])
+    """The texts of a chapter without the empty ones at its end, which need not be written."""
+    return trimmed(as_in_a_field(text) for text in chapter.get("mine", []))
 
 
 def contents(chapters):
     """The chapters that hold anything, by number."""
     found = {int(n): content(chapter) for n, chapter in chapters.items()}
-    return {n: chapter for n, chapter in found.items() if chapter != ([], [])}
+    return {n: texts for n, texts in found.items() if texts}
 
 
 def records(r):
@@ -113,7 +110,7 @@ def assert_put_back(r, before):
     assert {k: text for k, text in now.items() if k in before} == before
     for k in set(now) - set(before):
         assert k in map(key, VERSES), k
-        assert content(json.loads(now[k])) == ([], []), k
+        assert content(json.loads(now[k])) == [], k
         assert json.loads(now[k]).get("open", []) == [], k
 
 
@@ -124,18 +121,19 @@ def refused(r):
     )
 
 
-# Work in three chapters, with links and opened verses, and another work to put in its place.
-# Chapter 6 is in both, 1 and 10 only in the first, 2 and 21 only in the second.
+# Work in three chapters, with opened verses, and another work to put in its place. Chapter 6 is
+# in both, 1 and 10 only in the first, 2 and 21 only in the second. The record of chapter 1 is one
+# that an older page has written, with links.
 HERE = {
-    key(1): record(["Na początku było Słowo", "Ono było"], [["1", "2", "", "4,5"]], [0, 4]),
-    key(6): record(["Potem odszedł", "", "trzeci"], [["1", "3"]], [1]),
+    key(1): record(["Na początku było Słowo", "Ono było"], [0, 4]) | {"links": [["1", "", "4,5"]]},
+    key(6): record(["Potem odszedł", "", "trzeci"], [1]),
     key(10): record(["", "dziesiąty"]),
 }
 OTHER = file_of(
     {
-        2: (["Trzeciego dnia"], [["1", "2"]]),
-        6: (["Po tym", "szedł tłum"], [["", "2"], ["1", ""]]),
-        21: ([""] * 24 + ["ostatni"], []),
+        2: ["Trzeciego dnia"],
+        6: ["Po tym", "szedł tłum"],
+        21: [""] * 24 + ["ostatni"],
     }
 )
 
@@ -148,7 +146,8 @@ def test_the_dialog_says_how_much_there_is_and_gives_the_focus_back(reader):
     r.my_work()
     # The rest of the page is out of reach while the dialog is open.
     assert r.dialog.evaluate("dialog => dialog.matches('dialog:modal')")
-    r.expect_dialog("My work", "nothing yet", "kept only in this browser")
+    r.expect_dialog("My work", "kept only in this browser")
+    expect(r.dialog.get_by_text("Your translation: nothing yet.", exact=True)).to_be_visible()
     assert r.dialog.get_by_role("button").all_text_contents() == ["Open from file", "Close"]
     r.in_dialog("Close").click()
     expect(r.dialog).to_have_count(0)
@@ -164,7 +163,8 @@ def test_the_dialog_says_how_much_there_is_and_gives_the_focus_back(reader):
     r.expect_chapter(10)
     r.field(2).fill("drugi")
     r.button("My work").press("Enter")
-    r.expect_dialog("My work", "2 chapters, 3 verses")
+    said = "Your translation: 2 chapters, 3 verses."
+    expect(r.dialog.get_by_text(said, exact=True)).to_be_visible()
     names = r.dialog.get_by_role("button").all_text_contents()
     assert [name for name in names if name != "Share"] == [
         "Save to file",
@@ -251,8 +251,9 @@ def test_every_step_fits_in_the_window(reader, width):
 )
 def test_the_file_holds_every_chapter_with_text_and_nothing_else(reader, zone, now, day):
     r = reader(zone=zone).seed(
-        # The last two have no text: one is only uncovered, the other was emptied.
-        HERE | {key(3): record([], [], [0]), key(4): record(["", ""], [[], []])}
+        # The last two have no text: one is only uncovered, the other was emptied and has nothing
+        # but links from an older page.
+        HERE | {key(3): record([], [0]), key(4): record(["", ""]) | {"links": [["1"]]}}
     )
     r.page.clock.set_fixed_time(now)
     r.open("#7")
@@ -266,7 +267,7 @@ def test_the_file_holds_every_chapter_with_text_and_nothing_else(reader, zone, n
     chapters = file.pop("chapters")
     assert file == {"format": "tripla", "version": 1, "saved": now}
     assert list(chapters) == ["1", "6", "10"]
-    assert all(set(chapter) == {"mine", "links"} for chapter in chapters.values())
+    assert all(set(chapter) == {"mine"} for chapter in chapters.values())
     assert contents(chapters) == {n: content(HERE[key(n)]) for n in (1, 6, 10)}
     assert r.storage() == before | {LANGUAGE: r.storage()[LANGUAGE]}
 
@@ -275,10 +276,7 @@ def test_awkward_texts_come_back_in_another_browser(reader):
     r = reader().open("#6")
     for verse, text in enumerate(AWKWARD, 1):
         r.field(verse).fill(text)
-    r.link(3, 1, 1)
-    r.link(3, 2, 2, 4)
-    typed, links = r.fields(), r.linked(3, 5)
-    assert links == {1: ["Ἐν"], 2: ["ἀρχῇ", "ὁ"]}
+    typed = r.fields()
     _, text = r.my_work().save_file()
 
     other = reader().open("#6")
@@ -290,7 +288,6 @@ def test_awkward_texts_come_back_in_another_browser(reader):
     expect(other.button("My work")).to_be_focused()
     for _ in range(2):
         assert other.fields() == typed
-        assert other.linked(3, 5) == links
         expect(other.page.locator("main img, main script")).to_have_count(0)
         other.open("#6")
 
@@ -299,13 +296,12 @@ def test_awkward_texts_come_back_in_another_browser(reader):
 def test_work_that_cannot_be_stored_is_in_the_file_and_a_file_cannot_replace_it(reader, reason):
     r = reader(script=BLOCKED[reason]).open("#6")
     r.field(1).fill("Potem odszedł")
-    r.link(1, 1, 1)
     r.go("#10")
     r.expect_chapter(10)
     r.field(2).fill("dziesiąty")
     r.my_work().expect_dialog("My work", "2 chapters, 2 verses")
     _, text = r.save_file()
-    held = {6: (["Potem odszedł"], [["1"]]), 10: (["", "dziesiąty"], [])}
+    held = {6: ["Potem odszedł"], 10: ["", "dziesiąty"]}
     assert contents(json.loads(text)["chapters"]) == held
     # Whether that file is kept, the page cannot know.
     expect_notice(r, 6, 10)
@@ -320,7 +316,6 @@ def test_work_that_cannot_be_stored_is_in_the_file_and_a_file_cannot_replace_it(
     r.go("#6")
     r.expect_chapter(6)
     assert r.fields()[:3] == ["Potem odszedł", "", ""]
-    assert r.linked(1, 1) == {1: ["Potem"]}
 
 
 def test_the_file_holds_what_another_tab_has_saved(reader):
@@ -333,8 +328,8 @@ def test_the_file_holds_what_another_tab_has_saved(reader):
     saved(r, 10).field(1).fill("też nowszy")
     _, text = r.my_work().save_file()
     chapters = contents(json.loads(text)["chapters"])
-    assert chapters[6][0] == ["nowszy", "", "trzeci"]
-    assert chapters[10][0] == ["też nowszy", "dziesiąty"]
+    assert chapters[6] == ["nowszy", "", "trzeci"]
+    assert chapters[10] == ["też nowszy", "dziesiąty"]
 
 
 # Reading the record of a chapter named in window.unreadable fails.
@@ -441,8 +436,6 @@ def test_an_opened_file_replaces_the_whole_translation(reader):
             assert r.shown_verses() == []
         r.go("#6")
         r.expect_chapter(6)
-        assert r.linked(1, 3) == {2: ["tym"]}
-        assert r.linked(2, 3) == {1: ["szedł"]}
         assert pressed(r) == ["English"]
         r.page.reload()
     assert_replaced(r, OTHER)
@@ -450,9 +443,6 @@ def test_an_opened_file_replaces_the_whole_translation(reader):
 
 def test_what_is_typed_after_opening_joins_the_opened_work(reader):
     r = reader().seed(HERE).open("#6")
-    # Linking was going on in a text that is about to go.
-    r.choose(1, 1)
-    r.button("Link").click()
     open_file(r, OTHER)
     close(r)
     r.field(1).press("End")
@@ -461,8 +451,8 @@ def test_what_is_typed_after_opening_joins_the_opened_work(reader):
     r.expect_chapter(1)
     r.field(5).fill("nowy")
     after = contents(records(r))
-    assert after.pop(1) == (["", "", "", "", "nowy"], [])
-    assert after.pop(6) == (["Po tym dalej", "szedł tłum"], [["", "2"], ["1"]])
+    assert after.pop(1) == ["", "", "", "", "nowy"]
+    assert after.pop(6) == ["Po tym dalej", "szedł tłum"]
     assert set(after) == {2, 21}
 
 
@@ -491,10 +481,9 @@ def test_saving_first_keeps_the_old_work_in_a_file_that_brings_it_back(reader):
     close(r)
     assert contents(records(r)) == {n: content(HERE[key(n)]) for n in (1, 6, 10)}
     assert r.fields()[:3] == ["Potem odszedł", "", "trzeci"]
-    assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}
 
 
-@pytest.mark.parametrize("change", ["text", "links"])
+@pytest.mark.parametrize("change", ["a new verse", "another text"])
 @pytest.mark.parametrize("chapter", [6, 10])
 def test_work_changed_after_it_was_saved_is_not_replaced(reader, chapter, change):
     # In another tab: here the dialog is in the way. Chapter 6 is open in this tab, 10 is not.
@@ -504,11 +493,12 @@ def test_work_changed_after_it_was_saved_is_not_replaced(reader, chapter, change
     r.save_file("Save and open")
     r.expect_dialog("Is the file saved?")
     other = r.tab().open(f"#{chapter}")
-    if change == "text":
+    if change == "a new verse":
         other.field(5).fill("później")
         now = "3 chapters, 6 verses"
     else:
-        other.link({6: 3, 10: 2}[chapter], 1, 1)
+        # As many verses as before, so the numbers do not tell.
+        other.field({6: 3, 10: 2}[chapter]).fill("zmieniony")
         now = "3 chapters, 5 verses"
     before = r.storage()
     r.in_dialog("It is there, open the other file").click()
@@ -638,12 +628,11 @@ def test_after_a_refused_write_the_old_work_goes_on(reader):
     r.field(3).fill("dalej")
     r.go("#6")
     r.expect_chapter(6)
-    assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}
     r.field(4).fill("i dalej")
     now = contents(records(r))
     assert now == {
-        1: (["Na początku było Słowo", "Ono było", "dalej"], content(HERE[key(1)])[1]),
-        6: (["Potem odszedł", "", "trzeci", "i dalej"], [["1", "3"]]),
+        1: ["Na początku było Słowo", "Ono było", "dalej"],
+        6: ["Potem odszedł", "", "trzeci", "i dalej"],
         10: content(HERE[key(10)]),
     }
     r.go("#2")
@@ -664,7 +653,7 @@ Storage.prototype.removeItem = function (key) {
 def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader, removal):
     # The storage refuses one write and everything after it, the old records too.
     several = ["pierwszy z pliku", "drugi z pliku", "trzeci z pliku"]
-    file = file_of({n: (several, [["1"]] * 3) for n in (2, 6, 21)})
+    file = file_of(dict.fromkeys((2, 6, 21), several))
     r = reader(script=faulty() + removal).seed(HERE).open("#6")
     old = {n: content(HERE[key(n)]) for n in (1, 6, 10)}
     for nth in range(1, 100):
@@ -688,15 +677,13 @@ def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader, removal
         for chapter in (2, 1, 10, 6):
             r.go(f"#{chapter}")
             r.expect_chapter(chapter)
-            texts = old[chapter][0] if chapter in old else []
-            assert trimmed(r.fields(), "") == texts, (nth, chapter)
+            assert trimmed(r.fields()) == old.get(chapter, []), (nth, chapter)
         assert r.shown_verses() == [2], nth
-        assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}, nth
         # The storage works again, and the next change brings all of it back there.
         r.page.evaluate("window.failing = []; window.removes = true")
         r.field(4).fill(f"po awarii {nth}")
         expect_notice(r)
-        old[6] = (["Potem odszedł", "", "trzeci", f"po awarii {nth}"], old[6][1])
+        old[6] = ["Potem odszedł", "", "trzeci", f"po awarii {nth}"]
         assert contents(records(r)) == old, nth
     assert 5 < nth < 99
     assert_replaced(r, file)
@@ -720,10 +707,9 @@ def test_work_held_in_memory_outlives_a_file_that_could_not_be_opened(reader):
     long = "tylko w pamięci" + " i dalej" * 30
     r.field(2).fill("")
     r.field(1).fill(long)
-    r.link(1, 1, 2)
     r.button("Show verse 3").click()
     before = r.storage()
-    file = file_of({6: (["inny"], []), 7: (["z pliku " * 30], []), 8: (["ósmy"], [])})
+    file = file_of({6: ["inny"], 7: ["z pliku " * 30], 8: ["ósmy"]})
     for chapter in (7, 6):
         r.go(f"#{chapter}")
         r.expect_chapter(chapter)
@@ -738,14 +724,12 @@ def test_work_held_in_memory_outlives_a_file_that_could_not_be_opened(reader):
     r.go("#7")
     r.expect_chapter(7)
     assert r.fields()[:2] == [long, ""]
-    assert r.linked(1, 1) == {1: ["w"]}
     assert r.shown_verses() == [3]
     r.page.evaluate("window.room = Infinity")
     r.field(2).fill("zapisany")
     expect_notice(r)
     after = saved(r, 7)
     assert after.fields()[:3] == [long, "zapisany", ""]
-    assert after.linked(1, 1) == {1: ["w"]}
 
 
 def test_work_held_in_memory_does_not_come_back_after_a_file_was_opened(reader):
@@ -770,8 +754,8 @@ def test_work_held_in_memory_does_not_come_back_after_a_file_was_opened(reader):
     assert r.shown_verses() == []
     r.field(3).fill("nowy")
     after = contents(records(r))
-    assert after[6][0] == ["Po tym", "szedł tłum", "nowy"]
-    assert after[7] == (["", "nowy"], [])
+    assert after[6] == ["Po tym", "szedł tłum", "nowy"]
+    assert after[7] == ["", "nowy"]
 
 
 def test_old_work_that_filled_the_storage_can_be_put_back(reader):
@@ -787,10 +771,10 @@ def test_old_work_that_filled_the_storage_can_be_put_back(reader):
     long = "x" * 30000
     for old, new in [(1, (2, 3)), (21, (1, 2)), (6, (5, 7))]:
         # The first long text of the file replaces a short one, so its key was there before.
-        records_before = {key(old): record([long], [["1"]]), key(new[0]): record(["krótki"])}
+        records_before = {key(old): record([long]), key(new[0]): record(["krótki"])}
         r = reader(script=small).seed(records_before).open(f"#{old}")
         before = r.storage()
-        r.my_work().choose_file(file_of({n: ([long], []) for n in new}))
+        r.my_work().choose_file(file_of({n: [long] for n in new}))
         r.expect_dialog("Save your current work first?")
         r.in_dialog("Open without saving").click()
         cannot_store(r)
@@ -838,7 +822,7 @@ def test_opening_a_file_leaves_the_unsaved_work_of_another_tab(reader):
     r.field(4).fill("dalej")
     expect_notice(r)
     after = contents(records(r))
-    assert after[6][0] == ["Po tym", "szedł tłum", "niezapisany", "dalej"]
+    assert after[6] == ["Po tym", "szedł tłum", "niezapisany", "dalej"]
     assert set(after) == {2, 6, 21}
 
 
@@ -859,7 +843,6 @@ def test_other_tabs_show_the_opened_work_and_do_not_bring_the_old_back(reader, h
         expect(r.field(1)).to_have_value("Po tym")
         assert r.fields()[:4] == ["Po tym", "szedł tłum", "", ""]
         assert r.shown_verses() == []
-        assert r.linked(1, 3) == {2: ["tym"]}
     # One click saves the whole chapter.
     r.button("Show verse 5").click()
     assert r.fields()[:4] == ["Po tym", "szedł tłum", "", ""]
@@ -879,10 +862,10 @@ def test_other_tabs_show_the_opened_work_and_do_not_bring_the_old_back(reader, h
 
 
 def with_chapter(n, **chapter):
-    return file_of({}, chapters={n: {"mine": ["a"], "links": []} | chapter})
+    return file_of({}, chapters={n: {"mine": ["a"]} | chapter})
 
 
-SOUND = json.dumps(file_of({6: (["dobry"], [["1"]])}))
+SOUND = json.dumps(file_of({6: ["dobry"]}))
 BAD = {
     "nothing": "",
     "a text": "Na początku było Słowo",
@@ -902,9 +885,9 @@ BAD = {
     "no chapters": {k: v for k, v in json.loads(SOUND).items() if k != "chapters"},
     "no chapters in it": file_of({}),
     "a chapter without mine": file_of({}, chapters={"6": {"links": [["1"]]}}),
-    "a chapter without links": file_of({}, chapters={"6": {"mine": ["a"]}}),
+    "an empty chapter": file_of({}, chapters={"6": {}}),
     "chapters null": file_of({}, chapters=None),
-    "chapters in a list": file_of({}, chapters=[{"mine": ["a"], "links": []}]),
+    "chapters in a list": file_of({}, chapters=[{"mine": ["a"]}]),
     "chapters a text": file_of({}, chapters="6"),
     **{
         f"chapter {n!r}": with_chapter(n)
@@ -916,35 +899,11 @@ BAD = {
     "a verse too many": with_chapter("2", mine=["a"] * 26),
     "an empty verse too many": with_chapter("2", mine=[""] * 26),
     "a verse null": with_chapter("6", mine=["a", None]),
-    "links of a verse too many": with_chapter("2", links=[[]] * 26),
-    **{f"links {x!r}": with_chapter("6", links=x) for x in ("1", {"0": ["1"]}, 5, ["1"], [5])},
-    **{
-        # John 1:1 has 17 Greek words.
-        f"the link {x!r}": with_chapter("1", links=[[x]])
-        for x in (
-            "0",
-            "18",
-            "4,18",
-            "-1",
-            "1.5",
-            "x",
-            "4;5",
-            "<b>",
-            "01",
-            "4,05",
-            1,
-            ["1"],
-            {},
-            True,
-        )
-    },
     # The last chapter and the last verse are looked at too.
-    "one bad chapter among good ones": file_of(
-        {1: (["a"], [["1"]]), 6: (["b"], []), 21: (["c"] * 25, [["1"]] * 24 + [["999"]])}
-    ),
-    "one bad chapter before good ones": file_of(
-        {1: (["a"], [["99"]]), 6: (["b"], []), 21: (["c"], [])}
-    ),
+    "one bad chapter among good ones": file_of({1: ["a"], 6: ["b"], 21: ["c"] * 24 + [5]}),
+    "one bad chapter before good ones": file_of({1: [5], 6: ["b"], 21: ["c"]}),
+    # Links are ignored, but they excuse nothing beside them.
+    "a bad chapter with sound links": with_chapter("6", mine=[5], links=[["1"]]),
 }
 
 
@@ -970,7 +929,27 @@ def test_a_file_with_anything_wrong_is_refused_whole(reader):
     assert r.storage() == before
     close(r)
     assert r.fields()[:4] == ["Potem odszedł", "", "trzeci", ""]
-    assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}
+
+
+@pytest.mark.parametrize("links", LINKS.values(), ids=LINKS)
+def test_an_older_file_with_links_opens_with_all_its_text(reader, links):
+    file = file_of({1: ["Na początku", "", "trzeci"], 6: [""] * 70 + ["ostatni"], 21: ["po tym"]})
+    for n in ("1", "6"):
+        file["chapters"][n]["links"] = links
+    r = reader().seed(HERE).open("#6")
+    r.my_work().choose_file(file)
+    r.expect_dialog("Save your current work first?", "3 chapters, 5 verses", "3 chapters, 4 verses")
+    r.in_dialog("Open without saving").click()
+    r.expect_dialog("Opened", "3 chapters, 4 verses")
+    close(r)
+    assert_replaced(r, file)
+    assert r.fields() == file["chapters"]["6"]["mine"]
+    # Neither the storage nor the next file has the links.
+    assert [n for n, chapter in records(r).items() if set(chapter) != {"open", "mine"}] == []
+    _, text = r.my_work().save_file()
+    again = json.loads(text)["chapters"]
+    assert contents(again) == contents(file["chapters"])
+    assert all(set(chapter) == {"mine"} for chapter in again.values())
 
 
 def test_after_a_refused_file_another_can_be_chosen(reader):
@@ -983,7 +962,7 @@ def test_after_a_refused_file_another_can_be_chosen(reader):
 
 
 def test_a_file_cannot_uncover_a_verse_or_change_the_language(reader):
-    file = file_of({6: (["dobry"], [])}, lang="en", open=[0], **{LANGUAGE: "en"})
+    file = file_of({6: ["dobry"]}, lang="en", open=[0], **{LANGUAGE: "en"})
     file["chapters"]["6"] |= {"open": [0, 1], "lang": "en"}
     r = reader().open("#6")
     r.my_work().choose_file(file)
@@ -1012,7 +991,7 @@ def test_a_date_is_shown_only_when_the_file_has_one(reader):
 
 def test_no_text_of_a_file_is_obeyed(reader):
     hostile = "<img src=x onerror=boom()><script>boom()</script></textarea><b>x</b>"
-    file = file_of({6: ([hostile], [])}, saved=hostile)
+    file = file_of({6: [hostile]}, saved=hostile)
     r = reader().seed(HERE).open("#6")
     for when in (hostile, "2026-12-20T10:00:00.000Z"):
         r.my_work().choose_file(file | {"saved": when})
@@ -1023,34 +1002,23 @@ def test_no_text_of_a_file_is_obeyed(reader):
         r.expect_dialog("Opened")
         close(r)
     assert r.fields()[0] == hostile
-    expect(r.page.locator("main img, main script, main .own b")).to_have_count(0)
+    expect(r.page.locator("main img, main script, .k.my b")).to_have_count(0)
 
 
 # Any file
 
-GOOD_CHAPTER = st.integers(1, 21).flatmap(
-    lambda n: st.tuples(
-        st.just(n),
-        st.tuples(
-            st.lists(TEXT | st.sampled_from(["", *AWKWARD[:4]]), max_size=6).map(
-                # A chapter without any letter may be left out of a file.
-                lambda texts: ["a", *texts]
-            ),
-            st.tuples(
-                *(
-                    st.lists(
-                        st.sets(st.integers(1, words), max_size=3).map(
-                            lambda numbers: ",".join(map(str, sorted(numbers)))
-                        ),
-                        max_size=1,
-                    )
-                    for words in VERSES[n][:3]
-                )
-            ),
-        ),
-    )
+MINE = st.lists(TEXT | st.sampled_from(["", *AWKWARD[:4]]), max_size=6).map(
+    # A chapter without any letter may be left out of a file.
+    lambda texts: ["a", *texts]
 )
-GOOD = st.lists(GOOD_CHAPTER, min_size=1, max_size=4).map(dict).map(file_of)
+# Older files have links in every chapter. Whatever they hold, they are ignored.
+OLD_LINKS = st.sampled_from([[], [["1", "", "2,3"]], [["999"], None], None, "x", {"mine": ["b"]}])
+GOOD = st.dictionaries(
+    st.integers(1, 21).map(str),
+    st.fixed_dictionaries({"mine": MINE}, optional={"links": OLD_LINKS}),
+    min_size=1,
+    max_size=4,
+).map(lambda chapters: file_of({}, chapters=chapters))
 
 
 def places(value, path=()):
@@ -1065,7 +1033,7 @@ def places(value, path=()):
 
 JUNK = st.sampled_from(
     [None, True, 0, 1, 2, -1, 0.5, "", "0", "1", "999", "4,5", "x", "tripla", [], {}, [None], [[]]]
-    + [["a"] * 80, [[]] * 80, {"6": {"mine": ["a"], "links": []}}, "<img src=x onerror=boom()>"]
+    + [["a"] * 80, [[]] * 80, {"6": {"mine": ["a"]}}, "<img src=x onerror=boom()>"]
 )
 NAMES = st.sampled_from(["0", "22", "06", "__proto__", "constructor", "mine", "links", "open", "7"])
 
@@ -1101,23 +1069,15 @@ def verdict(file):
     if not set(chapters) <= set(map(str, VERSES)):
         return "refused"
     for n, chapter in chapters.items():
-        if not isinstance(chapter, dict) or not {"mine", "links"} <= set(chapter):
+        if not isinstance(chapter, dict) or "mine" not in chapter:
             return "refused"
-        mine, links = chapter["mine"], chapter["links"]
-        for part, kind in ((mine, str), (links, list)):
-            if not isinstance(part, list) or len(part) > len(VERSES[int(n)]):
-                return "refused"
-            if not all(isinstance(item, kind) or item is None for item in part):
-                return "refused"
-            # A gap could be read as "nothing here".
-            doubtful |= None in part
-        for verse, words in zip(links, VERSES[int(n)], strict=False):
-            for link in verse or []:
-                if not isinstance(link, str):
-                    return "refused"
-                numbers = link.split(",") if link else []
-                if not all(re.fullmatch("[1-9][0-9]*", g) and int(g) <= words for g in numbers):
-                    return "refused"
+        mine = chapter["mine"]
+        if not isinstance(mine, list) or len(mine) > len(VERSES[int(n)]):
+            return "refused"
+        if not all(isinstance(text, str) or text is None for text in mine):
+            return "refused"
+        # A gap could be read as "nothing here".
+        doubtful |= None in mine
         doubtful |= not any(isinstance(text, str) and text.strip() for text in mine)
     return None if doubtful else "opened"
 
@@ -1130,8 +1090,9 @@ def test_any_file_is_opened_whole_or_refused_whole_and_can_be_saved_again(browse
 
     @settings(max_examples=60, deadline=None)
     @given(GOOD | damaged() | damaged())
-    @example(file_of({n: ([text] * 3, [["1"]]) for n, text in enumerate(AWKWARD, 1)}))
-    @example(file_of({6: (["a"], [["1", "", "2,3"]])}))
+    @example(file_of({n: [text] * 3 for n, text in enumerate(AWKWARD, 1)}))
+    @example(with_chapter("6", links=[["1", "", "2,3"]]))
+    @example(with_chapter("6", links={"mine": ["b"]}))
     def check(file):
         r.errors.clear()
         before, written = r.storage(), len(r.writes())
@@ -1155,7 +1116,9 @@ def test_any_file_is_opened_whole_or_refused_whole_and_can_be_saved_again(browse
         if expected == "opened":
             assert_replaced(r, file)
             _, text = r.my_work().save_file()
-            assert contents(json.loads(text)["chapters"]) == contents(file["chapters"])
+            again = json.loads(text)["chapters"]
+            assert contents(again) == contents(file["chapters"])
+            assert all(set(chapter) == {"mine"} for chapter in again.values())
             close(r)
         assert r.shown_verses() == []
         assert pressed(r) == ["Polish"]
