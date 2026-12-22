@@ -1,7 +1,9 @@
 # 0001. The Gospel of John as one JSON file per chapter
 
-Status: accepted
+Status: accepted; what it says of the page is changed by [0006](0006-whole-gospel-in-one-page.md)
 Date: 2026-12-22
+
+> Since ADR 0006 the page holds the whole Gospel, generated from these files. The page's own copy of the prologue and its narrower meanings, described under Context and Consequences, are gone. The files themselves are unchanged.
 
 ## Context
 

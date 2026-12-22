@@ -1,5 +1,4 @@
 import csv
-import json
 import re
 import unicodedata
 from pathlib import Path
@@ -8,6 +7,7 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
+from pages import split_page
 from parsing import describe, governed_case
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -313,12 +313,8 @@ def test_governed_case(following, case):
 
 
 def test_first_verses_read_as_on_the_page():
-    page = (ROOT / "index.html").read_text(encoding="utf-8")
-    data = page[page.index("const T=[") : page.index("const KEY=")]
-    shown = [
-        json.loads(f'"{entry}"').split("|")[:2]
-        for entry in re.findall(r'\["[^"]*", "((?:[^"\\]|\\.)*)"\]', data)
-    ]
+    prologue = split_page()[1][0][:18]
+    shown = [entry.split("|")[:2] for verse in prologue for _, entry in verse["gr"]]
     rows = read_tsv(ROOT / "data" / "nestle1904-jan1.tsv")
     rows = [r for r in rows if int(r["BCV"].split(":")[1]) <= 18]
     assert len(rows) == len(shown) == 252

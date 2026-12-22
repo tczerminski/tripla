@@ -3,7 +3,7 @@
 Behaviour that is correct but surprising.
 
 ## Data
-- **BSB has no John 5:4.** Its `en` is `null`. The Greek and UBG have the verse.
+- **BSB has no John 5:4.** Its `en` is `null`, and the page says so in place of the verse. The Greek and UBG have it.
 - **UBG follows another Greek text**, close to the Textus Receptus. Polish words without a link are often right: their Greek is not in Nestle 1904 (1:27, 1:28, 1:42).
 - **One meaning line per lemma.** διά shows "through, because of" in every verse; the case decides. A hint has to help where that misleads.
 - **`form` can repeat a doubtful tag of the source.** In 1:12 τέκνα is tagged nominative, though beside γενέσθαι it is better taken as accusative. The hint there says so.
@@ -18,7 +18,22 @@ Behaviour that is correct but surprising.
 - **A correction of English links replaces the whole verse**, and its text joined together must equal the BSB exactly.
 - **Lists of words without a counterpart are not errors.** They are printed to be read.
 
+- **The page is generated after the JSON.** After a correction run `python3 tools/john/build.py`, then `python3 tools/build_data.py`; a test fails until both are done.
+- **A slash or an equals sign in a translation is refused**, and so is a `|` in a lemma, form or meaning. They separate the parts in the page's notation.
+
+## The page
+- **Work saved by the page of 1:1-18 does not appear.** It is under another key, `prolog-jana-v1`, which this page neither reads nor changes (ADR 0006).
+- **Text can appear in an open chapter without being typed there.** It comes from another tab, or from a storage that could not be read before. Verses changed here and not saved yet are never replaced.
+- **A save writes other chapters too**, if they have unsaved changes.
+- **A record deleted while the page is open comes back** with the next change in that chapter, because the page takes a missing record for a loss and not for an empty chapter.
+- **The `storage` event was checked in Chromium only.** Without it another tab's text appears later, but is not overwritten (ADR 0006).
+- **A report of a mouse that has not moved is ignored.** The bar can grow over the hint under the mouse, and the browser then says that the mouse has left the hint. After a scroll the report counts, because the text has moved. If the page moves in one single jump, the old word stays lit until the mouse moves: Chromium reports the mouse before the scroll.
+- **The bar keeps its height while the mouse is over it**, even if it has less to show. Otherwise the button would move away from the mouse and a hint could take its place.
+- **`#6:99` opens the top of chapter 6, and `#22` opens chapter 1.** An address never gives an error.
+
 ## Testing
-- **The page and the data differ on purpose in one way**: a meaning in the table may have more senses than on the page. The tests allow exactly that.
-- **A correction of English links in 1:1-18 changes the page too.** Run `python3 tools/build_data.py` after it, or a test fails.
-- **Run the tests** with `uv run --no-project --with pytest --with pytest-cov --with hypothesis pytest`. The tools themselves need only Python.
+- **`tests/john/prologue.tsv` is never updated.** It holds the forms and meanings of 1:1-18 made by hand for the first page. A meaning in the table may have more senses than there; the tests allow exactly that.
+- **The `*-jan1*` files in `data/` are read only by the tests**, as a reference made apart from `data/john/`.
+- **Playwright is pinned to 1.62.0**, because each version wants its own Chromium. If that browser is missing, the page tests fail and say how to install it; they are never skipped.
+- **The page tests block the network**, so they measure the layout with fallback fonts.
+- **Run the tests** with `uv run --no-project --with pytest --with pytest-cov --with hypothesis --with playwright==1.62.0 pytest`. The tools themselves need only Python.
