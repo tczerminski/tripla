@@ -301,7 +301,7 @@ def test_work_changed_while_the_file_was_being_saved_is_not_replaced(saver, stag
     assert r.storage() == before
     # Saved once more, now with the change.
     changed = {n: work for n, work in contents(records(r)).items() if n in WORK}
-    assert changed[chapter][0][4] == "później"
+    assert changed[chapter][4] == "później"
     change_plan(r, wait=None)
     r.in_dialog("Save and open").click()
     r.expect_dialog("Opened")
@@ -457,4 +457,4 @@ def test_a_chapter_out_of_reach_at_the_answer_is_not_replaced_by_what_was_known_
     assert r.page.evaluate("window.failing") == 0
     close(r)
     assert_untouched(r, before)
-    assert contents(records(r))[10][0] == ["", "dziesiąty", "", "", "później"]
+    assert contents(records(r))[10] == ["", "dziesiąty", "", "", "później"]

@@ -13,7 +13,7 @@ A working mockup in a single file, `index.html`, with the whole Gospel of John: 
 - The look is approved; don't change it without asking: ecru like a page of an old book, sepia, rubric red, the Cardo typeface. One light palette, in dark mode too.
 - The book and the chapter stand in the middle of the header, between the arrows: `‹ John 6 ›`.
 - Pointing at a word highlights its counterpart and draws a thread to it.
-- Own words are linked to Greek ones with the "Link" button on the bottom bar. The app does not mark unlinked Greek words.
+- The author's own translation is plain text: its words are not linked to the Greek (ADR 0008). The links of the UBG and the BSB stay.
 - The whole translation is hidden by default; the eye icon shows and hides each verse. Word meanings are turned on separately and are hidden again every time the page opens. Hints are closed until asked for, verse by verse, and light only Greek words. The app must not help before the author's own attempt.
 
 ## The whole Gospel
@@ -45,10 +45,9 @@ where the numbers point to the verse's Greek words (from 1) and an empty value m
 Don't edit `const J` by hand: it is generated from `data/john/`. `T` is the open chapter.
 User state: localStorage, one record per chapter, `tripla-john-N` (N from 1 to 21), and `tripla-lang` for the language (ADR 0006). Keep `tripla-john-N` compatible, because it holds the author's translation. The page does not touch `prolog-jana-v1`, the key of the first page.
 In a record `open` lists the opened verses (from 0). In the page `S` is the state of the open chapter, and `S.open[v]` is true or false. A change marks its verse in `S.text` or `S.eyes`, then calls `save()`, which is `store()` and `notice()`.
-`mine[v]` is the verse's text, and `links[v][n]` holds the Greek word numbers for its n-th word (e.g. `"4,5"`, empty = not linked).
-The third column is a text field with a mirror, `.own p`, laid over it: both must have the same typeface, line height and line breaks.
+`mine[v]` is the verse's text. Records and files of older pages also have `links`: they are ignored, and the next save of the chapter drops them.
 At a new address the storage will be empty: the translation is carried over with "My work", by saving it to a file and opening the file there (ADR 0007).
-A file holds `mine` and `links` of every chapter with text, never the opened verses or the language. Opening one replaces the whole translation or changes nothing, and stores it with `store()`, like any other change. It replaces only the work that the reader was asked about or has a copy of: `offer()` compares `work()` before it goes on. What waits (reading, saving, sharing) checks `live(t)` before it touches the dialog. `parse()` refuses a file with anything wrong in it. Keep files of version 1 readable, because they may be the only copy.
+A file holds `mine` of every chapter with text, never the opened verses or the language. Opening one replaces the whole translation or changes nothing, and stores it with `store()`, like any other change. It replaces only the work that the reader was asked about or has a copy of: `offer()` compares `work()` before it goes on. What waits (reading, saving, sharing) checks `live(t)` before it touches the dialog. `parse()` refuses a file with anything wrong in it. Keep files of version 1 readable, because they may be the only copy.
 
 ## Next
 1. The teacher's corrections to the UBG links and the hints.

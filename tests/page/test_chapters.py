@@ -210,22 +210,6 @@ def test_a_word_pointed_at_in_one_chapter_is_not_lit_in_another(reader):
         assert r.lit() == []
 
 
-def test_linking_ends_with_the_chapter(reader):
-    record = {"open": [], "mine": ["jedno słowo"], "links": []}
-    r = reader().seed({f"tripla-john-{n}": record for n in (6, 7)}).open("#6")
-    r.choose(1, 1)
-    r.button("Link").click()
-    expect(r.button("Done")).to_be_visible()
-    r.go("#7")
-    r.expect_chapter(7)
-    expect(r.button("Done")).not_to_be_visible()
-    r.choose(1, 1)
-    expect(r.button("Link")).to_be_visible()
-    # And the field can be typed in again.
-    r.field(1).fill("dwa słowa")
-    assert r.record(7)["links"][0] == ["", ""]
-
-
 def test_an_eye_keeps_the_focus_and_its_blurred_verse_is_no_second_stop(reader):
     r = reader().open("#6")
     r.field(1).focus()
@@ -247,7 +231,7 @@ Object.defineProperty(navigator, 'clipboard', {
 
 def test_the_copy_holds_the_current_chapter_with_full_verse_numbers(reader):
     r = reader(script=COPIED)
-    r.seed({"tripla-john-1": {"open": [], "mine": ["Na początku"], "links": []}}).open("#6")
+    r.seed({"tripla-john-1": {"open": [], "mine": ["Na początku"]}}).open("#6")
     r.field(1).fill("Potem")
     r.field(44).fill("Nikt nie może przyjść")
     r.button("Copy my translation").click()

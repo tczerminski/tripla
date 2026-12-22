@@ -145,10 +145,6 @@ class Reader:
         """The text of every field of the own translation."""
         return self.page.locator(".k.my textarea").evaluate_all("all => all.map(t => t.value)")
 
-    def own_word(self, verse, n):
-        """A word of the own translation, which can be clicked only while linking."""
-        return self.cell("my", verse).locator(".w").nth(n - 1)
-
     def hints_button(self, verse):
         name = re.compile(r"^(Show|Hide) (hint|\d+ hints)$")
         return self.cell("my", verse).get_by_role("button", name=name)
@@ -208,25 +204,6 @@ class Reader:
         """Chooses a Greek word that is not chosen yet."""
         self.greek(verse, n).click()
         self.rest()
-
-    def link(self, verse, greek, *own):
-        """Links one Greek word with words of the own translation, as a reader does."""
-        self.choose(verse, greek)
-        self.button("Link").click()
-        for n in own:
-            self.own_word(verse, n).click()
-        self.button("Done").click()
-        self.rest()
-
-    def linked(self, verse, words):
-        """For each Greek word with links, the own words lit while it is pointed at."""
-        found = {}
-        for n in range(1, words + 1):
-            self.greek(verse, n).hover()
-            if own := [word for _, word in self.lit("my")]:
-                found[n] = own
-        self.rest()
-        return found
 
     def box(self, locator):
         box = locator.bounding_box()

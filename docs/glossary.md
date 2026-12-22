@@ -9,7 +9,7 @@ Names as they appear in the data and the code.
 | **Nestle 1904** | The edition whose text and word order number the Greek words. |
 | **SBLGNT** | SBL Greek New Testament. Used only to convert the published English links. |
 | **word number** (`n`) | A Greek word's place in its verse in Nestle 1904, from 1. |
-| **link** | The Greek words behind a piece of a translation. An empty list means no counterpart in this Greek text. |
+| **link** | The Greek words behind a piece of a published translation. An empty list means no counterpart in this Greek text. |
 | **segment** | A piece of a translation that shares one link; one or more words. |
 | **correction** | A verse in `links-en/corrections.tsv` that replaces the published English links. |
 | **corrected tag** | A lemma (`CORRECTED`) or one word in one verse (`CORRECTED_AT`) that the build changes, because the source is wrong or misleads. |
@@ -22,10 +22,10 @@ Names as they appear in the data and the code.
 | **watch-out** | A hint about a place where it is easy to go wrong. The page calls it "Watch out". |
 | **topic** | What a hint is about, from the closed list in `topics.txt`. |
 | **checked** | A teacher has confirmed the links of a verse, or a hint. |
-| **own translation** | What the reader writes in the third column, with its links (`mine`, `links`). |
+| **own translation** | What the reader writes in the third column, as plain text (`mine`). |
 | **record** | What the browser keeps of one chapter, under `tripla-john-N`: the own translation and the opened verses. |
 | **unsaved** | Changed in the page but not yet in the record, because the storage failed. The bar shows a notice while there is any. |
-| **work** | The own translation of all chapters, with its links. The dialog "My work" says how much there is; only verses with text count. |
+| **work** | The own translation of all chapters. The dialog "My work" says how much there is; only verses with text count. |
 | **work file** | The work as a file, `tripla-john-YYYY-MM-DD.txt`, with `format`, `version`, `saved` and `chapters` (ADR 0007). |
 | **copy** | The work file saved before another file is opened. The page is sure of it only after the "Save as" window. |
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |

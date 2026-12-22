@@ -24,18 +24,13 @@ def verse(john):
 
 
 @pytest.fixture
-def linked(reader, verse):
-    """Opens John 6 with 6:44 open and with an own word linked to every Greek word of it, so
-    that a hint has translations to light by mistake."""
+def uncovered(reader, verse):
+    """Opens John 6 with the published translation of 6:44 uncovered, so that a hint has
+    counterparts to light by mistake, and with a text of one's own beside it."""
 
     def new(**options):
         words = [f"słowo{w['n']}" for w in verse["greek"]]
-        links = [str(w["n"]) for w in verse["greek"]]
-        record = {
-            "open": [43],
-            "mine": [""] * 43 + [" ".join(words)] + [""] * 27,
-            "links": [[] for _ in range(43)] + [links] + [[] for _ in range(27)],
-        }
+        record = {"open": [43], "mine": [""] * 43 + [" ".join(words)]}
         r = reader(**options).seed({RECORD: record}).open("#6:44")
         r.hints_button(44).click()
         return r
@@ -47,12 +42,11 @@ def assert_only_its_greek(r, verse, n=1):
     assert r.lit() == [("gr", verse["verse"], word) for word in hint_words(verse, n)]
 
 
-def test_a_greek_word_lights_both_translations_unlike_a_hint(linked, verse):
+def test_a_greek_word_lights_the_translation_unlike_a_hint(uncovered, verse):
     # Without this the tests below could pass on a page with nothing to light.
-    r = linked()
+    r = uncovered()
     number = verse["hints"][0]["words"][0]
     r.greek(44, number).hover()
-    assert r.lit("my") == [(44, f"słowo{number}")]
     assert r.lit("pl") != []
 
 
@@ -94,8 +88,8 @@ def test_open_hints_are_closed_when_the_page_comes_back(reader, leave):
     expect(r.page.locator(".hint")).to_have_count(0)
 
 
-def test_pointing_at_a_hint_lights_its_greek_words_only(linked, verse):
-    r = linked()
+def test_pointing_at_a_hint_lights_its_greek_words_only(uncovered, verse):
+    r = uncovered()
     for n in range(1, len(verse["hints"]) + 1):
         r.hint(44, n).hover()
         assert_only_its_greek(r, verse, n)
@@ -104,8 +98,8 @@ def test_pointing_at_a_hint_lights_its_greek_words_only(linked, verse):
     assert r.lit() == []
 
 
-def test_a_chosen_hint_stays_lit_until_it_is_chosen_again(linked, verse):
-    r = linked()
+def test_a_chosen_hint_stays_lit_until_it_is_chosen_again(uncovered, verse):
+    r = uncovered()
     r.hint(44).click()
     r.rest()
     assert_only_its_greek(r, verse)
@@ -115,8 +109,8 @@ def test_a_chosen_hint_stays_lit_until_it_is_chosen_again(linked, verse):
 
 
 @pytest.mark.parametrize("key", ["Enter", "Space"])
-def test_a_hint_works_from_the_keyboard(linked, verse, key):
-    r = linked()
+def test_a_hint_works_from_the_keyboard(uncovered, verse, key):
+    r = uncovered()
     button = r.hints_button(44)
     button.press("Enter")
     expect(r.hint(44)).to_have_count(0)
@@ -138,16 +132,16 @@ def test_a_hint_works_from_the_keyboard(linked, verse, key):
     assert r.lit() == []
 
 
-def test_a_hint_works_by_touch(linked, verse):
-    r = linked(width=375, height=720, touch=True)
+def test_a_hint_works_by_touch(uncovered, verse):
+    r = uncovered(width=375, height=720, touch=True)
     r.hint(44).tap()
     assert_only_its_greek(r, verse)
     r.hint(44).tap()
     assert r.lit() == []
 
 
-def test_closing_the_hints_puts_out_the_chosen_one(linked):
-    r = linked()
+def test_closing_the_hints_puts_out_the_chosen_one(uncovered):
+    r = uncovered()
     r.hint(44).click()
     r.hints_button(44).click()
     r.rest()
@@ -155,29 +149,9 @@ def test_closing_the_hints_puts_out_the_chosen_one(linked):
     expect(r.bar).to_contain_text("Choose a word")
 
 
-def test_link_is_not_offered_while_a_hint_is_chosen(linked):
-    r = linked()
-    link = r.button("Link")
-    r.choose(44, 1)
-    expect(link).to_be_visible()
-    r.hint(44).click()
-    r.rest()
-    expect(link).not_to_be_visible()
-    r.choose(44, 1)
-    # Choosing a hint also ends linking, or the next click on an own word would link it.
-    link.click()
-    r.hint(44).click()
-    r.rest()
-    expect(link).not_to_be_visible()
-    expect(r.button("Done")).not_to_be_visible()
-    before = r.storage()
-    r.own_word(44, 1).click(force=True)
-    assert r.storage() == before
-
-
 @pytest.mark.parametrize(("width", "form_shown"), [(375, False), (1440, True), (1920, True)])
-def test_the_bar_is_brief_for_a_hint_on_a_phone(linked, verse, width, form_shown):
-    r = linked(width=width, height=800)
+def test_the_bar_is_brief_for_a_hint_on_a_phone(uncovered, verse, width, form_shown):
+    r = uncovered(width=width, height=800)
     word = verse["greek"][verse["hints"][0]["words"][0] - 1]
     r.hint(44).click()
     r.rest()
@@ -190,8 +164,8 @@ def test_the_bar_is_brief_for_a_hint_on_a_phone(linked, verse, width, form_shown
     expect(form).to_be_visible()
 
 
-def test_the_bar_shows_the_meanings_of_a_hint_on_a_phone_when_they_are_on(linked, verse):
-    r = linked(width=375, height=800)
+def test_the_bar_shows_the_meanings_of_a_hint_on_a_phone_when_they_are_on(uncovered, verse):
+    r = uncovered(width=375, height=800)
     words = [verse["greek"][n - 1] for n in verse["hints"][0]["words"]]
     r.hint(44).click()
     r.rest()
@@ -264,13 +238,11 @@ def test_a_hint_stays_lit_under_a_still_mouse(reader, john, width, chapter, vers
 
 @pytest.mark.parametrize("width", [700, 1440])
 @pytest.mark.parametrize("target", ["word", "hint"])
-def test_link_acts_on_the_word_the_bar_shows(reader, john, width, target):
+def test_show_meaning_acts_on_the_word_the_bar_shows(reader, john, width, target):
     # A word is chosen, and on the way to the button the mouse meets another word or a hint.
     chapter, verse = 2, 15
-    data = john[chapter][verse - 1]
-    record = {"open": [], "mine": [""] * 14 + ["słowo"] + [""] * 10, "links": [[]] * 25}
-    r = reader(width=width, height=800)
-    r.seed({f"tripla-john-{chapter}": record}).open(f"#{chapter}:{verse}")
+    chosen = john[chapter][verse - 1]["greek"][0]
+    r = reader(width=width, height=800).open(f"#{chapter}:{verse}")
     r.hints_button(verse).click()
     r.choose(verse, 1)
     other = r.greek(verse, 9) if target == "word" else r.hint(verse, longest(john, chapter, verse))
@@ -278,17 +250,16 @@ def test_link_acts_on_the_word_the_bar_shows(reader, john, width, target):
     for _ in range(3):
         r.page.mouse.move(box["x"] + 8, box["y"] + box["height"] - 6)
         r.frames()
-    button = r.box(r.button("Link"))
+    assert r.bar_words() != [plain(chosen["text"])]
+    button = r.box(r.button("Show meaning"))
     r.page.mouse.move(button["x"] + button["width"] / 2, button["y"] + button["height"] / 2)
     r.frames()
     # The bar may have changed its height under the mouse; the reader follows the button.
-    r.button("Link").hover()
-    shown = r.bar_words()
-    r.button("Link").click()
-    assert r.bar_words() == shown
-    r.own_word(verse, 1).click()
-    linked = r.record(chapter)["links"][verse - 1][0].split(",")
-    assert [plain(data["greek"][int(n) - 1]["text"]) for n in linked] == shown
+    r.button("Show meaning").hover()
+    assert r.bar_words() == [plain(chosen["text"])]
+    r.button("Show meaning").click()
+    assert r.bar_words() == [plain(chosen["text"])]
+    assert r.bar.locator("b").all_text_contents() == [chosen["meaning"]]
 
 
 def test_the_name_of_a_hint_says_what_it_asks_for(reader, john):
@@ -332,8 +303,8 @@ def test_a_chosen_hint_is_pressed_for_a_screen_reader_and_the_others_are_not(rea
     assert pressed() == ["false", "false"]
 
 
-def test_closing_hints_leaves_a_hint_of_another_verse_chosen(linked, verse):
-    r = linked()
+def test_closing_hints_leaves_a_hint_of_another_verse_chosen(uncovered, verse):
+    r = uncovered()
     r.hints_button(43).click()
     r.hint(44).click()
     r.hints_button(43).click()
@@ -341,15 +312,15 @@ def test_closing_hints_leaves_a_hint_of_another_verse_chosen(linked, verse):
     assert_only_its_greek(r, verse)
 
 
-def test_a_verse_of_the_open_chapter_leaves_its_hints_open(linked):
-    r = linked()
+def test_a_verse_of_the_open_chapter_leaves_its_hints_open(uncovered):
+    r = uncovered()
     r.go("#6:50")
     r.expect_chapter(6)
     expect(r.hint(44)).to_have_count(1)
 
 
-def test_a_hint_that_was_only_pointed_at_is_not_chosen_by_the_language(linked):
-    r = linked()
+def test_a_hint_that_was_only_pointed_at_is_not_chosen_by_the_language(uncovered):
+    r = uncovered()
     r.hint(44).hover()
     r.button("English").click()
     r.rest()
@@ -357,9 +328,9 @@ def test_a_hint_that_was_only_pointed_at_is_not_chosen_by_the_language(linked):
     expect(r.bar).to_contain_text("Choose a word")
 
 
-def test_a_hint_says_nothing_of_counterparts(linked):
+def test_a_hint_says_nothing_of_counterparts(uncovered):
     # It never lights the translation, so "no counterpart" would be untrue.
-    r = linked()
+    r = uncovered()
     r.hint(44).click()
     expect(r.bar).not_to_contain_text("No counterpart")
 
@@ -367,24 +338,23 @@ def test_a_hint_says_nothing_of_counterparts(linked):
 # The keyboard and the bar
 
 
-def test_from_the_keyboard_link_acts_on_the_chosen_word(linked, verse):
-    r = linked()
-    chosen, passed = (plain(verse["greek"][n - 1]["text"]) for n in (1, 3))
+def test_from_the_keyboard_show_meaning_acts_on_the_chosen_word(uncovered, verse):
+    r = uncovered()
+    chosen, passed = (verse["greek"][n - 1] for n in (1, 3))
     r.choose(44, 1)
     r.greek(44, 1).focus()
     r.page.keyboard.press("Tab")
     r.page.keyboard.press("Tab")
-    assert r.bar_words() == [passed]
-    r.button("Link").focus()
-    assert r.bar_words() == [chosen]
+    assert r.bar_words() == [plain(passed["text"])]
+    r.button("Show meaning").focus()
+    assert r.bar_words() == [plain(chosen["text"])]
     r.page.keyboard.press("Enter")
-    assert r.bar_words() == [chosen]
-    r.own_word(44, 2).press("Enter")
-    assert r.record(6)["links"][43][1] == "1,2"
+    assert r.bar_words() == [plain(chosen["text"])]
+    assert r.bar.locator("b").all_text_contents() == [chosen["meaning"]]
 
 
-def test_from_the_keyboard_the_bar_shows_the_chosen_word_after_a_hint(linked, verse):
-    r = linked()
+def test_from_the_keyboard_the_bar_shows_the_chosen_word_after_a_hint(uncovered, verse):
+    r = uncovered()
     chosen = plain(verse["greek"][0]["text"])
     r.choose(44, 1)
     r.hints_button(44).focus()
@@ -393,12 +363,10 @@ def test_from_the_keyboard_the_bar_shows_the_chosen_word_after_a_hint(linked, ve
     r.button("Show meaning").focus()
     assert r.bar_words() == [chosen]
     assert r.lit("gr") == [(44, chosen)]
-    expect(r.button("Link")).to_be_visible()
     r.hint(44).click()
     r.rest()
     r.button("Show meaning").focus()
     assert r.bar_words() == hint_words(verse, 1)
-    expect(r.button("Link")).not_to_be_visible()
 
 
 # The mouse and the bar
@@ -420,7 +388,7 @@ def test_the_bar_keeps_its_height_only_while_the_mouse_is_over_it(reader, john, 
         assert full > empty
         r.page.mouse.move(x, 780)
         r.frames()
-        # If it shrank now, "Link" would move away from the mouse that is coming for it.
+        # If it shrank now, "Show meaning" would move away from the mouse that is coming for it.
         assert abs(r.box(r.bar)["height"] - full) < 1
         assert r.lit() == []
 
@@ -433,8 +401,8 @@ def test_the_bar_keeps_its_height_only_while_the_mouse_is_over_it(reader, john, 
     assert abs(r.box(r.bar)["height"] - empty) < 1
 
 
-def test_a_mouse_that_leaves_the_window_points_at_nothing(linked):
-    r = linked()
+def test_a_mouse_that_leaves_the_window_points_at_nothing(uncovered):
+    r = uncovered()
     r.hint(44).hover()
     r.page.mouse.move(-20, 300)
     r.frames()

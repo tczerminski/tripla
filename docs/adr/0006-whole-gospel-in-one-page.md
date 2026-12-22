@@ -1,6 +1,6 @@
 # 0006. The whole Gospel in one page
 
-Status: accepted
+Status: accepted; the links of the own translation are removed by [0008](0008-own-translation-is-plain-text.md)
 Date: 2026-12-22
 
 ## Context
@@ -40,7 +40,7 @@ Text and opened verses are remembered apart. Otherwise opening a verse whose tex
 - The page has one verse on a line of its data, so a diff shows which verses a correction changed.
 - The notes on words of 1:1-18 are gone; the hints replace them. The meanings now come from `meanings.tsv`.
 - What was written on the page of 1:1-18 has to be copied over by hand.
-- Two tabs overwrite each other only when both change the text or the links of the same verse and one has not yet seen the other's change. The one that saves last wins.
+- Two tabs overwrite each other only when both change the text of the same verse and one has not yet seen the other's change. The one that saves last wins.
 - The `storage` event between pages opened from disk was checked in Chromium only. In a browser that does not send it, a tab shows the other tab's text after its own next change or when the chapter is opened again. Nothing is overwritten in between, because every save merges.
 - Work that is not saved is lost when the page is closed or reloaded. The page warns but does not hold the reader back.
 - If the page is ever served over a network to many readers, or gets a second book, one file for each chapter should be weighed again.
