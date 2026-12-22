@@ -115,7 +115,7 @@ footer a:hover{text-decoration-color:var(--red)}
 #info:has(#unsaved p){flex-wrap:wrap}
 @media(max-width:1120px){#out{grid-template-columns:repeat(2,auto minmax(0,max-content))}}
 /* The button goes under the words, which need the whole width. */
-@media(max-width:900px){#info:has(#out div){flex-wrap:wrap}#out:has(div){flex-basis:100%}#out em,#out p{padding-inline-end:12px}}
+@media(max-width:900px){#info:has(#out div){flex-wrap:wrap;justify-content:center}#out:has(div){flex-basis:100%}#out em,#out p{padding-inline-end:12px}}
 @media(max-width:680px){#out{grid-template-columns:auto minmax(0,max-content)}#out em,#out p{padding-inline-end:0}
 #info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:clamp(18px,6vw,27px)}#mean{padding:0 12px}
 /* A hint can name many words: with their parsing the bar would fill half of a phone. */
