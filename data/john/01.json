@@ -4203,21 +4203,21 @@
           "checked": false
         },
         {
+          "kind": "notice",
+          "words": [
+            7
+          ],
+          "topic": "word meaning",
+          "text": "ἐσκήνωσεν is related to σκηνή, “tent”. What picture does it carry that a plain verb for living somewhere would lose?",
+          "checked": false
+        },
+        {
           "kind": "watch-out",
           "words": [
             17
           ],
           "topic": "word meaning",
           "text": "Scholars disagree whether the second part of μονογενής has to do with being begotten or with being one of a kind. UBG and BSB show the two views.",
-          "checked": false
-        },
-        {
-          "kind": "watch-out",
-          "words": [
-            20
-          ],
-          "topic": "agreement",
-          "text": "πλήρης looks nominative, so it does not seem to agree with δόξαν or μονογενοῦς. Does it go back to ὁ Λόγος? Some take it as an indeclinable form, which leaves the question open.",
           "checked": false
         }
       ]
