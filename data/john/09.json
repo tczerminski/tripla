@@ -1829,7 +1829,7 @@
             15,
             18
           ],
-          "topic": "pronouns",
+          "topic": "word order",
           "text": "αὐτοῦ stands before τὸν πηλὸν. Does it have to go with the mud, or can it go with the eyes? How does BSB take it?",
           "checked": false
         }
@@ -4879,7 +4879,7 @@
             18,
             19
           ],
-          "topic": "pronouns",
+          "topic": "word order",
           "text": "μου comes before the whole phrase with ἐπὶ. With which noun does it go? Now look again at αὐτοῦ in verse 6.",
           "checked": false
         }
@@ -10596,19 +10596,7 @@
           }
         ]
       },
-      "hints": [
-        {
-          "kind": "watch-out",
-          "words": [
-            7,
-            8,
-            13
-          ],
-          "topic": "pronouns",
-          "text": "Does τούτῳ point back to verse 29, or forward to the clause with ὅτι?",
-          "checked": false
-        }
-      ]
+      "hints": []
     },
     {
       "verse": 31,

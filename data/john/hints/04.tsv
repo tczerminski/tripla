@@ -22,7 +22,7 @@ verse	kind	words	topic	checked	text
 11	notice	9,11	word meaning	0	Verse 6 spoke of a πηγὴ, here it is a φρέαρ. One word looks at the water that springs up, the other at the shaft. Which goes better with βαθύ?
 11	watch-out	4,7	conjunctions and particles	0	After οὔτε you expect a second οὔτε, but καὶ follows. Are the two clauses still parts of one argument?
 11	watch-out	3	word meaning	0	Κύριε can be a polite address or much more. The woman says it here and in verses 15 and 19. How much does she know about Jesus each time?
-12	watch-out	1	οὐ and μή	0	μὴ at the head of a question shows which answer the speaker expects. What tone does this give to the woman’s words?
+12	watch-out	1	questions	0	μὴ at the head of a question shows which answer the speaker expects. What tone does this give to the woman’s words?
 12	watch-out	17,22,26	pronouns	0	αὐτοῦ comes three times. Does it always refer to the same noun? Check the gender in each case.
 13	notice	9,10,11	prepositions	0	In verse 12 ἐξ αὐτοῦ named the well. Does ἐκ here name the place someone drinks from, or what is drunk?
 14	notice	4	aspect	0	Verse 13 had the present πίνων; here the verb is the aorist πίῃ. What difference between the two kinds of drinking could the change suggest?
@@ -56,7 +56,7 @@ verse	kind	words	topic	checked	text
 31	watch-out	4	word meaning	0	ἐρωτάω can introduce a question, as in 1:19, or a request. Which is it here? Look at the form of the verb in the disciples’ words.
 32	notice	8	infinitive	0	φαγεῖν comes after ἔχω and βρῶσιν. Does it depend on the verb or on the noun, and what does it tell you about βρῶσιν?
 33	notice	11	infinitive	0	In verse 32 φαγεῖν went with a noun. Here there is no such noun: what is the object of ἤνεγκεν?
-33	watch-out	7	οὐ and μή	0	Μή opens the disciples’ question. Do they really think that someone did this? Set it beside οὐχ in verse 35.
+33	watch-out	7	questions	0	Μή opens the disciples’ question. Do they really think that someone did this? Set it beside οὐχ in verse 35.
 34	notice	5,6,8	predicate nominative	0	Ἐμὸν βρῶμά stands on one side of ἐστιν. What stands on the other side, where you would expect a noun?
 34	notice	9,16	aspect	0	After one ἵνα come a present, ποιῶ, and an aorist, τελειώσω. How does each tense suit the meaning of its verb? Some editions have an aorist for the first one too, ποιήσω.
 35	notice	2	pronouns	0	ὑμεῖς comes before λέγετε, and later λέγω ὑμῖν follows. What two ways of seeing the harvest are set side by side?
@@ -71,8 +71,8 @@ verse	kind	words	topic	checked	text
 40	notice	16,17	accusative case	0	δύο ἡμέρας is accusative, but it is not the object of ἔμεινεν. Which question about time does this case answer?
 41	notice	2,3	dative case	0	πολλῷ is dative beside the comparative πλείους. What does it measure?
 42	notice	9,12	pronouns	0	σὴν and αὐτοὶ are both emphatic. Which two grounds for believing do the Samaritans compare?
-42	watch-out	10	word meaning	0	Verse 39 called the woman’s words λόγος; here it is λαλιὰ. This need not be a slight: in 8:43 Jesus uses the word of his own speech.
-42	watch-out	24	textual difference	0	UBG ends with one more title because it follows a Greek text with ὁ Χριστός. This text ends with κόσμου.
+42	watch-out	10	word meaning	0	Verse 39 called the woman’s words λόγος; here it is λαλιὰ. Is that a slight? See how Jesus uses the word in 8:43.
+42	watch-out	24	textual difference	0	UBG ends with one more title because it follows a Greek text with ὁ Χριστός. This text ends with κόσμου. Compare verse 29: who used that title there?
 43	notice	3,4,5	article	0	In verse 40 δύο ἡμέρας had no article; now it is τὰς δύο ἡμέρας. What does the article tell you about these days?
 44	notice	4	aspect	0	BSB places ἐμαρτύρησεν further back in the past than the journey. Does the aorist itself say so, or does the context?
 44	watch-out	2,10	conjunctions and particles	0	γὰρ should give a reason for the journey in verse 43, but the link is hard to see. Which region or town πατρίδι means is disputed.

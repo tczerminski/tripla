@@ -6430,17 +6430,7 @@
           }
         ]
       },
-      "hints": [
-        {
-          "kind": "notice",
-          "words": [
-            1
-          ],
-          "topic": "questions",
-          "text": "The question opens with οὐ. Which answer does the speaker expect from the crowd?",
-          "checked": false
-        }
-      ]
+      "hints": []
     },
     {
       "verse": 20,
@@ -8654,7 +8644,7 @@
             9,
             10
           ],
-          "topic": "οὐ and μή",
+          "topic": "questions",
           "text": "A question with μή usually expects the answer no. Do these speakers sound sure of that, or is ποτε a sign that they are wondering?",
           "checked": false
         },
@@ -10642,7 +10632,7 @@
           "words": [
             15
           ],
-          "topic": "οὐ and μή",
+          "topic": "questions",
           "text": "μὴ shows which answer the speakers expect to their question. What does that tell you about their opinion of οὗτος?",
           "checked": false
         },
@@ -13904,7 +13894,7 @@
             7
           ],
           "topic": "pronouns",
-          "text": "λαμβάνειν takes an accusative object, yet οὗ is genitive. Look at the noun just before it: what has happened to the case?",
+          "text": "λαμβάνειν takes an accusative object, yet οὗ is genitive. Look at the noun just before it: what has happened to the case? Compare 4:14.",
           "checked": false
         },
         {
@@ -17911,7 +17901,7 @@
             1
           ],
           "topic": "textual difference",
-          "text": "The bracket before Καὶ closes only in 8:11. The oldest manuscripts of John do not have these twelve verses, while the majority of later ones do. Where they come from is debated.",
+          "text": "The bracket before Καὶ closes only in 8:11. The oldest manuscripts of John do not have these twelve verses, while the majority of later ones do. Most scholars think they were added later, but some defend their place here.",
           "checked": false
         }
       ]

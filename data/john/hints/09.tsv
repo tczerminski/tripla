@@ -8,7 +8,7 @@ verse	kind	words	topic	checked	text
 5	notice	6,7	article	0	Compare the same title in 8:12. Which words does that verse have that are missing here? Does the claim change, or only the emphasis?
 5	watch-out	1,5	subjunctive	0	UBG has one and the same word here and for ἕως in verse 4. Does ὅταν with the subjunctive say quite the same?
 6	watch-out	12	textual difference	0	UBG has a different verb, because its Greek text, like several modern editions, has ἐπέχρισεν. This text has that verb only in verse 11. What picture does each verb give?
-6	watch-out	13,14,15,18	pronouns	0	αὐτοῦ stands before τὸν πηλὸν. Does it have to go with the mud, or can it go with the eyes? How does BSB take it?
+6	watch-out	13,14,15,18	word order	0	αὐτοῦ stands before τὸν πηλὸν. Does it have to go with the mud, or can it go with the eyes? How does BSB take it?
 7	notice	5,17	middle and passive voice	0	νίψαι and ἐνίψατο are both middle. There is no object: who is washed, and by whom?
 7	notice	11,13	perfect tense	0	ὃ is neuter, but Ἀπεσταλμένος is masculine and perfect. Whom does John often describe as sent? Does the writer want you to think of him here?
 7	watch-out	4,5,6	prepositions	0	εἰς often answers the question “where to?”, but washing is not a movement. Which of the two commands suits it better? Verse 11 helps.
@@ -23,7 +23,7 @@ verse	kind	words	topic	checked	text
 13	notice	6,7,8	article	0	What is the adverb ποτε doing between the article and the adjective? Read the phrase without it, and see what would be untrue.
 14	notice	2,3	conjunctions and particles	0	δὲ does not mark a contrast here. It brings in a fact that the story has kept back until now. In which later verse does this fact begin to matter?
 14	watch-out	5,6	pronouns	0	The noun ἡμέρᾳ stands inside the relative clause, after ᾗ, and not in front of it. Rebuild the phrase in the order you are used to.
-15	watch-out	16,17,18,19	pronouns	0	μου comes before the whole phrase with ἐπὶ. With which noun does it go? Now look again at αὐτοῦ in verse 6.
+15	watch-out	16,17,18,19	word order	0	μου comes before the whole phrase with ἐπὶ. With which noun does it go? Now look again at αὐτοῦ in verse 6.
 16	notice	9,10,11,12,13	word order	0	οὗτος belongs with ὁ ἄνθρωπος, but it stands apart. What has the writer put between them, and which part of the sentence gains weight by it?
 16	watch-out	23,24	article	0	The first group said ὁ ἄνθρωπος; the others say ἄνθρωπος ἁμαρτωλὸς without the article. Do they call Jesus a sinner, or do they speak in general?
 17	notice	7	pronouns	0	λέγεις already shows the person, and UBG leaves σὺ out. After the division in verse 16, why might the speakers put it in?
@@ -49,7 +49,6 @@ verse	kind	words	topic	checked	text
 28	watch-out	8	imperative	0	Is εἶ a statement or a command? Compare what UBG and BSB make of it.
 29	notice	5	perfect tense	0	λελάληκεν is a perfect, though Moses lived long before. What do the speakers claim is still true?
 29	watch-out	12	word meaning	0	In 7:27 other speakers said that they did know πόθεν this man was. Do both verses ask about a place, or is something else in question here?
-30	watch-out	7,8,13	pronouns	0	Does τούτῳ point back to verse 29, or forward to the clause with ὅτι?
 31	notice	5,7,18,19	genitive case	0	Those who are heard, or not heard, are in the genitive. Is it only a matter of sound reaching God’s ears? Compare the verbs in UBG and BSB.
 32	notice	5,6	middle and passive voice	0	ἠκούσθη is passive, but no noun is its subject. What was it that “was not heard”?
 32	notice	11	perfect tense	0	Verses 2, 19 and 20 spoke of the birth in the aorist; this participle is perfect. What does it look at besides the birth itself?

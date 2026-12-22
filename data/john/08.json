@@ -159,19 +159,7 @@
           }
         ]
       },
-      "hints": [
-        {
-          "kind": "watch-out",
-          "words": [
-            1,
-            2,
-            3
-          ],
-          "topic": "textual difference",
-          "text": "The oldest Greek manuscripts of John do not have 7:53–8:11; many later ones do. This edition prints the passage in brackets. Most scholars think it was added later, but some defend its place here.",
-          "checked": false
-        }
-      ]
+      "hints": []
     },
     {
       "verse": 2,
@@ -5408,16 +5396,6 @@
           "topic": "word meaning",
           "text": "In 1:14 σὰρξ was what the Word became. What kind of standard is it here, after κατὰ with the accusative?",
           "checked": false
-        },
-        {
-          "kind": "watch-out",
-          "words": [
-            7,
-            9
-          ],
-          "topic": "οὐ and μή",
-          "text": "οὐ and οὐδένα stand in one clause. Do two Greek negatives like these cancel each other? Compare UBG with BSB.",
-          "checked": false
         }
       ]
     },
@@ -7397,15 +7375,6 @@
       },
       "hints": [
         {
-          "kind": "notice",
-          "words": [
-            18
-          ],
-          "topic": "perfect tense",
-          "text": "ἐληλύθει is pluperfect. From which moment in the story do you look back when you read “not yet”?",
-          "checked": false
-        },
-        {
           "kind": "watch-out",
           "words": [
             5,
@@ -7881,7 +7850,7 @@
             12,
             13
           ],
-          "topic": "agreement",
+          "topic": "word meaning",
           "text": "ἁμαρτίᾳ is singular. Compare the same phrase in verse 24, where it comes twice. What might the change of number suggest?",
           "checked": false
         }
@@ -11114,7 +11083,7 @@
             9
           ],
           "topic": "forms that look alike",
-          "text": "The κ in ἀφῆκέν may make you think of a perfect. Check the form line: which tense of this verb has it too?",
+          "text": "Remember ἀφῆκεν in 4:3. Which tense is this, in spite of its κ?",
           "checked": false
         },
         {
@@ -18964,8 +18933,8 @@
             16,
             17
           ],
-          "topic": "subjunctive",
-          "text": "In verse 35 οὐ … εἰς τὸν αἰῶνα meant “not for ever”. Does it mean the same here, after οὐ μὴ with a subjunctive? Compare UBG and BSB.",
+          "topic": "οὐ and μή",
+          "text": "Compare οὐ … εἰς τὸν αἰῶνα in verse 35. Does it say the same here, after οὐ μὴ with a subjunctive? See UBG and BSB too.",
           "checked": false
         }
       ]
@@ -19863,15 +19832,6 @@
       },
       "hints": [
         {
-          "kind": "notice",
-          "words": [
-            1
-          ],
-          "topic": "questions",
-          "text": "The question opens with μὴ. What answer do the speakers take for granted?",
-          "checked": false
-        },
-        {
           "kind": "watch-out",
           "words": [
             15,
@@ -19879,7 +19839,7 @@
             17
           ],
           "topic": "accusative case",
-          "text": "ποιεῖς has two accusatives, τίνα and σεαυτὸν. Which one is the person, and which says what he is made out to be?",
+          "text": "As in 5:11, there are two accusatives, τίνα and σεαυτὸν. Which one is the person, and which says what he is made out to be?",
           "checked": false
         }
       ]
@@ -22144,7 +22104,7 @@
             15
           ],
           "topic": "textual difference",
-          "text": "UBG goes on after the temple because it follows a longer Greek text. This text ends with ἱεροῦ.",
+          "text": "UBG goes on after the temple because it follows a longer Greek text. This text ends with ἱεροῦ. Does this text say how he got away?",
           "checked": false
         }
       ]

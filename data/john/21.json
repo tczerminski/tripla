@@ -1946,7 +1946,7 @@
             5
           ],
           "topic": "word meaning",
-          "text": "Παιδία is a diminutive of παῖς. Does it have to mean small children when grown men are addressed?",
+          "text": "Παιδία comes from παῖς and has an ending that can mean something small. Does it have to mean small children when grown men are addressed?",
           "checked": false
         },
         {
@@ -1954,7 +1954,7 @@
           "words": [
             6
           ],
-          "topic": "οὐ and μή",
+          "topic": "questions",
           "text": "The question opens with μή. Which answer does the speaker seem to expect? Neither UBG nor BSB shows it.",
           "checked": false
         }
@@ -4136,7 +4136,7 @@
             9
           ],
           "topic": "pronouns",
-          "text": "ἐπιάσατε would need an accusative, but ὧν is genitive. Which word has drawn the relative pronoun into its own case?",
+          "text": "ἐπιάσατε would need an accusative, but ὧν is genitive. Which word has drawn the relative pronoun into its own case? Compare 4:14.",
           "checked": false
         }
       ]
@@ -6150,7 +6150,7 @@
             11
           ],
           "topic": "textual difference",
-          "text": "UBG names another father here because it follows a Greek text with Ἰωνᾶ. You met the same difference in 1:42.",
+          "text": "UBG names another father here because it follows a Greek text with Ἰωνᾶ. Which name does this text have, and which did it have in 1:42?",
           "checked": false
         }
       ]

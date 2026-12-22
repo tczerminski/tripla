@@ -8606,17 +8606,6 @@
       },
       "hints": [
         {
-          "kind": "notice",
-          "words": [
-            7,
-            8,
-            9
-          ],
-          "topic": "idiom",
-          "text": "UBG keeps the noun and verb of ἁμαρτίαν ἔχω, while BSB rephrases them. Is it the same to “have” sin as to commit it? Compare 9:41.",
-          "checked": false
-        },
-        {
           "kind": "watch-out",
           "words": [
             1,
@@ -10103,17 +10092,6 @@
         ]
       },
       "hints": [
-        {
-          "kind": "notice",
-          "words": [
-            13,
-            16,
-            21
-          ],
-          "topic": "agreement",
-          "text": "ὃ is neuter, but ἐκεῖνος is masculine. Which noun does each of them agree with?",
-          "checked": false
-        },
         {
           "kind": "watch-out",
           "words": [

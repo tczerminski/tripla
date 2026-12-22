@@ -5322,7 +5322,7 @@
             8
           ],
           "topic": "textual difference",
-          "text": "UBG has another clause after the name of Jesus because it follows a longer Greek text. In this text the thought first comes in verse 18.",
+          "text": "UBG has another clause after the name of Jesus because it follows a longer Greek text. In this text the thought first comes in verse 18. What do you know of their aim before you get there?",
           "checked": false
         }
       ]
@@ -6776,16 +6776,6 @@
       },
       "hints": [
         {
-          "kind": "notice",
-          "words": [
-            12,
-            19
-          ],
-          "topic": "οὐ and μή",
-          "text": "οὐ and οὐδὲν stand in one clause. Do two negatives cancel each other in Greek, or strengthen each other?",
-          "checked": false
-        },
-        {
           "kind": "watch-out",
           "words": [
             20,
@@ -7241,7 +7231,7 @@
             4
           ],
           "topic": "word meaning",
-          "text": "3:35 says something similar with ἀγαπάω, here the verb is φιλέω. Is there a difference, or only a change of word? Many scholars see none.",
+          "text": "3:35 says something similar with ἀγαπάω, here the verb is φιλέω. Is there a difference, or only a change of word? Scholars differ.",
           "checked": false
         }
       ]
@@ -11227,7 +11217,7 @@
             30
           ],
           "topic": "textual difference",
-          "text": "UBG names the sender at the end of the verse because its Greek text has one more word there. This text ends with με.",
+          "text": "UBG names the sender at the end of the verse because its Greek text has one more word there. This text ends with με. Where else in John have you just read who sent him?",
           "checked": false
         }
       ]

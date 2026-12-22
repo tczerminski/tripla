@@ -3553,7 +3553,7 @@
             12,
             13
           ],
-          "topic": "word order",
+          "topic": "article",
           "text": "Two articles stand side by side: τὸν τοῦ. Use the cases to find the noun that belongs to each.",
           "checked": false
         },
@@ -3563,7 +3563,7 @@
             18
           ],
           "topic": "word meaning",
-          "text": "By its ending ὠτάριον is a diminutive, and so is ὠτίον, used of the same ear in verse 26. Does the writer have to mean something small? Compare UBG and BSB.",
+          "text": "By its ending ὠτάριον can mean something small, and so can ὠτίον, used of the same ear in verse 26. Does the writer have to mean something small? Compare UBG and BSB.",
           "checked": false
         }
       ]
@@ -4615,19 +4615,7 @@
           }
         ]
       },
-      "hints": [
-        {
-          "kind": "watch-out",
-          "words": [
-            14,
-            15,
-            16
-          ],
-          "topic": "genitive case",
-          "text": "The genitive can say when he was high priest, or to which year he belonged as high priest. Does it have to mean that the office changed hands every year? Compare 11:49.",
-          "checked": false
-        }
-      ]
+      "hints": []
     },
     {
       "verse": 14,
@@ -6391,7 +6379,7 @@
           "words": [
             9
           ],
-          "topic": "οὐ and μή",
+          "topic": "questions",
           "text": "A question with μή usually leads you to expect the answer no. BSB begins with “Aren’t”, which leads the other way. What tone do you hear in the Greek?",
           "checked": false
         }
@@ -8919,7 +8907,7 @@
             1,
             2
           ],
-          "topic": "aspect",
+          "topic": "conjunctions and particles",
           "text": "UBG begins as if this verse explained something earlier. What does οὖν suggest about the order of events in this text? The aorist alone does not settle it.",
           "checked": false
         }

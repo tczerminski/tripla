@@ -269,16 +269,6 @@
         {
           "kind": "notice",
           "words": [
-            3,
-            5
-          ],
-          "topic": "agreement",
-          "text": "ὑμῶν is plural, but καρδία is singular. How many hearts are meant? Compare UBG and BSB.",
-          "checked": false
-        },
-        {
-          "kind": "notice",
-          "words": [
             1,
             2
           ],
@@ -9353,7 +9343,7 @@
             6,
             12
           ],
-          "topic": "agreement",
+          "topic": "word meaning",
           "text": "The noun is plural in λόγους and singular in λόγος, as it was in verse 23. Does the change matter, or is the same thing meant?",
           "checked": false
         },
@@ -11679,7 +11669,7 @@
             10,
             11
           ],
-          "topic": "word order",
+          "topic": "article",
           "text": "Two articles stand next to each other. Which noun does each belong to?",
           "checked": false
         },
@@ -11693,7 +11683,7 @@
             17
           ],
           "topic": "idiom",
-          "text": "UBG keeps this phrase almost word for word; BSB explains it. What could it mean to have nothing in someone? Do the two negatives cancel each other?",
+          "text": "UBG keeps this phrase almost word for word; BSB explains it. What could it mean to have nothing in someone?",
           "checked": false
         }
       ]

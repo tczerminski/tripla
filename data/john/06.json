@@ -4160,7 +4160,7 @@
             7
           ],
           "topic": "genitive case",
-          "text": "After ἐγέμισαν come an accusative, κοφίνους, and a genitive, κλασμάτων. Which is the container, and which the contents?",
+          "text": "Compare the jars in 2:7. Which case names the contents here, and which the container?",
           "checked": false
         },
         {
@@ -22764,22 +22764,12 @@
       },
       "hints": [
         {
-          "kind": "notice",
-          "words": [
-            8,
-            10
-          ],
-          "topic": "οὐ and μή",
-          "text": "οὐκ and οὐδέν stand in one clause. Do the two negatives cancel each other? Compare UBG and BSB.",
-          "checked": false
-        },
-        {
           "kind": "watch-out",
           "words": [
             2,
             17
           ],
-          "topic": "word meaning",
+          "topic": "punctuation",
           "text": "BSB writes πνεῦμά with a capital letter the first time and a small one the second. Does the wording of the Greek make that difference, or the translator?",
           "checked": false
         },
@@ -23700,7 +23690,7 @@
             16
           ],
           "topic": "periphrastic construction",
-          "text": "ᾖ δεδομένον is one perfect passive verb form made of two words. In verse 44 ἑλκύσῃ stood in this place. How does the picture change?",
+          "text": "Compare ᾖ δεδομένον in 3:27. In verse 44 ἑλκύσῃ stood in this place. How does the picture change?",
           "checked": false
         },
         {

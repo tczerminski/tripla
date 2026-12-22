@@ -478,15 +478,6 @@
       },
       "hints": [
         {
-          "kind": "notice",
-          "words": [
-            14
-          ],
-          "topic": "perfect tense",
-          "text": "Set ἐλήλυθεν beside 7:30 and 8:20, where the same verb stood with οὔπω. What has changed for ἡ ὥρα?",
-          "checked": false
-        },
-        {
           "kind": "watch-out",
           "words": [
             2,
@@ -1897,7 +1888,7 @@
             12
           ],
           "topic": "pronouns",
-          "text": "εἶχον needs an accusative as its object, yet ᾗ is dative. Which word has drawn it into this case?",
+          "text": "εἶχον needs an accusative as its object, yet ᾗ is dative. Which word has drawn it into this case? Compare 4:14.",
           "checked": false
         },
         {
@@ -3449,7 +3440,7 @@
             12
           ],
           "topic": "pronouns",
-          "text": "Before ὧν you might expect another pronoun for the persons meant. What case would δέδωκας need, and why is it genitive here?",
+          "text": "Before ὧν you might expect another pronoun for the persons meant. What case would δέδωκας need, and why is it genitive here? Compare 4:14.",
           "checked": false
         }
       ]
@@ -6747,7 +6738,7 @@
           "words": [
             10
           ],
-          "topic": "predicate nominative",
+          "topic": "word meaning",
           "text": "ἀλήθειά is a noun, not the adjective ἀληθής. What does the noun claim about ὁ λόγος that the adjective would not?",
           "checked": false
         },

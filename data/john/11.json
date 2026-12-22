@@ -1775,17 +1775,7 @@
           }
         ]
       },
-      "hints": [
-        {
-          "kind": "watch-out",
-          "words": [
-            1
-          ],
-          "topic": "word meaning",
-          "text": "The sisters used φιλέω in verse 3; here the writer uses ἀγαπάω. UBG and BSB do not show the change. Whether John means a difference is disputed.",
-          "checked": false
-        }
-      ]
+      "hints": []
     },
     {
       "verse": 6,
@@ -2065,7 +2055,7 @@
             11,
             12
           ],
-          "topic": "word order",
+          "topic": "pronouns",
           "text": "τόπῳ stands inside the relative clause, after its verb, and not before ᾧ. Put the words in the order your language needs.",
           "checked": false
         },
@@ -10588,7 +10578,7 @@
             13,
             15
           ],
-          "topic": "pronouns",
+          "topic": "word order",
           "text": "αὐτοῦ stands before the preposition. To which noun does it belong? BSB and UBG solve this in two ways.",
           "checked": false
         }
@@ -13361,7 +13351,7 @@
             4
           ],
           "topic": "textual difference",
-          "text": "UBG is longer here because it follows a Greek text that adds οὗ ἦν ὁ τεθνηκὼς κείμενος. This text ends with λίθον.",
+          "text": "UBG is longer here because it follows a Greek text that adds οὗ ἦν ὁ τεθνηκὼς κείμενος. This text ends with λίθον. What must you supply from verse 38 to know where the stone was?",
           "checked": false
         }
       ]

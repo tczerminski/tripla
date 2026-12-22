@@ -509,7 +509,7 @@
             16
           ],
           "topic": "accusative case",
-          "text": "περιέβαλον has two accusatives, ἱμάτιον and αὐτόν. Which one is the thing put on, and which one the person?",
+          "text": "Here too there are two accusatives, ἱμάτιον and αὐτόν, but they do not work as in 5:11. Which one is the thing put on, and which one the person?",
           "checked": false
         }
       ]
@@ -4612,7 +4612,7 @@
             2
           ],
           "topic": "prepositions",
-          "text": "Ἐκ τούτου can point to a time or to a reason. Which do UBG and BSB choose? Try the other as well.",
+          "text": "You met Ἐκ τούτου in 6:66. Is it about time or reason here? See whether the imperfect ἐζήτει helps.",
           "checked": false
         }
       ]
@@ -10318,15 +10318,6 @@
           ],
           "topic": "agreement",
           "text": "Two people are named, but παρεστῶτα is singular. Whom does its ending describe?",
-          "checked": false
-        },
-        {
-          "kind": "watch-out",
-          "words": [
-            15
-          ],
-          "topic": "word meaning",
-          "text": "Does Γύναι sound cold to you? Check whom Jesus addresses with this word elsewhere: 2:4, 4:21 and 20:15.",
           "checked": false
         }
       ]

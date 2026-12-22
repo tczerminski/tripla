@@ -12236,15 +12236,6 @@
         {
           "kind": "watch-out",
           "words": [
-            10
-          ],
-          "topic": "word meaning",
-          "text": "νόμος can be the Law of Moses, or the Scriptures as a whole. Compare 10:34, where the quotation comes from a psalm.",
-          "checked": false
-        },
-        {
-          "kind": "watch-out",
-          "words": [
             29,
             31
           ],

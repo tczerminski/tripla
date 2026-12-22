@@ -4178,7 +4178,7 @@
           "words": [
             1
           ],
-          "topic": "οὐ and μή",
+          "topic": "questions",
           "text": "μὴ at the head of a question shows which answer the speaker expects. What tone does this give to the woman’s words?",
           "checked": false
         },
@@ -10344,7 +10344,11 @@
         "checked": false,
         "words": [
           {
-            "text": "So they left",
+            "text": "So",
+            "greek": []
+          },
+          {
+            "text": "they left",
             "greek": [
               1,
               2
@@ -11095,7 +11099,7 @@
           "words": [
             7
           ],
-          "topic": "οὐ and μή",
+          "topic": "questions",
           "text": "Μή opens the disciples’ question. Do they really think that someone did this? Set it beside οὐχ in verse 35.",
           "checked": false
         }
@@ -14554,7 +14558,7 @@
             10
           ],
           "topic": "word meaning",
-          "text": "Verse 39 called the woman’s words λόγος; here it is λαλιὰ. This need not be a slight: in 8:43 Jesus uses the word of his own speech.",
+          "text": "Verse 39 called the woman’s words λόγος; here it is λαλιὰ. Is that a slight? See how Jesus uses the word in 8:43.",
           "checked": false
         },
         {
@@ -14563,7 +14567,7 @@
             24
           ],
           "topic": "textual difference",
-          "text": "UBG ends with one more title because it follows a Greek text with ὁ Χριστός. This text ends with κόσμου.",
+          "text": "UBG ends with one more title because it follows a Greek text with ὁ Χριστός. This text ends with κόσμου. Compare verse 29: who used that title there?",
           "checked": false
         }
       ]
