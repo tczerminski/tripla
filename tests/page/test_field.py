@@ -168,3 +168,32 @@ def test_the_thread_stays_on_its_words_when_a_field_above_grows(reader, how):
     r.frames()
     # The verse has moved, and the thread with it.
     assert assert_joined()[1] > before[1] + 100
+
+
+def test_a_long_text_is_shown_whole_after_a_change_of_chapter(reader):
+    r = reader().open("#7")
+    r.field(1).fill("długi wiersz " * 60)
+    height = r.box(r.field(1))["height"]
+    assert height > r.box(r.field(2))["height"]
+    for chapter in (6, 7):
+        r.go(f"#{chapter}")
+        r.expect_chapter(chapter)
+    r.frames()
+    assert abs(r.box(r.field(1))["height"] - height) < 1
+
+
+def test_the_thread_joins_the_last_greek_word_and_the_first_of_the_translation(reader):
+    r = reader().open("#6")
+    r.button("Show verse 12").click()
+    r.cell("pl", 12).get_by_text("nic", exact=True).click()
+    r.rest()
+    start, end = r.page.evaluate("""() => {
+      const thread = document.querySelector('#net path');
+      const net = thread.ownerSVGElement.getBoundingClientRect();
+      return [0, thread.getTotalLength()].map(at => thread.getPointAtLength(at).x + net.x);
+    }""")
+    for column, words, place, x in (("gr", ["μή", "τι"], -1, start), ("pl", ["nic", "nie"], 0, end)):
+        lit = r.cell(column, 12).locator(".w.on")
+        assert lit.all_text_contents() == words
+        box = r.box(lit.all()[place])
+        assert abs(box["x"] + box["width"] / 2 - x) < 1, column
