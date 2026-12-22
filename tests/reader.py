@@ -1,0 +1,241 @@
+"""The page as its reader sees it, in a real browser.
+
+The tests know only what can be seen, clicked, typed or stored. The few class names and ids
+below stand for places on the screen that have no name of their own.
+"""
+
+import json
+import re
+
+from playwright.sync_api import expect
+
+from pages import PAGE
+
+EMPTY = "file:///empty.html"
+RED = "rgb(156, 42, 27)"
+LIT = """red => {
+  const cells = [...document.querySelectorAll('.k:not(.h):not(.end)')];
+  return [...document.querySelectorAll('.w')]
+    .filter(w => getComputedStyle(w).backgroundColor === red)
+    .map(w => {
+      const cell = w.closest('.k');
+      const column = ['gr', 'pl', 'en', 'my'].find(c => cell.classList.contains(c));
+      return [column, Math.floor(cells.indexOf(cell) / 3) + 1, w.textContent];
+    });
+}"""
+# Everything on the page that reaches past an edge of the window. The thread between the
+# columns is a drawing over the page and has the size of it.
+OUTSIDE = """() => [...document.body.querySelectorAll('*:not(script):not(style):not(option)')]
+  .filter(e => !e.closest('svg'))
+  .filter(e => [...e.getClientRects()].some(r => r.width && r.height
+    && (r.right > document.documentElement.clientWidth + 1 || r.left < -1)))
+  .map(e => e.outerHTML.slice(0, 120))"""
+# Two frames: whatever the page changes in answer to an event has been laid out and painted.
+FRAMES = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+# Counts what is written, because writing the same text again leaves no other trace.
+SPY = """for (const name of ['setItem', 'removeItem', 'clear']) {
+  const real = Storage.prototype[name];
+  window.writes = [];
+  Storage.prototype[name] = function (...args) {
+    window.writes.push([name, ...args]);
+    return real.apply(this, args);
+  };
+}"""
+
+
+def plain(text):
+    """A word without the punctuation around it, as it is lit and shown in the bar."""
+    return text.strip("“‘(.,;:·)’”—")
+
+
+class Reader:
+    def __init__(self, browser, width=1440, height=900, touch=False, script=None):
+        self.context = browser.new_context(
+            viewport={"width": width, "height": height}, has_touch=touch, reduced_motion="reduce"
+        )
+        self.context.set_default_timeout(5000)
+        self.context.add_init_script(SPY)
+        if script:
+            self.context.add_init_script(script)
+        self.requests = []
+        self.context.on("request", lambda request: self.requests.append(request.url))
+        self.context.route(lambda url: not url.startswith("file:"), lambda route: route.abort())
+        self.context.route(
+            EMPTY, lambda route: route.fulfill(content_type="text/html", body="<p>empty</p>")
+        )
+        self.page = self.context.new_page()
+        self.page.set_default_timeout(5000)
+        self.errors = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+
+    def open(self, address="", page=PAGE):
+        """Loads the page anew, also when only the part after # differs."""
+        self.page.goto("about:blank")
+        self.page.goto(page.as_uri() + address, wait_until="load")
+        return self
+
+    def go(self, address):
+        """Changes the address of the open page and waits until the page has heard of it."""
+        self.page.evaluate(
+            """address => new Promise(done => {
+              const old = location.href;
+              addEventListener('hashchange', done, {once: true});
+              location.hash = address;
+              if (location.href === old) done();
+            })""",
+            address,
+        )
+
+    # Where the reader is
+
+    @property
+    def chapter_select(self):
+        return self.page.get_by_role("combobox", name="Chapter")
+
+    def button(self, name):
+        return self.page.get_by_role("button", name=name, exact=True)
+
+    def expect_chapter(self, number, verses=None):
+        expect(self.page).to_have_title(f"Tripla: John {number}")
+        expect(self.chapter_select.locator("option:checked")).to_have_text(str(number))
+        if verses:
+            expect(self.page.locator(".k.gr:not(.h)")).to_have_count(verses)
+
+    def scrolled(self):
+        return self.page.evaluate("Math.round(scrollY)")
+
+    def frames(self):
+        self.page.evaluate(FRAMES)
+
+    # A verse: its three cells, its words, its hints
+
+    def cell(self, column, verse):
+        return self.page.locator(f".k.{column}:not(.h)").nth(verse - 1)
+
+    def texts(self, column):
+        """The text of every verse in a column, with the number of the verse in front."""
+        return self.page.locator(f".k.{column}:not(.h) .t").all_text_contents()
+
+    def greek(self, verse, n):
+        return self.cell("gr", verse).locator(".w").nth(n - 1)
+
+    def field(self, verse):
+        return self.page.get_by_label(f"My translation, verse {verse}", exact=True)
+
+    def fields(self):
+        """The text of every field of the own translation."""
+        return self.page.locator(".k.my textarea").evaluate_all("all => all.map(t => t.value)")
+
+    def own_word(self, verse, n):
+        """A word of the own translation, which can be clicked only while linking."""
+        return self.cell("my", verse).locator(".w").nth(n - 1)
+
+    def hints_button(self, verse):
+        name = re.compile(r"^(Show|Hide) (hint|\d+ hints)$")
+        return self.cell("my", verse).get_by_role("button", name=name)
+
+    def hint(self, verse, n=1):
+        return self.cell("my", verse).locator(".hint").nth(n - 1)
+
+    def shown_verses(self):
+        """The verses whose published translation is open."""
+        names = self.page.locator(".eye").evaluate_all("all => all.map(e => e.ariaLabel)")
+        return [int(name.split()[-1]) for name in names if name.startswith("Hide")]
+
+    # What is lit and what the bar says
+
+    def lit(self, column=None):
+        """The lit words as (verse, word) of one column, or as (column, verse, word)."""
+        lit = [tuple(word) for word in self.page.evaluate(LIT, RED)]
+        return lit if column is None else [word[1:] for word in lit if word[0] == column]
+
+    def lit_by_frame(self, column, frames=12):
+        """The lit words of a column in each of the next frames."""
+        by_frame = self.page.evaluate(
+            f"""async ([red, frames]) => {{
+              const lit = {LIT};
+              const seen = [];
+              for (let i = 0; i < frames; i++) {{
+                await new Promise(requestAnimationFrame);
+                seen.push(lit(red));
+              }}
+              return seen;
+            }}""",
+            [RED, frames],
+        )
+        return [[tuple(word[1:]) for word in lit if word[0] == column] for lit in by_frame]
+
+    @property
+    def bar(self):
+        return self.page.locator("#info")
+
+    def bar_words(self):
+        """The Greek words the bar describes, without the punctuation around them."""
+        return [plain(word) for word in self.bar.locator("strong").all_text_contents()]
+
+    def rest(self):
+        """Takes the mouse off the text, to where it points at no word."""
+        self.page.mouse.move(2, 2)
+        self.frames()
+
+    def choose(self, verse, n):
+        """Chooses a Greek word that is not chosen yet."""
+        self.greek(verse, n).click()
+        self.rest()
+
+    def link(self, verse, greek, *own):
+        """Links one Greek word with words of the own translation, as a reader does."""
+        self.choose(verse, greek)
+        self.button("Link").click()
+        for n in own:
+            self.own_word(verse, n).click()
+        self.button("Done").click()
+        self.rest()
+
+    def linked(self, verse, words):
+        """For each Greek word with links, the own words lit while it is pointed at."""
+        found = {}
+        for n in range(1, words + 1):
+            self.greek(verse, n).hover()
+            if own := [word for _, word in self.lit("my")]:
+                found[n] = own
+        self.rest()
+        return found
+
+    def box(self, locator):
+        box = locator.bounding_box()
+        assert box, "it is not on the screen"
+        return box
+
+    def put_just_above_the_bar(self, locator):
+        """Scrolls until the element ends where the bar begins."""
+        gap = self.box(locator)
+        gap = gap["y"] + gap["height"] - self.box(self.bar)["y"]
+        self.page.evaluate("by => scrollBy(0, by)", gap + 1)
+        self.frames()
+        box = self.box(locator)
+        assert -3 <= box["y"] + box["height"] - self.box(self.bar)["y"] <= 0
+        return box
+
+    # Storage
+
+    def storage(self):
+        return self.page.evaluate("Object.fromEntries(Object.entries(localStorage))")
+
+    def record(self, chapter):
+        key = "prolog-jana-v1" if chapter == 1 else f"prolog-jana-v1-{chapter}"
+        return json.loads(self.storage()[key])
+
+    def seed(self, records):
+        """Fills an empty storage before the page is opened, from an empty page beside it:
+        a browser keeps one storage for all pages opened from disk."""
+        self.page.goto(EMPTY)
+        self.page.evaluate(
+            "all => { localStorage.clear(); for (const k in all) localStorage.setItem(k, all[k]) }",
+            {k: v if isinstance(v, str) else json.dumps(v) for k, v in records.items()},
+        )
+        return self
+
+    def writes(self):
+        """What the page has written since it was loaded."""
+        return self.page.evaluate("window.writes")
