@@ -1,6 +1,5 @@
 import csv
 import json
-import re
 import shutil
 import unicodedata
 from pathlib import Path
@@ -10,6 +9,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from align import Segment, Word, links, match, unmatched
+from pages import split_page
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = Path("data") / "john" / "sources"
@@ -23,7 +23,7 @@ def words(text):
 
 
 def shown(segments):
-    """The notation of index.html: words=numbers, segments separated by a slash."""
+    """The notation of the page: words=numbers, segments separated by a slash."""
     return "/".join(f"{s.text}={','.join(map(str, s.greek))}" for s in segments)
 
 
@@ -306,14 +306,19 @@ def committed_corrections():
     return corrections
 
 
-def test_the_first_verses_equal_the_page_where_nothing_is_corrected(john):
-    page = (ROOT / "index.html").read_text(encoding="utf-8")
-    expected = [json.loads(text) for text in re.findall(r'^en:(".*")\}', page, re.MULTILINE)]
-    assert len(expected) == 18
+def test_the_verses_equal_the_page_where_nothing_is_corrected(john):
+    _, chapters, _ = split_page()
+    page = {
+        (chapter, number): verse["en"]
+        for chapter, verses in enumerate(chapters, 1)
+        for number, verse in enumerate(verses, 1)
+        if verse["en"] is not None
+    }
+    assert page.keys() == john.keys()
     # The page has the corrected links; this is about the conversion of the published ones.
-    kept = {n: text for n, text in enumerate(expected, 1) if (1, n) not in committed_corrections()}
-    assert len(kept) >= 14
-    assert {n: shown(john[1, n]) for n in kept} == kept
+    kept = {place: text for place, text in page.items() if place not in committed_corrections()}
+    assert len(kept) > 500
+    assert {place: shown(john[place]) for place in kept} == kept
 
 
 def test_every_verse_keeps_its_text_and_has_ordered_numbers_of_nestle(john, bsb, nestle_size):

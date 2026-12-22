@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripla: John 1:1-18 in columns</title>
+<meta name="claude:search" content="A reader for John 1:1-18 in three columns: the Greek text, a Polish or English translation, and your own translation. Styled like an old book page: ecru, sepia and rubric red. The chosen word turns red and a thread links it to its counterpart in the translation; its dictionary form and parsing appear below. An interlinear New Testament in the spirit of the Hexapla.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--gr:#e9dabb;--a:#f8f0dd;--b:#f2e6cc;--en:#eddfc3;--dock:#dfcda8;--ink:#2f2117;--soft:#6f5942;--line:#bfa67e;--red:#9c2a1b}
+/* One palette in both themes: the paper of an old book. */
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--a);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--b);border-bottom:4px double var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:10px clamp(16px,2.6vw,40px)}
+h1{font:400 32px/1.1 Cardo,Georgia,serif;margin:0 auto 0 0}
+header button{border:0;background:none;min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+header button:hover{text-decoration-color:var(--red)}
+</style>
+<header><h1>John 1:1-18</h1><button id="all"></button><button id="copy">Copy my translation</button></header>
+<style>
+#page{position:relative;min-height:calc(100vh - 64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
+.k{padding:14px clamp(18px,2.6vw,44px);background:var(--b)}
+.k.my{background:var(--a)}.k.gr{background:var(--gr)}
+.k.en{background:var(--en)}
+@media(min-width:681px){.k{border-inline-start:1px solid #bfa67e80;background-image:linear-gradient(90deg,#7a56281f,#7a562800 22px)}}
+.k.h{padding-top:10px;padding-bottom:4px;position:sticky;top:0;z-index:3;display:flex;align-items:center;min-height:64px;font:italic 400 21px/1.2 Cardo,serif}
+.k.end{min-height:120px}
+.h button{border:0;background:none;min-height:44px;padding:0;margin-inline-end:22px;font:inherit;cursor:pointer;color:var(--soft);border-bottom:2px solid #0000}
+.h button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+.h small{font:15px "Alegreya Sans",sans-serif;color:var(--soft);margin-inline-start:auto}
+.x{color:var(--soft);font-style:italic}
+.t{font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;margin:0;text-wrap:pretty}
+.gr .t{font-size:clamp(25px,2.45vw,35px);line-height:1.62}
+.no{font:700 15px/1 "Alegreya Sans",sans-serif;color:var(--soft);vertical-align:.55em;margin-inline-end:7px}
+.gr .no{color:var(--red)}
+.w{cursor:pointer;border-radius:3px;padding:.02em .12em;margin:0 -.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s,color .15s}
+.w:hover{background:#9c2a1b24}
+.w.on{background:var(--red);color:#fbf4e3}
+.cap{display:none}
+textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:linear-gradient(#0000 calc(100% - 1px),#d3bf98 0) 0 0/100% 1.72em local;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;padding:0}
+/* The mirror lies over the field and breaks lines the same way; only highlighted words are visible in it. */
+.own{position:relative}
+.own p{position:absolute;inset:0;margin:0;font:400 clamp(20px,1.75vw,25px)/1.72 Cardo,Georgia,serif;white-space:pre-wrap;overflow-wrap:break-word;color:#0000;pointer-events:none}
+.own.ln p{pointer-events:auto}
+textarea::placeholder{color:var(--soft);font-style:italic;opacity:.8}
+.veil{display:block;width:100%;border:0;background:none;padding:6px 0;text-align:start;cursor:pointer;color:var(--soft)}
+.veil i{display:inline-block;height:11px;border-radius:6px;background:#d6c39d;margin:9px 8px 9px 0;transition:background .15s}
+.veil:hover i{background:var(--red)}
+.k:has(.eye){display:flex;align-items:flex-start}.k:has(.eye)>:first-child{flex:1}
+.eye{flex:none;width:44px;height:44px;margin:-4px -14px 0 0;border:0;background:none;padding:10px;cursor:pointer;color:var(--soft)}
+.eye:hover{color:var(--red)}
+.eye svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#net path{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+@media(max-width:680px){
+h1{flex:1 0 100%}header{gap:0 18px}
+#page{display:block}.k{padding-block:12px}.k.h{padding-block:0;min-height:48px}.k.h.gr,.k.h.my{display:none}.k.end{display:none}#net{display:none}
+.k.gr:not(.h){padding-top:24px}.cap{display:block;font-size:14px;color:var(--soft)}.gr .cap{display:none}#page{padding-bottom:0}}
+</style>
+<main id="page"></main>
+<style>
+/* The same three columns as the page: each source stands under the column it belongs to. */
+footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:26px 0 12px;background:var(--b);color:var(--soft);border-top:4px double var(--line);font-size:15px}
+footer section{padding:0 clamp(18px,2.6vw,44px)}
+footer h2{margin:0 0 10px;font:italic 400 21px/1.2 Cardo,serif;color:var(--ink)}
+footer h3{margin:0;font:400 18px/1.35 Cardo,serif;color:var(--ink)}
+footer p{margin:0 0 16px;max-width:48ch}
+footer a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
+footer a:hover{text-decoration-color:var(--red)}
+@media(max-width:680px){footer{display:block}footer section+section{margin-top:12px}}
+/* sticky, not fixed: at the end of the page the bar stops below the footer and covers nothing, whatever its height. */
+#info{position:sticky;bottom:0;z-index:4;background:var(--dock);display:flex;align-items:center;gap:8px 28px;padding:12px clamp(16px,2.6vw,40px);box-shadow:0 -1px 0 var(--line),0 -8px 22px #5a3a1430;max-height:46vh;overflow:auto}
+#out{flex:1;display:flex;flex-wrap:wrap;gap:8px 40px}
+#out div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;max-width:620px}
+#out strong{font:400 34px/1.1 Cardo,serif;color:var(--red);grid-row:span 2}
+#out em{font:italic 19px/1.2 Cardo,serif}
+#out p{margin:0;font-size:16px;line-height:1.3}
+#out .m{grid-column:1/-1;margin-top:4px}
+#mean,#link{flex:none;min-height:44px;padding:0 16px;border:1px solid #7d6343;border-radius:22px;background:none;cursor:pointer}
+#mean:hover,#link:hover{border-color:var(--red)}
+@media(max-width:680px){#info{align-items:flex-end;gap:12px;padding-block:10px}#out strong{font-size:27px}#mean,#link{padding:0 12px}#info:has(#link:not([hidden])){flex-wrap:wrap}#info:has(#link:not([hidden])) #out{flex-basis:100%}}
+</style>
+<footer>
+<section><h2>Greek text</h2>
+<h3>Nestle 1904</h3><p>Parsing by Biblical Humanities.</p></section>
+<section><h2>Translations</h2>
+<h3 lang="pl">Uwspółcześniona Biblia Gdańska</h3><p>© 2018 <a lang="pl" href="https://wrotanadziei.org/">Fundacja Wrota Nadziei</a>. Licensed under <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.en">CC BY-ND 4.0</a>, text unchanged.</p>
+<h3>Berean Standard Bible</h3><p>Public domain. Word links by <a href="https://github.com/Clear-Bible/Alignments">Biblica/Clear Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>, adjacent words merged, links corrected in some verses. Credit: MACULA Greek Linguistic Datasets, available at <a href="https://github.com/Clear-Bible/macula-greek/">https://github.com/Clear-Bible/macula-greek/</a>.</p></section>
+<section><h2>Good to know</h2>
+<h3>Check with a teacher</h3><p>The Polish word links, meanings and notes were prepared by Claude.</p>
+<h3>Lighter italics</h3><p>Words with no counterpart in this Greek text.</p>
+<h3>Your translation</h3><p>Saved only in this browser.</p></section>
+</footer>
+<aside id="info"><div id="out" aria-live="polite"></div><button id="link" hidden></button><button id="mean"></button></aside>
+<script>
+{
+const $=i=>document.getElementById(i);
+const LANGS={pl:['Polish','UBG'],en:['English','BSB']};
+// Greek word: [text, 'lemma|form|meaning|note']. Translation: 'words=Greek word numbers' separated by /
+const T=[
+{gr:[["Ἐν", "ἐν|preposition with dative|in, on, among"], ["ἀρχῇ", "ἀρχή|noun, dative singular, feminine|beginning|No article after the preposition; it is still usually translated as definite."], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος,", "λόγος|noun, nominative singular, masculine|word"], ["καὶ", "καί|conjunction|and, also"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος", "λόγος|noun, nominative singular, masculine|word"], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["πρὸς", "πρός|preposition with accusative|with, at, toward"], ["τὸν", "ὁ, ἡ, τό|article, accusative singular, masculine|(article)"], ["Θεόν,", "θεός|noun, accusative singular, masculine|God"], ["καὶ", "καί|conjunction|and, also"], ["Θεὸς", "θεός|noun, nominative singular, masculine|God|No article and placed before the verb: this is the predicate. The subject is ὁ Λόγος."], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος.", "λόγος|noun, nominative singular, masculine|word"]],
+pl:"Na=1/początku=2/było=3/Słowo,=4,5/a=6/Słowo=7,8/było=9/u=10/Boga=11,12/i=13/Bogiem=14/było=15/Słowo.=16,17",
+en:"In=1/the beginning=2/was=3/the=4/Word,=5/and=6/the=7/Word=8/was=9/with=10/God,=12/and=13/the=16/Word=17/was=15/God.=14"},
+{gr:[["Οὗτος", "οὗτος|demonstrative pronoun, nominative singular, masculine|this|Masculine because it refers to ὁ Λόγος."], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ἐν", "ἐν|preposition with dative|in, on, among"], ["ἀρχῇ", "ἀρχή|noun, dative singular, feminine|beginning"], ["πρὸς", "πρός|preposition with accusative|with, at, toward"], ["τὸν", "ὁ, ἡ, τό|article, accusative singular, masculine|(article)"], ["Θεόν.", "θεός|noun, accusative singular, masculine|God"]],
+pl:"Ono=1/było=2/na=3/początku=4/u=5/Boga.=6,7",
+en:"He=1/was=2/with=5/God=7/in=3/the beginning.=4"},
+{gr:[["πάντα", "πᾶς|adjective, nominative plural, neuter|every, all|A neuter plural subject takes a singular verb."], ["δι’", "διά|preposition with genitive|through"], ["αὐτοῦ", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"], ["ἐγένετο,", "γίνομαι|second aorist middle (deponent), 3rd person singular|to become, come into being"], ["καὶ", "καί|conjunction|and, also"], ["χωρὶς", "χωρίς|preposition with genitive|without"], ["αὐτοῦ", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"], ["ἐγένετο", "γίνομαι|second aorist middle (deponent), 3rd person singular|to become, come into being"], ["οὐδὲ", "οὐδέ|negative conjunction|nor, not even"], ["ἕν", "εἷς|numeral, nominative singular, neuter|one"], ["ὃ", "ὅς|relative pronoun, nominative singular, neuter|who, which"], ["γέγονεν.", "γίνομαι|perfect active, 3rd person singular|to become, come into being|Some editions put a full stop before ὃ γέγονεν and join these words to verse 4."]],
+pl:"Wszystko=1/przez=2/nie=3/się stało,=4/a=5/bez=6/niego=7/nic=9,10/się=8/nie=9/stało,=8/co=11/się stało.=12",
+en:"Through=2/Him=3/all things=1/were made,=4/and=5/without=6/Him=7/nothing=9,10/was made=8/that=11/has been made.=12"},
+{gr:[["ἐν", "ἐν|preposition with dative|in, on, among"], ["αὐτῷ", "αὐτός|personal pronoun, dative singular, masculine|he, she, it"], ["ζωὴ", "ζωή|noun, nominative singular, feminine|life"], ["ἦν,", "εἰμί|imperfect, 3rd person singular|to be"], ["καὶ", "καί|conjunction|and, also"], ["ἡ", "ὁ, ἡ, τό|article, nominative singular, feminine|(article)"], ["ζωὴ", "ζωή|noun, nominative singular, feminine|life"], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["τὸ", "ὁ, ἡ, τό|article, nominative singular, neuter|(article)"], ["φῶς", "φῶς|noun, nominative singular, neuter|light"], ["τῶν", "ὁ, ἡ, τό|article, genitive plural, masculine|(article)"], ["ἀνθρώπων.", "ἄνθρωπος|noun, genitive plural, masculine|man, human being"]],
+pl:"W=1/nim=2/było=4/życie,=3/a=5/życie=6,7/było=8/światłością=9,10/ludzi.=11,12",
+en:"In=1/Him=2/was=4/life,=3/and=5/that=6/life=7/was=8/the=9/light=10/of men.=12"},
+{gr:[["καὶ", "καί|conjunction|and, also"], ["τὸ", "ὁ, ἡ, τό|article, nominative singular, neuter|(article)"], ["φῶς", "φῶς|noun, nominative singular, neuter|light"], ["ἐν", "ἐν|preposition with dative|in, on, among"], ["τῇ", "ὁ, ἡ, τό|article, dative singular, feminine|(article)"], ["σκοτίᾳ", "σκοτία|noun, dative singular, feminine|darkness"], ["φαίνει,", "φαίνω|present active, 3rd person singular|to shine|The first present tense in this passage."], ["καὶ", "καί|conjunction|and, also"], ["ἡ", "ὁ, ἡ, τό|article, nominative singular, feminine|(article)"], ["σκοτία", "σκοτία|noun, nominative singular, feminine|darkness"], ["αὐτὸ", "αὐτός|personal pronoun, accusative singular, neuter|he, she, it|Neuter because it refers to τὸ φῶς."], ["οὐ", "οὐ|negative particle|not"], ["κατέλαβεν.", "καταλαμβάνω|second aorist active, 3rd person singular|to overcome, grasp|Can mean “overcome” or “comprehend”. UBG has „ogarnęła”, BSB chooses “overcome”."]],
+pl:"A=1/ta=2/światłość=3/świeci=7/w=4/ciemności,=5,6/ale=8/ciemność=9,10/jej=11/nie=12/ogarnęła.=13",
+en:"The=2/Light=3/shines=7/in=4/the=5/darkness,=6/and=8/the=9/darkness=10/has not=12/overcome=13/it.=11"},
+{gr:[["Ἐγένετο", "γίνομαι|second aorist middle (deponent), 3rd person singular|to become, come into being|“There appeared”, in contrast to ἦν in verse 1."], ["ἄνθρωπος,", "ἄνθρωπος|noun, nominative singular, masculine|man, human being"], ["ἀπεσταλμένος", "ἀποστέλλω|participle, perfect passive, nominative singular, masculine|to send|The perfect stresses the state: he was sent and is a messenger."], ["παρὰ", "παρά|preposition with genitive|from"], ["Θεοῦ,", "θεός|noun, genitive singular, masculine|God"], ["ὄνομα", "ὄνομα|noun, nominative singular, neuter|name"], ["αὐτῷ", "αὐτός|personal pronoun, dative singular, masculine|he, she, it"], ["Ἰωάνης·", "Ἰωάννης|noun, nominative singular, masculine|John"]],
+pl:"Był=1/człowiek=2/posłany=3/od=4/Boga,=5/któremu=7/na=/imię=6/było=/Jan.=8",
+en:"There came=1/a man=2/who was sent=3/from=4/God.=5/His=7/name=6/was John.=8"},
+{gr:[["οὗτος", "οὗτος|demonstrative pronoun, nominative singular, masculine|this"], ["ἦλθεν", "ἔρχομαι|second aorist active, 3rd person singular|to come"], ["εἰς", "εἰς|preposition with accusative|to, into, for"], ["μαρτυρίαν,", "μαρτυρία|noun, accusative singular, feminine|testimony"], ["ἵνα", "ἵνα|conjunction|in order that"], ["μαρτυρήσῃ", "μαρτυρέω|first aorist active, subjunctive, 3rd person singular|to testify"], ["περὶ", "περί|preposition with genitive|about"], ["τοῦ", "ὁ, ἡ, τό|article, genitive singular, neuter|(article)"], ["φωτός,", "φῶς|noun, genitive singular, neuter|light"], ["ἵνα", "ἵνα|conjunction|in order that"], ["πάντες", "πᾶς|adjective, nominative plural, masculine|every, all"], ["πιστεύσωσιν", "πιστεύω|first aorist active, subjunctive, 3rd person plural|to believe"], ["δι’", "διά|preposition with genitive|through"], ["αὐτοῦ.", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"]],
+pl:"Przyszedł=2/on=1/na=3/świadectwo,=4/aby=5/świadczyć=6/o=7/tej=8/światłości,=9/by=10/wszyscy=11/przez=13/niego=14/uwierzyli.=12",
+en:"He=1/came=2/as=3/a witness=4/to=5/testify=6/about=7/the=8/Light,=9/so that=10/through=13/him=14/everyone=11/might believe.=12"},
+{gr:[["οὐκ", "οὐ|negative particle|not"], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ἐκεῖνος", "ἐκεῖνος|demonstrative pronoun, nominative singular, masculine|that"], ["τὸ", "ὁ, ἡ, τό|article, nominative singular, neuter|(article)"], ["φῶς,", "φῶς|noun, nominative singular, neuter|light"], ["ἀλλ’", "ἀλλά|conjunction|but"], ["ἵνα", "ἵνα|conjunction|in order that"], ["μαρτυρήσῃ", "μαρτυρέω|first aorist active, subjunctive, 3rd person singular|to testify"], ["περὶ", "περί|preposition with genitive|about"], ["τοῦ", "ὁ, ἡ, τό|article, genitive singular, neuter|(article)"], ["φωτός.", "φῶς|noun, genitive singular, neuter|light"]],
+pl:"Nie=1/był=2/on=3/tą=4/światłością,=5/ale=6/przyszedł,=/aby=7/świadczyć=8/o=9/tej=10/światłości.=11",
+en:"He himself=3/was=2/not=1/the=4/Light,=5/but=6/he came to=7/testify=8/about=9/the=10/Light.=11"},
+{gr:[["Ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["τὸ", "ὁ, ἡ, τό|article, nominative singular, neuter|(article)"], ["φῶς", "φῶς|noun, nominative singular, neuter|light"], ["τὸ", "ὁ, ἡ, τό|article, nominative singular, neuter|(article)"], ["ἀληθινὸν,", "ἀληθινός|adjective, nominative singular, neuter|true"], ["ὃ", "ὅς|relative pronoun, nominative singular, neuter|who, which"], ["φωτίζει", "φωτίζω|present active, 3rd person singular|to give light to"], ["πάντα", "πᾶς|adjective, accusative singular, masculine|every, all"], ["ἄνθρωπον,", "ἄνθρωπος|noun, accusative singular, masculine|man, human being"], ["ἐρχόμενον", "ἔρχομαι|participle, present middle-passive (deponent), accusative singular, masculine|to come|The masculine accusative (with ἄνθρωπον, so UBG) looks the same here as the neuter nominative (with φῶς, so BSB). Compare the two translations."], ["εἰς", "εἰς|preposition with accusative|to, into, for"], ["τὸν", "ὁ, ἡ, τό|article, accusative singular, masculine|(article)"], ["κόσμον.", "κόσμος|noun, accusative singular, masculine|world"]],
+pl:"Ten=/był=1/tą=2,4/prawdziwą=5/światłością,=3/która=6/oświeca=7/każdego=8/człowieka=9/przychodzącego=10/na=11/świat.=12,13",
+en:"The=2/true=5/Light,=3/who=6/gives light to=7/everyone,=8,9/was=1/coming=10/into=11/the=12/world.=13"},
+{gr:[["ἐν", "ἐν|preposition with dative|in, on, among"], ["τῷ", "ὁ, ἡ, τό|article, dative singular, masculine|(article)"], ["κόσμῳ", "κόσμος|noun, dative singular, masculine|world"], ["ἦν,", "εἰμί|imperfect, 3rd person singular|to be"], ["καὶ", "καί|conjunction|and, also"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["κόσμος", "κόσμος|noun, nominative singular, masculine|world"], ["δι’", "διά|preposition with genitive|through"], ["αὐτοῦ", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"], ["ἐγένετο,", "γίνομαι|second aorist middle (deponent), 3rd person singular|to become, come into being"], ["καὶ", "καί|conjunction|and, also"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["κόσμος", "κόσμος|noun, nominative singular, masculine|world"], ["αὐτὸν", "αὐτός|personal pronoun, accusative singular, masculine|he, she, it"], ["οὐκ", "οὐ|negative particle|not"], ["ἔγνω.", "γινώσκω|second aorist active, 3rd person singular|to know"]],
+pl:"Był=4/na=1/świecie,=2,3/a=5/świat=6,7/został=10/przez=8/niego=9/stworzony,=10/ale=11/świat=12,13/go=14/nie=15/poznał.=16",
+en:"He was=4/in=1/the=2/world,=3/and though=5/the=6/world=7/was made=10/through=8/Him,=9/the=12/world=13/did not=15/recognize=16/Him.=14"},
+{gr:[["εἰς", "εἰς|preposition with accusative|to, into, for"], ["τὰ", "ὁ, ἡ, τό|article, accusative plural, neuter|(article)"], ["ἴδια", "ἴδιος|adjective, accusative plural, neuter|one’s own|Neuter: “what is one’s own”."], ["ἦλθεν,", "ἔρχομαι|second aorist active, 3rd person singular|to come"], ["καὶ", "καί|conjunction|and, also"], ["οἱ", "ὁ, ἡ, τό|article, nominative plural, masculine|(article)"], ["ἴδιοι", "ἴδιος|adjective, nominative plural, masculine|one’s own|Masculine: “his own people”. Compare τὰ ἴδια."], ["αὐτὸν", "αὐτός|personal pronoun, accusative singular, masculine|he, she, it"], ["οὐ", "οὐ|negative particle|not"], ["παρέλαβον.", "παραλαμβάνω|second aorist active, 3rd person plural|to receive"]],
+pl:"Do=1/swej własności=2,3/przyszedł,=4/ale=5/swoi=6,7/go=8/nie=9/przyjęli.=10",
+en:"He came=4/to=1/His=2/own,=3/and=5/His=6/own=7/did not=9/receive=10/Him.=8"},
+{gr:[["ὅσοι", "ὅσος|relative pronoun, nominative plural, masculine|as many as, all who"], ["δὲ", "δέ|conjunction|but, and"], ["ἔλαβον", "λαμβάνω|second aorist active, 3rd person plural|to take, receive"], ["αὐτόν,", "αὐτός|personal pronoun, accusative singular, masculine|he, she, it"], ["ἔδωκεν", "δίδωμι|first aorist active, 3rd person singular|to give"], ["αὐτοῖς", "αὐτός|personal pronoun, dative plural, masculine|he, she, it"], ["ἐξουσίαν", "ἐξουσία|noun, accusative singular, feminine|authority, right, power"], ["τέκνα", "τέκνον|noun, nominative plural, neuter|child|Literally “children”: so BSB, while UBG has „synami” (“sons”). The nominative and accusative look the same here."], ["Θεοῦ", "θεός|noun, genitive singular, masculine|God"], ["γενέσθαι,", "γίνομαι|infinitive, second aorist middle (deponent)|to become, come into being"], ["τοῖς", "ὁ, ἡ, τό|article, dative plural, masculine|(article)"], ["πιστεύουσιν", "πιστεύω|participle, present active, dative plural, masculine|to believe|A participle with the article works like a noun: “those who believe”."], ["εἰς", "εἰς|preposition with accusative|to, into, for"], ["τὸ", "ὁ, ἡ, τό|article, accusative singular, neuter|(article)"], ["ὄνομα", "ὄνομα|noun, accusative singular, neuter|name"], ["αὐτοῦ,", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"]],
+pl:"Lecz=2/wszystkim=1/tym,=6/którzy=1/go=4/przyjęli,=3/dał=5/moc,=7/aby się stali=10/synami=8/Bożymi,=9/to jest=/tym,=11/którzy wierzą=12/w=13/jego=16/imię;=14,15",
+en:"But=2/to=6/all who=1/did receive=3/Him,=4/to those=11/who believed=12/in=13/His=16/name,=15/He gave=5/the right=7/to become=10/children=8/of God—=9"},
+{gr:[["οἳ", "ὅς|relative pronoun, nominative plural, masculine|who, which"], ["οὐκ", "οὐ|negative particle|not"], ["ἐξ", "ἐκ|preposition with genitive|from, out of"], ["αἱμάτων", "αἷμα|noun, genitive plural, neuter|blood|Plural, literally “of bloods”."], ["οὐδὲ", "οὐδέ|negative conjunction|nor, not even"], ["ἐκ", "ἐκ|preposition with genitive|from, out of"], ["θελήματος", "θέλημα|noun, genitive singular, neuter|will"], ["σαρκὸς", "σάρξ|noun, genitive singular, feminine|flesh"], ["οὐδὲ", "οὐδέ|negative conjunction|nor, not even"], ["ἐκ", "ἐκ|preposition with genitive|from, out of"], ["θελήματος", "θέλημα|noun, genitive singular, neuter|will"], ["ἀνδρὸς", "ἀνήρ|noun, genitive singular, masculine|man, husband"], ["ἀλλ’", "ἀλλά|conjunction|but"], ["ἐκ", "ἐκ|preposition with genitive|from, out of"], ["Θεοῦ", "θεός|noun, genitive singular, masculine|God"], ["ἐγεννήθησαν.", "γεννάω|aorist passive, 3rd person plural|to beget, give birth to"]],
+pl:"Którzy=1/są narodzeni=16/nie=2/z=3/krwi=4/ani=5/z=6/woli=7/ciała,=8/ani=9/z=10/woli=11/mężczyzny,=12/ale=13/z=14/Boga.=15",
+en:"children born=1/not=2/of=3/blood,=4/nor=5/of=6/the desire=7,8/or=9/will=11/of man,=12/but=13/born=16/of=14/God.=15"},
+{gr:[["Καὶ", "καί|conjunction|and, also"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["Λόγος", "λόγος|noun, nominative singular, masculine|word"], ["σὰρξ", "σάρξ|noun, nominative singular, feminine|flesh"], ["ἐγένετο", "γίνομαι|second aorist middle (deponent), 3rd person singular|to become, come into being"], ["καὶ", "καί|conjunction|and, also"], ["ἐσκήνωσεν", "σκηνόω|first aorist active, 3rd person singular|to pitch a tent, dwell|From σκηνή, “tent”: literally “pitched his tent”."], ["ἐν", "ἐν|preposition with dative|in, on, among"], ["ἡμῖν,", "ἐγώ|personal pronoun, 1st person, dative plural|I"], ["καὶ", "καί|conjunction|and, also"], ["ἐθεασάμεθα", "θεάομαι|first aorist middle (deponent), 1st person plural|to behold"], ["τὴν", "ὁ, ἡ, τό|article, accusative singular, feminine|(article)"], ["δόξαν", "δόξα|noun, accusative singular, feminine|glory"], ["αὐτοῦ,", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"], ["δόξαν", "δόξα|noun, accusative singular, feminine|glory"], ["ὡς", "ὡς|adverb|as, like"], ["μονογενοῦς", "μονογενής|adjective, genitive singular, masculine|only begotten, one and only|UBG: „jednorodzony” (“only begotten”), BSB: “one and only”."], ["παρὰ", "παρά|preposition with genitive|from"], ["Πατρός,", "πατήρ|noun, genitive singular, masculine|father"], ["πλήρης", "πλήρης|adjective, nominative singular, masculine|full"], ["χάριτος", "χάρις|noun, genitive singular, feminine|grace"], ["καὶ", "καί|conjunction|and, also"], ["ἀληθείας.", "ἀλήθεια|noun, genitive singular, feminine|truth"]],
+pl:"A=1/to=2/Słowo=3/stało się=5/ciałem=4/i=6/mieszkało=7/wśród=8/nas=9/(i=10/widzieliśmy=11/jego=14/chwałę,=12,13/chwałę=15/jako=16/jednorodzonego=17/od=18/Ojca),=19/pełne=20/łaski=21/i=22/prawdy.=23",
+en:"The=2/Word=3/became=5/flesh=4/and=6/made His dwelling=7/among=8/us.=9/We have seen=11/His=14/glory,=13/the glory=15/of the one and only Son=17/from=18/the Father,=19/full=20/of grace=21/and=22/truth.=23"},
+{gr:[["Ἰωάνης", "Ἰωάννης|noun, nominative singular, masculine|John"], ["μαρτυρεῖ", "μαρτυρέω|present active, 3rd person singular|to testify"], ["περὶ", "περί|preposition with genitive|about"], ["αὐτοῦ", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"], ["καὶ", "καί|conjunction|and, also"], ["κέκραγεν", "κράζω|perfect active, 3rd person singular|to cry out|A perfect with present meaning: “cries out”."], ["λέγων", "λέγω|participle, present active, nominative singular, masculine|to say"], ["Οὗτος", "οὗτος|demonstrative pronoun, nominative singular, masculine|this"], ["ἦν", "εἰμί|imperfect, 3rd person singular|to be"], ["ὃν", "ὅς|relative pronoun, accusative singular, masculine|who, which"], ["εἶπον", "λέγω|second aorist active, 1st person singular|to say"], ["Ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["ὀπίσω", "ὀπίσω|preposition with genitive|after, behind"], ["μου", "ἐγώ|personal pronoun, 1st person, genitive singular|I"], ["ἐρχόμενος", "ἔρχομαι|participle, present middle-passive (deponent), nominative singular, masculine|to come|With the article ὁ: “the one who comes”."], ["ἔμπροσθέν", "ἔμπροσθεν|preposition with genitive|before, ahead of"], ["μου", "ἐγώ|personal pronoun, 1st person, genitive singular|I"], ["γέγονεν,", "γίνομαι|perfect active, 3rd person singular|to become, come into being"], ["ὅτι", "ὅτι|conjunction|because, for, that"], ["πρῶτός", "πρῶτος|adjective, nominative singular, masculine, superlative|first|A superlative used as a comparative, with the genitive: “earlier than I”."], ["μου", "ἐγώ|personal pronoun, 1st person, genitive singular|I"], ["ἦν.", "εἰμί|imperfect, 3rd person singular|to be"]],
+pl:"Jan=1/świadczył=2/o=3/nim=4/i=5/wołał:=6/To=8/był=9/ten,=8/o którym=10/mówiłem:=11/Ten, który=12/po=13/mnie=14/przychodzi,=15/uprzedził=16,18/mnie,=17/bo=19/wcześniej=20/był=22/niż ja.=21",
+en:"John=1/testified=2/concerning=3/Him.=4/He cried out,=6/saying,=7/“This=8/is He=9/of whom=10/I said,=11/‘He who=12/comes=15/after=13/me=14/has surpassed=16,18/me=17/because=19/He was=22/before=20/me.’”=21"},
+{gr:[["ὅτι", "ὅτι|conjunction|because, for, that|UBG begins with „A” (“and”) because it follows a text with καί."], ["ἐκ", "ἐκ|preposition with genitive|from, out of"], ["τοῦ", "ὁ, ἡ, τό|article, genitive singular, neuter|(article)"], ["πληρώματος", "πλήρωμα|noun, genitive singular, neuter|fullness"], ["αὐτοῦ", "αὐτός|personal pronoun, genitive singular, masculine|he, she, it"], ["ἡμεῖς", "ἐγώ|personal pronoun, 1st person, nominative plural|I"], ["πάντες", "πᾶς|adjective, nominative plural, masculine|every, all"], ["ἐλάβομεν,", "λαμβάνω|second aorist active, 1st person plural|to take, receive"], ["καὶ", "καί|conjunction|and, also"], ["χάριν", "χάρις|noun, accusative singular, feminine|grace"], ["ἀντὶ", "ἀντί|preposition with genitive|instead of, for"], ["χάριτος·", "χάρις|noun, genitive singular, feminine|grace"]],
+pl:"A=/z=2/jego=5/pełni=3,4/my=6/wszyscy=7/otrzymaliśmy=8/i=9/łaskę=10/za=11/łaskę.=12",
+en:"From=2/His=5/fullness=4/we=6/have all=7/received=8/grace=10/upon=11/grace.=12"},
+{gr:[["ὅτι", "ὅτι|conjunction|because, for, that"], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["νόμος", "νόμος|noun, nominative singular, masculine|law"], ["διὰ", "διά|preposition with genitive|through"], ["Μωϋσέως", "Μωϋσῆς|noun, genitive singular, masculine|Moses"], ["ἐδόθη,", "δίδωμι|aorist passive, 3rd person singular|to give"], ["ἡ", "ὁ, ἡ, τό|article, nominative singular, feminine|(article)"], ["χάρις", "χάρις|noun, nominative singular, feminine|grace"], ["καὶ", "καί|conjunction|and, also"], ["ἡ", "ὁ, ἡ, τό|article, nominative singular, feminine|(article)"], ["ἀλήθεια", "ἀλήθεια|noun, nominative singular, feminine|truth"], ["διὰ", "διά|preposition with genitive|through"], ["Ἰησοῦ", "Ἰησοῦς|noun, genitive singular, masculine|Jesus"], ["Χριστοῦ", "Χριστός|noun, genitive singular, masculine|Christ, Anointed One"], ["ἐγένετο.", "γίνομαι|second aorist middle (deponent), 3rd person singular|to become, come into being"]],
+pl:"Prawo=2,3/bowiem=1/zostało dane=6/przez=4/Mojżesza,=5/a=/łaska=7,8/i=9/prawda=10,11/przyszły=15/przez=12/Jezusa=13/Chrystusa.=14",
+en:"For=1/the=2/law=3/was given=6/through=4/Moses;=5/grace=8/and=9/truth=11/came=15/through=12/Jesus=13/Christ.=14"},
+{gr:[["Θεὸν", "θεός|noun, accusative singular, masculine|God"], ["οὐδεὶς", "οὐδείς|negative pronoun, nominative singular, masculine|no one"], ["ἑώρακεν", "ὁράω|perfect active, 3rd person singular|to see"], ["πώποτε·", "πώποτε|adverb|ever, at any time"], ["μονογενὴς", "μονογενής|adjective, nominative singular, masculine|only begotten, one and only"], ["Θεὸς", "θεός|noun, nominative singular, masculine|God|UBG has „Syn” (“Son”) because it follows a text with υἱός. BSB renders Θεός as “Himself God”."], ["ὁ", "ὁ, ἡ, τό|article, nominative singular, masculine|(article)"], ["ὢν", "εἰμί|participle, present, nominative singular, masculine|to be|A participle of εἰμί, with the article: “the one who is”."], ["εἰς", "εἰς|preposition with accusative|to, into, for"], ["τὸν", "ὁ, ἡ, τό|article, accusative singular, masculine|(article)"], ["κόλπον", "κόλπος|noun, accusative singular, masculine|bosom, side"], ["τοῦ", "ὁ, ἡ, τό|article, genitive singular, masculine|(article)"], ["Πατρὸς,", "πατήρ|noun, genitive singular, masculine|father"], ["ἐκεῖνος", "ἐκεῖνος|demonstrative pronoun, nominative singular, masculine|that"], ["ἐξηγήσατο.", "ἐξηγέομαι|first aorist middle (deponent), 3rd person singular|to explain, make known"]],
+pl:"Boga=1/nikt=2/nigdy=4/nie=2/widział.=3/Jednorodzony=5/Syn,=/który=7/jest=8/w=9/łonie=10,11/Ojca,=12,13/on=14/nam=/o nim=/opowiedział.=15",
+en:"No one=2/has ever seen=3,4/God,=1/but the one and only Son,=5/who is Himself God=6/and is=7,8/at=9/the=10/Father’s=12,13/side,=11/has made Him known.=15"}
+];
+const KEY='prolog-jana-v1';
+let S={lang:'pl',open:[],mine:[],links:[],mean:false},lock={v:0,g:['4','5']};
+// demo: the word lit at start-up is not the user's choice, so the first click must choose it, not clear it.
+// last: the word last pointed at with the cursor or the keyboard.
+let demo=true,last=null;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
+// Meanings always start hidden, even if they were on last time: they must not give hints before the user's own attempt.
+S.mean=false;
+S.mine=T.map((_,i)=>S.mine[i]||'');
+// links[verse][n] holds the Greek word numbers for the n-th word of the own translation, e.g. '4,5'; empty = not linked.
+S.links=T.map((_,i)=>S.links[i]||[]);
+let linking=false,base=null;
+const WORD=/[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu,words=t=>t.match(WORD)||[];
+// Carries links over to the edited text: common words (longest common subsequence) keep them,
+// and an equal number of words between them means a one-for-one replacement.
+function carry(a,b,links){
+  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0)),out=Array(m).fill('');
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,i0=0,j0=0;
+  const gap=()=>{if(i-i0===j-j0)for(let k=0;k<i-i0;k++)out[j0+k]=links[i0+k]||''};
+  while(i<n&&j<m){
+    if(a[i]===b[j]){gap();out[j++]=links[i++]||'';i0=i;j0=j}
+    else if(L[i+1][j]>=L[i][j+1])i++;else j++;
+  }
+  i=n;j=m;gap();return out;
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// A word with no Greek number (empty ids) has no counterpart in this Greek text.
+const word=(v,ids,t)=>{
+  if(!ids)return `<span class="x">${t}</span>`;
+  const m=t.match(/^([“‘(]*)(.*?)([.,;:·)’”—]*)$/);
+  return `${m[1]}<span class="w" role="button" tabindex="0" data-v="${v}" data-g="${ids}">${m[2]}</span>${m[3]}`};
+function cell(k,v){
+  const no=`<span class="no">${v+1}</span>`;
+  if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
+  if(k==='my')return `<span class="cap">My translation</span><div class="own"><textarea id="mine${v}" data-m="${v}" rows="2" lang="pl" aria-label="My translation, verse ${v+1}" placeholder="Verse ${v+1}…"></textarea><p aria-hidden="true"></p></div>`;
+  const ws=T[v][k].split('/').map(s=>s.split('='));
+  // The eye shows what a click will do: plain uncovers, crossed out covers.
+  const shown=S.open.includes(v),name=`${shown?'Hide':'Show'} verse ${v+1}`;
+  const eye=`<button class="eye" data-open="${v}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>${shown?'<path d="M4 20 20 4"/>':''}</svg></button>`;
+  if(!shown)return `<button class="veil" data-open="${v}" tabindex="-1" aria-hidden="true">${no}${ws.map(w=>`<i style="width:${w[0].length*9+6}px"></i>`).join('')}</button>${eye}`;
+  return `<p class="t" lang="${k}">${no}${ws.map(([t,g])=>word(v,g,t)).join(' ')}</p>${eye}`;
+}
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+// The user's text goes into the mirror as text nodes, never as HTML.
+function mirror(v){
+  const p=$('mine'+v).nextElementSibling,t=S.mine[v];let at=0,i=0;p.textContent='';
+  for(const m of t.matchAll(WORD)){
+    const s=document.createElement('span');s.className='w';s.textContent=m[0];
+    s.dataset.v=v;s.dataset.i=i;s.dataset.g=S.links[v][i++]||='';
+    p.append(t.slice(at,m.index),s);at=m.index+m[0].length;
+  }
+  p.append(t.slice(at));
+}
+function draw(){
+  const P=$('page'),cols=['gr',S.lang,'my'];
+  P.innerHTML='<div class="k h gr">Greek</div>'
+   +`<div class="k h ${S.lang}">${Object.entries(LANGS).map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===S.lang}">${n[0]}</button>`).join('')}<small>${LANGS[S.lang][1]}</small></div>`
+   +'<div class="k h my">My translation</div>'
+   +T.map((_,v)=>cols.map(k=>`<div class="k ${k}">${cell(k,v)}</div>`).join('')).join('')+'<svg id="net" aria-hidden="true"></svg>';
+  P.querySelectorAll('textarea').forEach(t=>{t.value=S.mine[t.dataset.m];mirror(+t.dataset.m);grow(t)});
+  $('all').textContent=S.open.length===T.length?'Hide translation':'Show translation';
+  light(lock);
+}
+let cur=null;
+// The thread runs under the line, across the margin between columns, to the counterpart.
+function net(){
+  const s=$('net');if(!s)return;const o=$('page').getBoundingClientRect();let d='';
+  const cols=['gr',S.lang,'my'].map(k=>[...document.querySelectorAll(`.${k} .w.on`)]).filter(a=>a.length);
+  for(let i=1;i<cols.length;i++){
+    const a=[...cols[i-1].at(-1).getClientRects()].at(-1),b=cols[i][0].getClientRects()[0];
+    const x1=(a.left+a.right)/2-o.left,y1=a.bottom-o.top,x2=(b.left+b.right)/2-o.left,y2=b.bottom-o.top;
+    const cell=cols[i][0].closest('.k').getBoundingClientRect(),g=cell.left-o.left,u=y1+5,w=y2+5,r=Math.min(7,Math.abs(w-u)/2),q=Math.sign(w-u);
+    d+=`<path d="M${x1} ${y1}V${u}H${g-r}Q${g} ${u} ${g} ${u+q*r}V${w-q*r}Q${g} ${w} ${g+r} ${w}H${x2}V${y2}"/>`;
+  }
+  s.innerHTML=d;
+}
+function paint(){
+  const h=cur;
+  document.querySelectorAll('.w').forEach(w=>w.classList.toggle('on',!!h&&+w.dataset.v===h.v&&w.dataset.g.split(',').some(g=>h.g.includes(g))));
+  document.querySelectorAll('.own').forEach((o,v)=>{
+    const on=linking&&lock.v===v;
+    o.classList.toggle('ln',on);o.firstChild.inert=on;o.lastChild.setAttribute('aria-hidden',!on);
+    o.querySelectorAll('.w').forEach(w=>{
+      if(on){w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-pressed',w.classList.contains('on'))}
+      else['tabindex','role','aria-pressed'].forEach(a=>w.removeAttribute(a))});
+  });
+  $('link').hidden=!lock||!words(S.mine[lock.v]).length;$('link').textContent=linking?'Done':'Link';
+  net();
+}
+function light(h){
+  cur=h;if(h&&h!==lock)last=h;paint();
+  $('mean').textContent=S.mean?'Hide meaning':'Show meaning';$('mean').setAttribute('aria-pressed',S.mean);
+  $('out').innerHTML=h?h.g.map(g=>{const[t,d]=T[h.v].gr[g-1],[l,f,m,u]=d.split('|');
+    return `<div><strong lang="grc">${t.replace(/[.,·]$/,'')}</strong><em lang="grc">${l}</em><p>${f}</p>${S.mean?`<p class="m"><b>${m}</b>${u?'. '+u:''}</p>`:''}</div>`}).join('')+(S.open.includes(h.v)&&!document.querySelector(`.${S.lang} .w.on`)?`<p>No counterpart in ${LANGS[S.lang][1]}</p>`:''):'<p>Choose a word to see its dictionary form and parsing.</p>';
+}
+const pick=e=>{const w=e.target.closest?.('.w');return w&&!w.dataset.i?{v:+w.dataset.v,g:w.dataset.g.split(',')}:null};
+const P=$('page');
+P.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')light(pick(e)||lock)});
+// A text field does not know the words under the cursor, so they are looked up in the mirror by coordinates.
+P.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!e.target.dataset.m)return;
+  const w=[...e.target.nextElementSibling.children].find(s=>s.dataset.g&&[...s.getClientRects()].some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom));
+  const h=w?{v:+w.dataset.v,g:w.dataset.g.split(',')}:lock;
+  if(JSON.stringify(h)!==JSON.stringify(cur))light(h);
+});
+P.addEventListener('pointerleave',()=>light(lock));
+P.addEventListener('focusin',e=>{const p=pick(e);if(p&&e.target.matches(':focus-visible'))light(p)});
+const hold=p=>{
+  if(linking){lock=p;linking=words(S.mine[p.v]).length>0;light(lock);return}
+  lock=!demo&&lock&&JSON.stringify(lock)===JSON.stringify(p)?null:p;demo=false;light(lock)};
+const own=e=>linking&&e.target.closest?.('.own .w');
+// A highlighted word is unlinked, any other is linked: a click always reverses what is visible.
+function toggle(w){
+  const v=lock.v,g=new Set(w.dataset.g.split(',').filter(Boolean)),on=lock.g.some(x=>g.has(x));
+  lock.g.forEach(x=>on?g.delete(x):g.add(x));
+  w.dataset.g=S.links[v][w.dataset.i]=[...g].sort((a,b)=>a-b).join(',');
+  save();light(lock);
+}
+$('link').onclick=()=>{linking=!linking;light(lock)};
+P.addEventListener('click',e=>{
+  const mine=own(e);if(mine){toggle(mine);return}
+  const o=e.target.closest('[data-open]');
+  if(o){const v=+o.dataset.open;S.open=S.open.includes(v)?S.open.filter(x=>x!==v):[...S.open,v];save();draw();P.querySelector(`.eye[data-open="${v}"]`).focus({preventScroll:true});return}
+  const l=e.target.closest('[data-lang]');
+  if(l){
+    // The cursor has left the word for the language button; without this the word would go dark on the change.
+    lock=demo?last||lock:lock||last;S.lang=l.dataset.lang;save();draw();P.querySelector(`[data-lang=${S.lang}]`).focus({preventScroll:true});return}
+  const p=pick(e);if(p)hold(p);
+});
+P.addEventListener('keydown',e=>{const mine=own(e);if(mine&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(mine);return}const p=pick(e);if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hold(p)}});
+// The reference is the text at the moment the field got focus, so deleting a word letter by letter does not break its link before a new one is typed.
+P.addEventListener('focusin',e=>{const v=e.target.dataset.m;if(v)base={a:words(S.mine[v]),links:[...S.links[v]]}});
+P.addEventListener('input',e=>{const v=e.target.dataset.m;if(v){
+  S.mine[v]=e.target.value;S.links[v]=carry(base.a,words(S.mine[v]),base.links);
+  mirror(+v);grow(e.target);paint();save()}});
+$('all').onclick=()=>{S.open=S.open.length===T.length?[]:T.map((_,i)=>i);save();draw()};
+$('mean').onclick=()=>{S.mean=!S.mean;save();light(cur)};
+$('copy').onclick=async()=>{let m='Copied';try{await navigator.clipboard.writeText(S.mine.map((t,i)=>`${i+1} ${t}`).join('\n'))}catch(e){m='Could not copy'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy my translation',1800)};
+draw();
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});
+document.fonts?.ready.then(()=>{document.querySelectorAll('textarea').forEach(grow);net()});
+}
+</script>
+</body>
+</html>

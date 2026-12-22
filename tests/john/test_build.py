@@ -2,8 +2,6 @@ import io
 import json
 import re
 import shutil
-import subprocess
-import sys
 import unicodedata
 from collections import Counter
 from contextlib import redirect_stdout
@@ -15,6 +13,7 @@ from hypothesis import strategies as st
 
 from align import links
 from build import DataError, build, main
+from pages import FIRST_PAGE, split_page, written
 
 ROOT = Path(__file__).resolve().parents[2]
 JOHN = Path("data") / "john"
@@ -826,7 +825,7 @@ def john(tmp_path_factory):
     rows = {chapter: [] for chapter in range(1, 22)}
     for r in read_source("ubg.tsv"):
         rows[int(r["chapter"])].append(f"{r['verse']}\t0\t{r['text']}=")
-    # The prologue has real links already, on the current page.
+    # The prologue has real links already, made for the first page.
     prologue = unicodedata.normalize(
         "NFC", (ROOT / "data" / "ubg-powiazania-jan1.txt").read_text(encoding="utf-8")
     ).splitlines()
@@ -1005,82 +1004,42 @@ def test_every_pou_of_john_asks_a_question(john):
     assert found == [("ADV-I", "interrogative adverb", "meaning of ποῦ")] * 19
 
 
-def page_data():
-    """The data of index.html as text, without the code around it."""
-    page = (ROOT / "index.html").read_text(encoding="utf-8")
+def first_page_data():
+    """The data of the page of 1:1-18 as text, without the code around it."""
+    page = FIRST_PAGE.read_text(encoding="utf-8")
     data = page[page.index("const T=[") : page.index("const KEY=")]
     return unicodedata.normalize("NFC", data)
 
 
-def page_greek():
-    """(word, form, meaning) for every Greek word of the page."""
-    entries = re.findall(r'\["([^"]*)", "((?:[^"\\]|\\.)*)"\]', page_data())
+def first_page_greek():
+    """(word, form, meaning) for every Greek word of that page."""
+    entries = re.findall(r'\["([^"]*)", "((?:[^"\\]|\\.)*)"\]', first_page_data())
     return [(text, *json.loads(f'"{entry}"').split("|")[1:3]) for text, entry in entries]
 
 
-def page_links(key):
-    """The verses of a translation in the page's own notation."""
-    lines = re.findall(rf'^{key}:("(?:[^"\\]|\\.)*")', page_data(), re.M)
+def first_page_links(key):
+    """The verses of a translation in that page's own notation."""
+    lines = re.findall(rf'^{key}:("(?:[^"\\]|\\.)*")', first_page_data(), re.M)
     return [json.loads(line) for line in lines]
-
-
-def written(translation):
-    """A built translation in the page's notation."""
-    return "/".join(
-        f"{s['text']}={','.join(map(str, s['greek']))}" for s in translation["words"]
-    )
 
 
 def test_the_prologue_equals_the_page(john):
     _, verses = john
     prologue = [verses[1, n] for n in range(1, 19)]
-    built = [(w["text"], w["form"]) for v in prologue for w in v["greek"]]
-    assert built == [(text, form) for text, form, _ in page_greek()]
-    for key in ("pl", "en"):
-        assert [written(v[key]) for v in prologue] == page_links(key)
+    page = split_page()[1][0][:18]
+    for verse, shown in zip(prologue, page, strict=True):
+        built = [[w["text"], w["lemma"], w["form"]] for w in verse["greek"]]
+        assert built == [[text, *entry.split("|")[:2]] for text, entry in shown["gr"]]
+        assert (written(verse["pl"]), written(verse["en"])) == (shown["pl"], shown["en"])
 
 
-def copy_page_script(root):
-    """The command that runs a copy of the page's script: it writes to the page beside it."""
-    for folder in ("tools", "data"):
-        ignored = shutil.ignore_patterns("__pycache__")
-        shutil.copytree(ROOT / folder, root / folder, ignore=ignored)
-    shutil.copy(ROOT / "index.html", root)
-    return [sys.executable, "-X", "utf8", str(root / "tools" / "build_data.py")]
-
-
-def test_the_page_is_what_its_script_generates(tmp_path):
-    # An edit of its data by hand, or a correction without a rebuild, would make them differ.
-    page = ROOT / "index.html"
-    before = page.read_bytes(), page.stat().st_mtime_ns
-    script = copy_page_script(tmp_path)
-    subprocess.run(script, cwd=tmp_path, check=True, capture_output=True, timeout=60)
-    assert (page.read_bytes(), page.stat().st_mtime_ns) == before
-    assert (tmp_path / "index.html").read_bytes() == before[0]
-
-
-@pytest.mark.parametrize("row", ["1\t8\t", "1\t8"], ids=["empty", "absent"])
-def test_a_correction_without_links_stops_the_page_script(tmp_path, row):
-    # The published links of the verse are wrong, so falling back to them would hide the slip.
-    script = copy_page_script(tmp_path)
-    page, corrections = tmp_path / "index.html", tmp_path / CORRECTIONS
-    before = page.read_bytes()
-    text = corrections.read_text(encoding="utf-8")
-    text, count = re.subn(r"(?m)^1\t8\t.+$", lambda _: row, text)
-    assert count == 1
-    corrections.write_text(text, encoding="utf-8")
-    ran = subprocess.run(script, cwd=tmp_path, capture_output=True, timeout=60)
-    assert ran.returncode != 0
-    assert page.read_bytes() == before
-
-
-def test_the_hand_written_prologue_keeps_words_links_and_senses_of_the_page():
+def test_the_hand_written_prologue_keeps_words_links_and_senses_of_the_first_page():
     prologue = build(ROOT, 1)["verses"][:18]
     words = [w for v in prologue for w in v["greek"]]
-    page = page_greek()
+    page = first_page_greek()
     assert [(w["text"], w["form"]) for w in words] == [(text, form) for text, form, _ in page]
-    assert [written(v["pl"]) for v in prologue] == page_links("pl")
-    # The page gives some words only the sense that fits its 18 verses, and the table serves
+    assert [written(v["pl"]) for v in prologue] == first_page_links("pl")
+    # That page gave some words only the sense that fits its 18 verses, and the table serves
     # the whole Gospel: διά is "through" there, but takes the accusative in 1:31. So a word
     # may gain senses, as long as those of the page come first and in the same order.
     for word, (text, _, meaning) in zip(words, page, strict=True):

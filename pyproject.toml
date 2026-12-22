@@ -1,13 +1,13 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# The scripts in tools/john run directly and import each other by bare name,
-# so the tests see them the same way.
-pythonpath = ["tools/john"]
+# The scripts in tools run directly and import each other by bare name, so the tests see them
+# the same way. In "tests" are the helpers that tests of the data and of the page share.
+pythonpath = ["tests", "tools", "tools/john"]
 addopts = "--strict-markers --cov --cov-report=term-missing"
 markers = ["fuzz: random input; the suite must reach full coverage without these too"]
 
 [tool.coverage.run]
-source = ["tools/john"]
+source = ["tools", "tools/john"]
 branch = true
 
 [tool.coverage.report]
