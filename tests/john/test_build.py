@@ -638,6 +638,10 @@ def read_source(name):
     return [dict(zip(header, row, strict=False)) for row in rows]
 
 
+# Upstream lemmas that are not the plain word: what the chapters have instead.
+PLAIN_LEMMAS = {"δοῦλος (II)": "δοῦλος", "ἔξεστι(ν)": "ἔξεστι"}
+
+
 @pytest.fixture(scope="session")
 def john(tmp_path_factory):
     """Every verse of John as built, by chapter and verse."""
@@ -653,7 +657,9 @@ def john(tmp_path_factory):
     rows[1][: len(prologue)] = [f"{n}\t0\t{line}" for n, line in enumerate(prologue, 1)]
     for chapter, lines in rows.items():
         write_links(root, chapter, lines)
-    lemmas = {r["lemma"] for r in read_source("nestle1904.tsv")} - {"πού"} | {"ποῦ"}
+    # Only corrected lemmas have a meaning, so a lookup by the upstream one is refused.
+    lemmas = {r["lemma"] for r in read_source("nestle1904.tsv")}
+    lemmas = lemmas - {"πού", *PLAIN_LEMMAS} | {"ποῦ", *PLAIN_LEMMAS.values()}
     write_meanings(root, [f"{lemma}\tmeaning of {lemma}" for lemma in sorted(lemmas)])
     write(root / JOHN / "topics.txt", [])
     built = {
@@ -669,7 +675,7 @@ def test_every_verse_and_word_of_john_is_built(john):
         dict.fromkeys(tuple(map(int, r["BCV"].removeprefix("John ").split(":"))) for r in rows)
     )
     words = [w for v in verses.values() for w in v["greek"]]
-    assert [(w["text"], w["code"]) for w in words] == [(r["text"], r["func_morph"]) for r in rows]
+    assert [w["text"] for w in words] == [r["text"] for r in rows]
     for v in verses.values():
         assert [w["n"] for w in v["greek"]] == list(range(1, len(v["greek"]) + 1))
     assert all(w["meaning"] == f"meaning of {w['lemma']}" for w in words)
@@ -688,17 +694,40 @@ def test_the_translations_of_john_keep_their_text_and_links(john):
             assert v["en"]["words"] == [segment(s.text, *s.greek) for s in segments]
 
 
-def test_only_a_wrong_upstream_lemma_is_corrected(john):
+def test_only_wrong_upstream_lemmas_and_codes_are_corrected(john):
     _, verses = john
     rows = read_source("nestle1904.tsv")
     words = [(place, w) for place, v in verses.items() for w in v["greek"]]
     changed = [
-        (place, w["text"], r["lemma"], w["lemma"])
+        (place, w["text"], (r["lemma"], r["func_morph"]), (w["lemma"], w["code"]))
         for (place, w), r in zip(words, rows, strict=True)
-        if w["lemma"] != r["lemma"]
+        if (w["lemma"], w["code"]) != (r["lemma"], r["func_morph"])
     ]
+    plain = [c for c in changed if c[2][0] in PLAIN_LEMMAS]
+    assert Counter(old for _, _, (old, _), _ in plain) == {"δοῦλος (II)": 11, "ἔξεστι(ν)": 2}
+    for _, _, (old, old_code), new in plain:
+        assert new == (PLAIN_LEMMAS[old], old_code)
     # "Where he was staying": the question word, not πού, "somewhere".
-    assert changed == [((1, 39), "ποῦ", "πού", "ποῦ")]
+    assert [c for c in changed if c not in plain] == [
+        ((1, 39), "ποῦ", ("πού", "ADV"), ("ποῦ", "ADV-I"))
+    ]
+
+
+def test_every_lemma_of_john_is_a_plain_word(john):
+    _, verses = john
+    lemmas = {w["lemma"] for v in verses.values() for w in v["greek"]}
+    assert {lemma for lemma in lemmas if not lemma.isalpha()} == set()
+
+
+def test_every_pou_of_john_asks_a_question(john):
+    _, verses = john
+    found = [
+        (w["code"], w["form"], w["meaning"])
+        for v in verses.values()
+        for w in v["greek"]
+        if w["lemma"] == "ποῦ"
+    ]
+    assert found == [("ADV-I", "interrogative adverb", "meaning of ποῦ")] * 19
 
 
 def test_the_prologue_equals_the_page(john):
