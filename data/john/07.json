@@ -628,7 +628,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 4,
@@ -1712,7 +1712,7 @@
           "lemma": "καιρός",
           "code": "N-NSM",
           "form": "noun, nominative singular, masculine",
-          "meaning": "time, right time"
+          "meaning": "time, right time, from time to time (in κατὰ καιρόν)"
         },
         {
           "n": 8,
@@ -1768,7 +1768,7 @@
           "lemma": "καιρός",
           "code": "N-NSM",
           "form": "noun, nominative singular, masculine",
-          "meaning": "time, right time"
+          "meaning": "time, right time, from time to time (in κατὰ καιρόν)"
         },
         {
           "n": 15,
@@ -2541,7 +2541,7 @@
           "lemma": "καιρός",
           "code": "N-NSM",
           "form": "noun, nominative singular, masculine",
-          "meaning": "time, right time"
+          "meaning": "time, right time, from time to time (in κατὰ καιρόν)"
         },
         {
           "n": 17,
@@ -3429,7 +3429,7 @@
           "lemma": "ποῦ",
           "code": "ADV-I",
           "form": "interrogative adverb",
-          "meaning": "where?"
+          "meaning": "where? to what place?"
         },
         {
           "n": 12,
@@ -11177,7 +11177,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 14,
@@ -11752,7 +11752,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 6,
@@ -11768,7 +11768,7 @@
           "lemma": "ποῦ",
           "code": "ADV-I",
           "form": "interrogative adverb",
-          "meaning": "where?"
+          "meaning": "where? to what place?"
         },
         {
           "n": 8,
@@ -12818,7 +12818,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 21,
@@ -15475,7 +15475,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 6,
@@ -16734,7 +16734,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 4,
@@ -16766,7 +16766,7 @@
           "lemma": "πρός",
           "code": "PREP",
           "form": "preposition with accusative",
-          "meaning": "with, at, toward, to, for"
+          "meaning": "with, at, toward, to, for, before (someone)"
         },
         {
           "n": 8,
