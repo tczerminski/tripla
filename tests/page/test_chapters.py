@@ -165,9 +165,10 @@ def test_a_verse_missing_from_the_bsb_is_not_said_to_lack_a_word(reader):
 
 def test_the_translation_is_open_when_every_verse_that_exists_is(reader):
     # One by one, by the eyes. BSB has no 5:4, so there is no eye to open it with.
+    # A click draws the eyes anew, so each is looked up on its own. Never more clicks than
+    # verses: on a page whose eyes do not open, the test has to fail and not to hang.
     open_all = """() => {
-      let eye;
-      while ((eye = document.querySelector('.eye[aria-label^=Show]'))) eye.click();
+      for (let i = 0; i < 47; i++) document.querySelector('.eye[aria-label^=Show]')?.click();
     }"""
     r = reader().open("#5")
     r.button("English").click()

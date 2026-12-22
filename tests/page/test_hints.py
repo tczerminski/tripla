@@ -316,8 +316,13 @@ def test_a_chosen_hint_is_pressed_for_a_screen_reader_and_the_others_are_not(rea
         return states.evaluate_all("all => all.map(hint => hint.ariaPressed)")
 
     assert pressed() == ["false", "false"]
+    # Pointing lights a hint, and does not choose it.
+    r.hint(25, 1).hover()
+    assert pressed() == ["false", "false"]
     r.hint(25, 2).click()
     r.rest()
+    assert pressed() == ["false", "true"]
+    r.hint(25, 1).hover()
     assert pressed() == ["false", "true"]
     r.hint(25, 1).click()
     r.rest()

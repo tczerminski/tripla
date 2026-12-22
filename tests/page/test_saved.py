@@ -1,6 +1,7 @@
 """The reader's own translation in the browser's storage. It must never be lost."""
 
 import json
+import re
 
 import pytest
 from hypothesis import example, given, settings
@@ -333,9 +334,6 @@ def test_an_older_record_does_not_replace_work_that_could_not_be_saved(reader, c
 
 # A storage that fails for a while
 
-NOTICE = (
-    "Not saved: this browser cannot store your work. Copy it before you close the page."
-)
 # Stands before the storage and fails as window.fault says: "getItem", "setItem", "both", or
 # null for not at all. A page opens with the first fault; the empty page for seeding has none.
 # With window.failing = [method, n] only the n-th call of that method fails.
@@ -361,6 +359,20 @@ def faulty(fault=None, nth=()):
 
 def set_fault(r, fault):
     r.page.evaluate("fault => { window.fault = fault }", fault)
+
+
+def expect_notice(r, *chapters):
+    """The notice names exactly these chapters; without any there is no notice."""
+    notice = r.bar.get_by_text("Not saved")
+    if chapters:
+        names = ", ".join(map(str, chapters))
+        expect(notice).to_have_text(
+            f"Not saved: John {names}. This browser cannot store your work. "
+            "Copy it before you close the page."
+        )
+        expect(notice).to_be_visible()
+    else:
+        expect(notice).not_to_be_visible()
 
 
 def saved(r, chapter):
@@ -417,15 +429,14 @@ def test_opening_all_verses_does_not_empty_a_record_that_is_out_of_reach(reader)
 def test_a_record_within_reach_again_is_taken_over_by_a_change_of_language(reader):
     # The click saves what waited, and so meets the record while the column is being changed.
     r = reader(script=faulty("getItem")).seed({key(6): PRECIOUS}).open("#6")
-    notice = r.bar.get_by_text(NOTICE)
     r.button("Show translation").click()
-    expect(notice).to_be_visible()
+    expect_notice(r, 6)
     set_fault(r, None)
     r.button("English").click()
     assert pressed(r) == ["English"]
     assert r.fields()[:3] == ["cenny tekst", "drugi", ""]
     assert len(r.texts("en")) == 71
-    expect(notice).not_to_be_visible()
+    expect_notice(r)
     # A script error, which the fixture looks for, could also have stopped the saving.
     after = saved(r, 6)
     assert after.fields()[:3] == ["cenny tekst", "drugi", ""]
@@ -436,61 +447,115 @@ def test_a_record_within_reach_again_is_taken_over_by_a_change_of_language(reade
 @pytest.mark.parametrize("fault", ["setItem", "getItem", "both"])
 def test_unsaved_chapters_are_saved_with_the_next_save_that_works(reader, fault):
     r = reader(script=faulty()).open("#6")
-    notice = r.bar.get_by_text(NOTICE)
     set_fault(r, fault)
-    for chapter in (6, 1, 7):
+    # Named in the order of the Gospel, neither as they were typed in nor as text ("10" < "6").
+    for chapter, unsaved in [(6, [6]), (10, [6, 10]), (1, [1, 6, 10])]:
         r.go(f"#{chapter}")
         r.expect_chapter(chapter)
         r.field(2).fill(f"wers {chapter}")
-        expect(notice).to_be_visible()
+        expect_notice(r, *unsaved)
     set_fault(r, None)
     r.go("#8")
     r.expect_chapter(8)
-    expect(notice).to_be_visible()
+    expect_notice(r, 1, 6, 10)
     r.field(1).fill("działa")
-    expect(notice).not_to_be_visible()
-    for chapter in (6, 1, 7):
+    expect_notice(r)
+    for chapter in (6, 10, 1):
         assert saved(r, chapter).fields()[1] == f"wers {chapter}"
+
+
+def test_the_notice_drops_a_chapter_that_has_been_saved(reader):
+    # A storage that is nearly full still takes a short chapter when it refuses a long one.
+    refuse = """const real = Storage.prototype.setItem;
+    window.refused = ['tripla-john-6', 'tripla-john-7'];
+    Storage.prototype.setItem = function (key, text) {
+      if (window.refused.includes(key)) throw new DOMException('full', 'QuotaExceededError');
+      return real.call(this, key, text);
+    };"""
+    r = reader(script=refuse).open("#6")
+    r.field(1).fill("szósty")
+    r.go("#7")
+    r.expect_chapter(7)
+    r.field(1).fill("siódmy")
+    expect_notice(r, 6, 7)
+    r.page.evaluate("window.refused = ['tripla-john-7']")
+    r.field(1).fill("siódmy, dalej")
+    expect_notice(r, 7)
+    assert saved(r, 6).fields()[0] == "szósty"
+
+
+def type_unsaved(r, verse):
+    """Types one letter in the field in use, the first that cannot be saved."""
+    set_fault(r, "setItem")
+    r.page.keyboard.type("a")
+    expect_notice(r, 6)
+    r.frames()
+    assert r.in_focus() == f"My translation, verse {verse}"
+
+
+@pytest.mark.parametrize("width", [375, 1440])
+def test_the_notice_does_not_cover_the_field_in_use(reader, width):
+    r = reader(width=width, height=700, script=faulty()).open("#6")
+    r.field(10).focus()
+    r.put_just_above_the_bar(r.field(10))
+    height = r.box(r.bar)["height"]
+    type_unsaved(r, 10)
+    # Without a higher bar there would be nothing to get out of the way of.
+    assert r.box(r.bar)["height"] > height + 10
+    field = r.box(r.field(10))
+    assert field["y"] >= 0
+    # The height of the bar is a fraction of a pixel, and a page scrolls by whole ones.
+    assert field["y"] + field["height"] < r.box(r.bar)["y"] + 1
+
+
+@pytest.mark.parametrize("width", [375, 1440])
+def test_the_notice_does_not_move_a_text_it_does_not_cover(reader, width):
+    r = reader(width=width, height=700, script=faulty()).open("#6")
+    r.field(10).focus()
+    r.put_just_above_the_bar(r.field(10))
+    r.page.evaluate("scrollBy(0, 200)")
+    r.frames()
+    before = r.scrolled()
+    type_unsaved(r, 10)
+    assert r.scrolled() == before
 
 
 @pytest.mark.parametrize("width", [375, 1440, 1920])
 def test_the_reader_is_told_while_work_is_unsaved(reader, width):
     r = reader(width=width, height=800, script=faulty()).open("#6")
-    notice = r.bar.get_by_text(NOTICE)
-    expect(notice).not_to_be_visible()
+    expect_notice(r)
     height = r.box(r.bar)["height"]
     r.field(1).fill("zapisane")
-    expect(notice).not_to_be_visible()
+    expect_notice(r)
     assert r.box(r.bar)["height"] == height
     set_fault(r, "setItem")
     r.field(1).fill("niezapisane")
-    expect(notice).to_be_visible()
+    expect_notice(r, 6)
     assert r.page.evaluate(OUTSIDE) == []
     # With a word described and with a hint, and in a chapter where nothing is unsaved.
     r.choose(1, 1)
-    expect(notice).to_be_visible()
+    expect_notice(r, 6)
     r.go("#2")
     r.expect_chapter(2)
     r.hints_button(1).click()
     r.hint(1).click()
-    expect(notice).to_be_visible()
+    expect_notice(r, 6)
     assert r.page.evaluate(OUTSIDE) == []
     set_fault(r, None)
     r.go("#6")
     r.expect_chapter(6)
     assert r.fields()[0] == "niezapisane"
     r.field(1).fill("znów zapisane")
-    expect(notice).not_to_be_visible()
+    expect_notice(r)
 
 
-def test_the_notice_is_announced_once(reader):
+def test_the_notice_is_announced_only_when_it_says_something_new(reader):
     r = reader(script=faulty()).open("#6")
     set_fault(r, "setItem")
     r.field(1).fill("a")
-    notice = r.bar.get_by_text(NOTICE)
-    expect(notice).to_be_visible()
+    expect_notice(r, 6)
     # A screen reader reads a live region out whenever something in it changes.
-    assert notice.evaluate("""notice => {
+    assert r.bar.get_by_text("Not saved").evaluate("""notice => {
       const region = notice.closest('[role=status], [role=alert], [aria-live=polite], '
         + '[aria-live=assertive]');
       window.changes = 0;
@@ -504,8 +569,16 @@ def test_the_notice_is_announced_once(reader):
     r.choose(1, 2)
     r.go("#7")
     r.expect_chapter(7)
+    assert r.page.evaluate("changes") == 0
     r.field(1).fill("d")
-    expect(notice).to_be_visible()
+    expect_notice(r, 6, 7)
+    assert r.page.evaluate("changes") > 0
+    r.page.evaluate("window.changes = 0")
+    r.field(1).fill("de")
+    r.go("#6")
+    r.expect_chapter(6)
+    r.field(1).fill("abc")
+    expect_notice(r, 6, 7)
     assert r.page.evaluate("changes") == 0
 
 
@@ -526,11 +599,12 @@ def test_no_single_fault_of_the_storage_loses_work_in_silence(reader, method):
         r.go("#6")
         r.expect_chapter(6)
         r.field(3).fill("b6")
-        told = r.bar.get_by_text(NOTICE).is_visible()
+        notice = r.bar.get_by_text("Not saved: John")
+        told = re.findall(r"\d+", notice.text_content()) if notice.is_visible() else []
         for n, typed in {6: ["a6", "b6"], 7: ["a7", ""], 1: ["a1", ""]}.items():
             fields = saved(r, n).fields()
             assert fields[0] == old[n], (nth, n)
-            assert told or fields[1:3] == typed, (nth, n)
+            assert str(n) in told or fields[1:3] == typed, (nth, n)
         calls = r.page.evaluate("method => calls[method]", method)
         r.context.close()
         if calls < nth:
@@ -588,6 +662,63 @@ def test_taking_over_leaves_the_reader_in_the_field(reader):
     r.page.keyboard.type("słowa")
     assert r.fields()[:2] == ["druga karta", "moje słowa"]
     assert saved(r, 6).fields()[:2] == ["druga karta", "moje słowa"]
+
+
+def test_links_moved_in_another_tab_are_not_put_back(reader):
+    # Joined by commas the links before and after would read the same: 4,5,6.
+    record = {"open": [], "mine": ["raz dwa"], "links": [["4,5", "6"]]}
+    r = reader().seed({key(6): record}).open("#6")
+    r.go("#7")
+    r.expect_chapter(7)
+    other = r.tab().open("#6")
+    assert other.linked(1, 6) == {4: ["raz"], 5: ["raz"], 6: ["dwa"]}
+    other.link(1, 5, 1, 2)
+    moved = {4: ["raz"], 5: ["dwa"], 6: ["dwa"]}
+    assert other.linked(1, 6) == moved
+    r.go("#6")
+    r.expect_chapter(6)
+    assert r.linked(1, 6) == moved
+    r.field(3).fill("dalej")
+    after = saved(r, 6)
+    assert after.linked(1, 6) == moved
+    assert after.fields()[:3] == ["raz dwa", "", "dalej"]
+
+
+def test_typing_on_in_a_text_taken_over_keeps_its_links(reader):
+    # Links are carried over from the text the field had when it got the focus, and that is
+    # no longer the text in it.
+    r = reader().open("#6")
+    r.field(1).focus()
+    other = r.tab().open("#6")
+    other.field(1).fill("druga")
+    other.link(1, 1, 1)
+    other.field(1).fill("druga karta")
+    expect(r.field(1)).to_have_value("druga karta")
+    r.page.keyboard.press("End")
+    r.page.keyboard.type(" dalej")
+    after = saved(r, 6)
+    assert after.fields()[0] == "druga karta dalej"
+    assert after.linked(1, 1) == {1: ["druga"]}
+
+
+def test_the_button_for_all_verses_follows_another_tab(reader):
+    r = reader().open("#6")
+    other = r.tab().open("#6")
+    other.button("Show translation").click()
+    expect(r.button("Hide translation")).to_be_visible()
+    other.button("Hide verse 3").click()
+    expect(r.button("Show translation")).to_be_visible()
+
+
+def test_taking_over_leaves_the_word_pointed_at_lit(reader):
+    r = reader().open("#6")
+    r.greek(1, 1).hover()
+    lit, words = r.lit(), r.bar_words()
+    assert len(lit) == len(words) == 1
+    r.tab().open("#6").field(2).fill("druga karta")
+    expect(r.field(2)).to_have_value("druga karta")
+    assert r.lit() == lit
+    assert r.bar_words() == words
 
 
 def test_taking_over_does_not_drop_unsaved_work(reader):
