@@ -4,6 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 from reader import OUTSIDE, plain
+from test_saved import expect_notice, faulty, set_fault
 
 # Every text in the bar in the order of the document, as [text, its lines], and every button as
 # [name, its box], a line or a box being [left, top, right, bottom].
@@ -155,6 +156,83 @@ def test_on_a_phone_the_buttons_stand_under_the_words(reader, john, width):
             end = max(around(lines)[3] for _, lines in pieces["texts"])
             assert all(around(box)[1] >= end - 1 for _, box in pieces["buttons"])
             word.click()
+
+
+def place_of_the_button(r, name="Show meaning"):
+    """How far the middle of the button is from the middle of the page, how far its right edge is
+    from the edge of the page, and the space above and below it in the bar."""
+    r.frames()
+    bar, button = r.box(r.bar), r.box(r.button(name))
+    page = r.page.evaluate("document.documentElement.clientWidth")
+    above = button["y"] - bar["y"]
+    return (
+        button["x"] + button["width"] / 2 - page / 2,
+        page - button["x"] - button["width"],
+        above,
+        bar["height"] - above - button["height"],
+    )
+
+
+def assert_centred_under_the_words(r, name="Show meaning"):
+    off, *_ = place_of_the_button(r, name)
+    assert abs(off) <= 1
+    texts = [around(lines) for _, lines in r.bar.evaluate(PIECES)["texts"]]
+    assert r.box(r.button(name))["y"] >= max(box[3] for box in texts) - 1
+
+
+def assert_beside_the_text(r, width):
+    """At the right margin, which is that of the columns; on a phone at the bottom of the bar,
+    and on a wider page in the middle of its height."""
+    _, right, above, below = place_of_the_button(r)
+    assert abs(right - min(max(16, width * 0.026), 40)) < 1
+    assert abs(below - (10 if width <= 680 else above)) < 1
+
+
+@pytest.mark.parametrize("width", [320, 375, 680, 800, 900])
+def test_the_button_under_the_words_is_in_the_middle_of_the_page(reader, john, width):
+    r = reader(width=width, height=900, script=faulty()).open("#6")
+    r.choose(1, 1)
+    assert len(r.bar_words()) == 1
+    for name in ("Show meaning", "Hide meaning"):
+        assert_centred_under_the_words(r, name)
+        r.button(name).click()
+    for place in SEVERAL[1:]:
+        word, greek = word_of(r, john, *place)
+        assert len(greek) > 1
+        word.click()
+        r.rest()
+        for name in ("Show meaning", "Hide meaning"):
+            assert_centred_under_the_words(r, name)
+            r.button(name).click()
+        word.click()
+    # Also under the notice about unsaved work.
+    r.greek(verse := SEVERAL[-1][1], 1).click()
+    set_fault(r, "setItem")
+    r.field(verse).fill("niezapisane")
+    expect_notice(r, SEVERAL[-1][0])
+    r.rest()
+    assert_centred_under_the_words(r)
+
+
+@pytest.mark.parametrize("width", [320, 375, 680, 800, 900, 901, 1440, 1920])
+def test_the_button_beside_the_text_stays_at_the_right(reader, john, width):
+    r = reader(width=width, height=900).open("#6")
+    assert_beside_the_text(r, width)
+    r.hints_button(1).click()
+    r.hint(1).click()
+    r.rest()
+    if 680 < width <= 900:
+        # Here the words of a hint take the whole width, and the button is under them.
+        assert_centred_under_the_words(r)
+    else:
+        assert_beside_the_text(r, width)
+    if width > 900:
+        r.choose(1, 1)
+        assert_beside_the_text(r, width)
+        word, _ = word_of(r, john, *SEVERAL[1])
+        word.click()
+        r.rest()
+        assert_beside_the_text(r, width)
 
 
 # Long words beside long descriptions, a word with nothing to describe it in the translation, and
