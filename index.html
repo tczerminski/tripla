@@ -1172,9 +1172,8 @@ const whole=()=>T.every((t,v)=>S.open[v]||!t[lang]);
 const label=()=>{$('all').textContent=whole()?'Hide translation':'Show translation'};
 // Puts verses taken over from the storage into the open page. Not with draw(), which would take the focus from the field in use.
 function show(verses){
-  const cells=P.querySelectorAll(`.k.${lang}:not(.h)`);
   for(const v of verses){
-    const t=$('mine'+v);t.value=S.mine[v];mirror(v);grow(t);cells[v].innerHTML=cell(lang,v);
+    const t=$('mine'+v);t.value=S.mine[v];mirror(v);grow(t);t.closest('.k').previousElementSibling.innerHTML=cell(lang,v);
     if(t===document.activeElement)refer(v);
   }
   label();light(cur);
