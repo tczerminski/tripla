@@ -803,7 +803,7 @@ KEPT = {
     (11, 9, 3): ("Οὐχὶ", "οὐχί", "PRT-I", "interrogative particle"),
     (18, 27, 6): ("εὐθέως", "εὐθέως", "ADV", "adverb"),
 }
-# Ἰσκαριώθ is not a Greek lemma of the name: the nominative ends in -ης wherever it stands.
+# John always declines the name; its nominative is Ἰσκαριώτης.
 ISCARIOT = {
     (6, 71, 6): ("Ἰσκαριώτου·", "N-GSM", "noun, genitive singular, masculine"),
     (12, 4, 5): ("Ἰσκαριώτης", "N-NSM", "noun, nominative singular, masculine"),
@@ -833,9 +833,10 @@ def john(tmp_path_factory):
         write_links(root, chapter, lines)
     # Only corrected lemmas have a meaning, so a lookup by the upstream one is refused.
     lemmas = {r["lemma"] for r in read_source("nestle1904.tsv")}
-    lemmas = lemmas - {"πού", "αὐτοῦ", *PLAIN_LEMMAS} | {"ποῦ", *PLAIN_LEMMAS.values()}
+    lemmas = lemmas - {"πού", "αὐτοῦ", "Ἰσκαριώθ", *PLAIN_LEMMAS}
+    lemmas |= {"ποῦ", "Ἰσκαριώτης", *PLAIN_LEMMAS.values()}
     # Lemmas that no row of the source spells this way.
-    lemmas |= {"εὐθύς", "Ἰσκαριώτης"}
+    lemmas |= {"εὐθύς"}
     write_meanings(root, [f"{lemma}\tmeaning of {lemma}" for lemma in sorted(lemmas)])
     write(root / JOHN / "topics.txt", [])
     built = {
@@ -945,6 +946,30 @@ def test_another_word_at_a_corrected_place_is_refused(john, tmp_path, place):
         build(root, chapter)
     # Chapter 3 has no corrected place, so nothing of it is in doubt.
     assert build(root, 3)["chapter"] == 3
+
+
+# 6:23 has one corrected place, its third word.
+SHIFTS = {
+    # The expected word is still in the verse, one place later.
+    "a word added before it": lambda words, added: [added, *words],
+    "the verse cut before it": lambda words, added: words[:2],
+}
+
+
+@pytest.mark.parametrize("shift", SHIFTS)
+def test_a_verse_whose_words_have_shifted_is_refused(john, tmp_path, shift):
+    real, _ = john
+    root = shutil.copytree(real, tmp_path / "john")
+    path = root / JOHN / "sources" / "nestle1904.tsv"
+    rows = path.read_text(encoding="utf-8").removesuffix("\n").split("\n")
+    before = "John 6:23\t"
+    at = [i for i, row in enumerate(rows) if row.startswith(before)]
+    words = rows[at[0] : at[-1] + 1]
+    added = f"{before}καὶ\tCONJ\tCONJ\t2532\tκαί\tκαί"
+    rows[at[0] : at[-1] + 1] = SHIFTS[shift](words, added)
+    write(path, rows)
+    with pytest.raises(DataError, match=names("6:23")):
+        build(root, 6)
 
 
 def test_mary_falls_at_his_feet_not_there(john):
