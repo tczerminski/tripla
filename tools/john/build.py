@@ -24,6 +24,31 @@ CORRECTED = {
     # A number telling homonyms apart and an optional letter are not part of the word.
     "δοῦλος (II)": ("δοῦλος", None),
     "ἔξεστι(ν)": ("ἔξεστι", None),
+    # Not a Greek lemma of the name: the nominative ends in -ης.
+    "Ἰσκαριώθ": ("Ἰσκαριώτης", None),
+}
+# Words the source mistags in one place only: (chapter, verse, word number) to (word,
+# lemma, code). A correction by lemma would also change the places where the same lemma
+# is right (πότε in 6:25, εὐθέως in 5:9). The word is named so that a source whose words
+# have shifted is refused, not quietly tagged on a neighbour. A verse that is missing as
+# a whole has no word to mistag; its row of links is then refused as naming no verse.
+CORRECTED_AT = {
+    # The object of λέγῃ.
+    (2, 5, 7): ("Ὅ", "ὅς", "R-ASN"),
+    (2, 5, 8): ("τι", "τὶς", "X-ASN"),
+    # The subject of ἦλθεν.
+    (6, 23, 3): ("πλοιάρια", "πλοιάριον", "N-NPN"),
+    # Μή ποτε: the enclitic, not the question "when?".
+    (7, 26, 10): ("ποτε", "ποτέ", "PRT"),
+    # It goes with δηναρίων.
+    (12, 5, 8): ("τριακοσίων", "τριακόσιοι", "A-GPN"),
+    (13, 30, 7): ("εὐθύς·", "εὐθύς", "ADV"),
+    (13, 32, 15): ("εὐθὺς", "εὐθύς", "ADV"),
+    # A plain negative: it asks nothing by itself.
+    (14, 22, 17): ("οὐχὶ", "οὐχί", "PRT-N"),
+    # Its article τὸ is accusative.
+    (16, 18, 9): ("μικρόν;", "μικρός", "A-ASN"),
+    (19, 34, 12): ("εὐθὺς", "εὐθύς", "ADV"),
 }
 # These stand second in their clause, so one may follow a preposition without ending
 # its phrase (μετὰ δὲ ταῦτα).
@@ -58,6 +83,11 @@ def _greek_words(folder, chapter):
         if int(in_chapter) == chapter:
             lemma, code = CORRECTED.get(row[5], (row[5], None))
             verses.setdefault(int(verse), []).append((row[1], lemma, code or row[2]))
+    for (in_chapter, verse, n), (word, lemma, code) in CORRECTED_AT.items():
+        if in_chapter == chapter and (words := verses.get(verse)):
+            if [text for text, _, _ in words[n - 1 : n]] != [word]:
+                raise DataError(f"John {chapter}:{verse}: word {n} is not {word}")
+            words[n - 1] = (word, lemma, code)
     return verses
 
 
