@@ -19,18 +19,22 @@ button,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{background:var(--b);border-bottom:4px double var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:10px clamp(16px,2.6vw,40px)}
+/* Two equal side columns keep the title in the middle of the page, whatever stands beside it. */
+header{background:var(--b);border-bottom:4px double var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 22px;padding:10px clamp(16px,2.6vw,40px)}
 h1{font:400 32px/1.1 Cardo,Georgia,serif;margin:0}
 h1 select{appearance:none;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;font:inherit;padding:0 4px;min-height:44px;cursor:pointer;text-align:center;text-align-last:center}
 h1 select:hover{border-color:var(--red)}
-nav{display:flex;margin-inline-end:auto}
+nav{grid-column:2;display:flex;align-items:center;gap:6px}
+.do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 22px}
 header button{border:0;background:none;min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
 header button:hover{text-decoration-color:var(--red)}
 header nav button{min-width:44px;font:30px/1 Cardo,serif;text-decoration:none;color:var(--soft)}
 header nav button:hover{color:var(--red)}
+/* Hidden, not removed: a missing arrow keeps its place, so the title does not move. */
 nav button:disabled{visibility:hidden}
+@media(max-width:1040px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
 </style>
-<header><h1 id="head" tabindex="-1">John <select id="ch" aria-label="Chapter"></select></h1><nav aria-label="Chapters"><button id="prev" aria-label="Previous chapter" title="Previous chapter">‹</button><button id="next" aria-label="Next chapter" title="Next chapter">›</button></nav><button id="all"></button><button id="copy">Copy my translation</button></header>
+<header><nav aria-label="Chapters"><button id="prev" aria-label="Previous chapter" title="Previous chapter">‹</button><h1 id="head" tabindex="-1">John <select id="ch" aria-label="Chapter"></select></h1><button id="next" aria-label="Next chapter" title="Next chapter">›</button></nav><div class="do"><button id="all"></button><button id="copy">Copy my translation</button></div></header>
 <style>
 #page{position:relative;min-height:calc(100vh - 64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
 .k{padding:14px clamp(18px,2.6vw,44px);background:var(--b)}
@@ -79,7 +83,6 @@ textarea::placeholder{color:var(--soft);font-style:italic;opacity:.8}
 #net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #net path{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 @media(max-width:680px){
-header{gap:0 18px}
 #page{display:block}.k{padding-block:12px}.k.h{padding-block:0;min-height:48px}.k.h.gr,.k.h.my{display:none}.k.end{display:none}#net{display:none}
 .k.gr:not(.h){padding-top:24px}.cap{display:block;font-size:14px;color:var(--soft)}.gr .cap{display:none}#page{padding-bottom:0}}
 </style>

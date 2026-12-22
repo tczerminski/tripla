@@ -11,6 +11,7 @@ A working mockup in a single file, `index.html`, with the whole Gospel of John: 
 - The interface is in English, including the parsing, meanings and hints (terms as in Mounce). The conversation stays in Polish.
 - Exactly three columns: Greek, a chosen language (Polish or English), the author's own translation.
 - The look is approved; don't change it without asking: ecru like a page of an old book, sepia, rubric red, the Cardo typeface. One light palette, in dark mode too.
+- The book and the chapter stand in the middle of the header, between the arrows: `‹ John 6 ›`.
 - Pointing at a word highlights its counterpart and draws a thread to it.
 - Own words are linked to Greek ones with the "Link" button on the bottom bar. The app does not mark unlinked Greek words.
 - The whole translation is hidden by default; the eye icon shows and hides each verse. Word meanings are turned on separately and are hidden again every time the page opens. Hints are closed until asked for, verse by verse, and light only Greek words. The app must not help before the author's own attempt.
