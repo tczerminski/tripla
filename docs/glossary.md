@@ -17,8 +17,13 @@ Names as they appear in the data and the code.
 | **code** | The parsing code from Nestle 1904, such as `V-AAI-3S`; a few are corrected in the build (ADR 0004). |
 | **form** | The code in words, in Mounce's terms. |
 | **meaning** | A lemma's short dictionary meaning; senses are separated by commas. |
-| **hint** | A short remark on a verse that points at a difficulty without translating it. How the reader uncovers it is not decided yet. |
+| **hint** | A short remark on a verse that points at a difficulty without translating it. In the page it is closed until asked for, and lights only its Greek words. In the page's data: `h`. |
 | **notice** | A hint about something worth seeing. |
-| **watch-out** | A hint about a place where it is easy to go wrong. |
+| **watch-out** | A hint about a place where it is easy to go wrong. The page calls it "Watch out". |
 | **topic** | What a hint is about, from the closed list in `topics.txt`. |
 | **checked** | A teacher has confirmed the links of a verse, or a hint. |
+| **own translation** | What the reader writes in the third column, with its links (`mine`, `links`). |
+| **record** | What the browser keeps of one chapter: the own translation and the opened verses. |
+| **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
+| **bar** | The strip at the bottom that describes the lit Greek words. |
+| **first page** | The page as it was with only 1:1-18, kept in `tests/first_page.html`. |

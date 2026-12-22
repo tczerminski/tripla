@@ -1,7 +1,9 @@
 # 0002. Published English links, converted and corrected
 
-Status: accepted
+Status: accepted; what it says of the page is changed by [0006](0006-whole-gospel-in-one-page.md)
 Date: 2026-12-22
+
+> Since ADR 0006 `tools/build_data.py` does not read the corrections. It takes the finished links from the JSON, so the page shows the corrections of the whole Gospel, and it has to be generated again after any of them.
 
 ## Context
 
