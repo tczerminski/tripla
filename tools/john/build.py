@@ -25,7 +25,7 @@ CORRECTED = {
 # These stand second in their clause, so one may follow a preposition without ending
 # its phrase (μετὰ δὲ ταῦτα).
 POSTPOSITIVES = {"δέ", "γάρ", "οὖν"}
-CLOSING = tuple(",.·;)(")
+CLOSING = tuple(",.·;)(—")
 KINDS = {"notice", "watch-out"}
 CHECKED = {"0": False, "1": True}
 
@@ -35,7 +35,8 @@ class DataError(ValueError):
 
 
 def _lines(path):
-    text = unicodedata.normalize("NFC", path.read_text(encoding="utf-8"))
+    # Some editors add a byte order mark without showing it: utf-8-sig drops it.
+    text = unicodedata.normalize("NFC", path.read_text(encoding="utf-8-sig"))
     return text.removesuffix("\n").split("\n")
 
 
@@ -78,8 +79,8 @@ def _phrase(words, at):
 def _meanings(folder):
     meanings = {}
     for row in _table(folder / "meanings.tsv", "lemma\tmeaning"):
-        if len(row) != 2 or row[0] in meanings:
-            raise DataError(f"meanings.tsv: wrong columns or a repeated lemma: {row}")
+        if len(row) != 2 or row[0] in meanings or row[1] != row[1].strip():
+            raise DataError(f"meanings.tsv: wrong columns, spaces or a repeated lemma: {row}")
         meanings[row[0]] = row[1]
     return meanings
 
@@ -87,7 +88,7 @@ def _meanings(folder):
 def _greek(words, meanings, place):
     greek = []
     for n, (text, lemma, code) in enumerate(words, 1):
-        if not meanings.get(lemma, "").strip():
+        if not meanings.get(lemma):
             raise DataError(f"{place}: no meaning for {lemma}")
         greek.append(
             {
@@ -112,6 +113,13 @@ def _numbers(written, words, place):
     return numbers
 
 
+def _topics(folder):
+    topics = {line for line in _lines(folder / "topics.txt") if line.strip()}
+    if spaced := [topic for topic in topics if topic != topic.strip()]:
+        raise DataError(f"topics.txt: spaces around {spaced}")
+    return topics
+
+
 def _by_verse(path, header, chapter, verses):
     """The rows of a hand-written file, as verse number to (place, the other cells)."""
     found = {verse: [] for verse in verses}
@@ -119,15 +127,15 @@ def _by_verse(path, header, chapter, verses):
         place = f"John {chapter}:{row[0]}"
         verse = next((v for v in verses if str(v) == row[0]), None)
         if verse is None or len(row) != len(header.split("\t")):
-            raise DataError(f"{place}: no such verse or wrong columns in {path.name}")
+            raise DataError(f"{place}: no such verse or wrong columns in {path.name}: {row}")
         found[verse].append((place, row[1:]))
     return found
 
 
 def _separable(texts, place):
     # The reader of the links splits at these, so no text may hold one.
-    if any(mark in text for text in texts for mark in "/=\t"):
-        raise DataError(f"{place}: a translation holds '/', '=' or a tab")
+    if any(mark in text for text in texts for mark in "/="):
+        raise DataError(f"{place}: a translation holds '/' or '='")
 
 
 def _polish(rows, source, words, place):
@@ -138,9 +146,9 @@ def _polish(rows, source, words, place):
     segments = [segment.rsplit("=", 1) for segment in written.split("/")]
     # UBG is CC BY-ND: not a word or mark may differ from the source.
     if any(len(s) != 2 for s in segments) or " ".join(s[0] for s in segments) != source:
-        raise DataError(f"{place}: the links do not repeat the UBG text")
+        raise DataError(f"{place}: the links do not repeat the UBG text: {written!r}")
     if checked not in CHECKED:
-        raise DataError(f"{place}: checked must be 0 or 1")
+        raise DataError(f"{place}: checked must be 0 or 1, not {checked!r}")
     return {
         "checked": CHECKED[checked],
         "words": [{"text": t, "greek": _numbers(n, words, place)} for t, n in segments],
@@ -158,8 +166,9 @@ def _english(root, chapter, verse, place):
 
 def _hint(cells, topics, words, place):
     kind, numbers, topic, checked, text = cells
-    if kind not in KINDS or topic not in topics or checked not in CHECKED or not text.strip():
-        raise DataError(f"{place}: wrong kind, topic, checked mark or empty text in a hint")
+    wrong_text = not text or text != text.strip()
+    if kind not in KINDS or topic not in topics or checked not in CHECKED or wrong_text:
+        raise DataError(f"{place}: wrong kind, topic, checked mark or text in a hint: {cells}")
     return {
         "kind": kind,
         "words": _numbers(numbers, words, place),
@@ -183,7 +192,7 @@ def build(root, chapter):
     polish = _by_verse(
         folder / "links-pl" / f"{chapter:02}.tsv", "verse\tchecked\tlinks", chapter, greek
     )
-    topics = {line for line in _lines(folder / "topics.txt") if line.strip()}
+    topics = _topics(folder)
     path = folder / "hints" / f"{chapter:02}.tsv"
     header = "verse\tkind\twords\ttopic\tchecked\ttext"
     hints = _by_verse(path, header, chapter, greek) if path.exists() else {}
@@ -191,11 +200,13 @@ def build(root, chapter):
     verses = []
     for verse, words in greek.items():
         place = f"John {chapter}:{verse}"
+        if verse not in ubg:
+            raise DataError(f"{place}: the UBG source lacks the verse")
         verses.append(
             {
                 "verse": verse,
                 "greek": _greek(words, meanings, place),
-                "pl": _polish(polish[verse], ubg.get(verse, ""), len(words), place),
+                "pl": _polish(polish[verse], ubg[verse], len(words), place),
                 "en": _english(root, chapter, verse, place),
                 "hints": [
                     _hint(cells, topics, len(words), row_place)
@@ -224,14 +235,35 @@ def _report(root, data):
             print(f"SBLGNT {place}: linked words that Nestle lacks: {' '.join(lost)}")
 
 
+def _chapters(folder):
+    """The chapters that have links.
+
+    A file under any other name would be passed over without a word, and the work in it
+    would look lost, or a chapter would look as if it had no difficulties to hint at.
+    """
+    rows = _table(folder / "sources" / "nestle1904.tsv")
+    known = {f"{int(row[0].removeprefix('John ').split(':')[0]):02}.tsv" for row in rows}
+    names = {}
+    for kind in ("links-pl", "hints"):
+        # Hidden files are left by the system and by editors, not written by a person.
+        names[kind] = {p.name for p in (folder / kind).glob("*") if not p.name.startswith(".")}
+        if unknown := names[kind] - known:
+            raise DataError(f"{kind}: not named after a chapter, as 01.tsv: {sorted(unknown)}")
+    if alone := names["hints"] - names["links-pl"]:
+        raise DataError(f"hints: no links-pl file for {sorted(alone)}")
+    return sorted(int(name.removesuffix(".tsv")) for name in names["links-pl"])
+
+
 def main(root):
     folder = Path(root) / "data" / "john"
     # Every chapter is built before any is written, so a mistake leaves all files as they were.
-    chapters = [build(root, int(p.stem)) for p in sorted((folder / "links-pl").glob("*.tsv"))]
+    chapters = [build(root, chapter) for chapter in _chapters(folder)]
     for data in chapters:
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         path = folder / f"{data['chapter']:02}.json"
         path.write_text(text, encoding="utf-8", newline="\n")
+    # Printing can fail on a terminal without Greek, so it comes after all the writing.
+    for data in chapters:
         _report(root, data)
 
 
