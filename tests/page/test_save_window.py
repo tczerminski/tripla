@@ -367,3 +367,32 @@ def test_a_saved_copy_does_not_make_a_file_fit(saver):
     cannot_store(r)
     assert_file_holds(files(r)[0][1], WORK)
     assert_untouched(r, before)
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_a_chapter_missing_from_the_saved_file_is_not_replaced(saver, stage):
+    r = saver(unreadable(10), wait=stage)
+    before = r.storage()
+    r.my_work().choose_file(OTHER)
+    r.expect_dialog(QUESTION, "2 chapters, 4 verses")
+    r.in_dialog("Save and open").click()
+    held_at(r, stage)
+    # The storage recovers just in time for the opening.
+    r.page.evaluate("window.unreadable = []")
+    let_go(r)
+    r.expect_dialog(QUESTION, "3 chapters, 5 verses")
+    assert_untouched(r, before)
+    change_plan(r, wait=None)
+    r.in_dialog("Save and open").click()
+    r.expect_dialog("Opened")
+    assert_file_holds(files(r)[-1][1], WORK)
+
+
+def test_a_chapter_that_stays_out_of_reach_is_not_replaced_after_saving(saver):
+    r = saver(unreadable(10))
+    before = r.storage()
+    r.my_work().choose_file(OTHER)
+    r.expect_dialog(QUESTION, "2 chapters, 4 verses")
+    r.in_dialog("Save and open").click()
+    cannot_store(r)
+    assert_untouched(r, before)

@@ -62,8 +62,8 @@ def trimmed(items, nothing):
 
 def content(chapter):
     """The texts and links of a chapter, without the empty ends that may or may not be written."""
-    texts = trimmed((as_in_a_field(text) for text in chapter["mine"]), "")
-    return texts, trimmed((trimmed(verse, "") for verse in chapter["links"]), [])
+    texts = trimmed((as_in_a_field(text) for text in chapter.get("mine", [])), "")
+    return texts, trimmed((trimmed(verse, "") for verse in chapter.get("links", [])), [])
 
 
 def contents(chapters):
@@ -104,6 +104,17 @@ def cannot_store(r):
     r.expect_dialog(
         "The file could not be opened", "This browser cannot store it. Nothing was changed."
     )
+
+
+def assert_put_back(r, before):
+    """The storage is as it was, but for empty records of chapters that had none: with those,
+    another tab lets go of what it read before the opening was given up."""
+    now = r.storage()
+    assert {k: text for k, text in now.items() if k in before} == before
+    for k in set(now) - set(before):
+        assert k in map(key, VERSES), k
+        assert content(json.loads(now[k])) == ([], []), k
+        assert json.loads(now[k]).get("open", []) == [], k
 
 
 def refused(r):
@@ -602,7 +613,7 @@ def test_a_write_refused_at_any_moment_leaves_everything_as_it_was(reader):
             break
         cannot_store(r)
         close(r)
-        assert r.storage() == before, nth
+        assert_put_back(r, before)
         assert r.fields()[:4] == ["Potem odszedł", "", "trzeci", ""], nth
         assert r.shown_verses() == [2], nth
         expect_notice(r)
@@ -640,14 +651,27 @@ def test_after_a_refused_write_the_old_work_goes_on(reader):
     assert set(r.fields()) == {""}
 
 
-def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader):
+# As FAULTY does with the other two; the page removes a record only to give up an opening.
+NO_REMOVAL = """window.removes = false;
+const realRemove = Storage.prototype.removeItem;
+Storage.prototype.removeItem = function (key) {
+  if (!window.removes) throw new DOMException('out of order', 'SecurityError');
+  return realRemove.call(this, key);
+};"""
+
+
+@pytest.mark.parametrize("removal", ["", NO_REMOVAL], ids=["removals work", "removals fail"])
+def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader, removal):
     # The storage refuses one write and everything after it, the old records too.
-    r = reader(script=faulty()).seed(HERE).open("#6")
+    several = ["pierwszy z pliku", "drugi z pliku", "trzeci z pliku"]
+    file = file_of({n: (several, [["1"]] * 3) for n in (2, 6, 21)})
+    r = reader(script=faulty() + removal).seed(HERE).open("#6")
     old = {n: content(HERE[key(n)]) for n in (1, 6, 10)}
     for nth in range(1, 100):
-        r.my_work().choose_file(OTHER)
+        r.my_work().choose_file(file)
         r.expect_dialog("Save your current work first?")
         fail_at(r, "setItem", nth, and_after=True)
+        r.page.evaluate("window.removes = false")
         r.in_dialog("Open without saving").click()
         expect(r.dialog.get_by_role("heading")).to_have_text(
             re.compile("^(The file could not be opened|Opened)")
@@ -669,13 +693,13 @@ def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader):
         assert r.shown_verses() == [2], nth
         assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}, nth
         # The storage works again, and the next change brings all of it back there.
-        r.page.evaluate("window.failing = []")
+        r.page.evaluate("window.failing = []; window.removes = true")
         r.field(4).fill(f"po awarii {nth}")
         expect_notice(r)
         old[6] = (["Potem odszedł", "", "trzeci", f"po awarii {nth}"], old[6][1])
         assert contents(records(r)) == old, nth
     assert 5 < nth < 99
-    assert_replaced(r, OTHER)
+    assert_replaced(r, file)
 
 
 # A storage that is nearly full: chapter 7 has room for its old short record and no longer one.
@@ -709,7 +733,7 @@ def test_work_held_in_memory_outlives_a_file_that_could_not_be_opened(reader):
         r.in_dialog("Open without saving").click()
         cannot_store(r)
         close(r)
-        assert r.storage() == before
+        assert_put_back(r, before)
         expect_notice(r, 7)
     r.go("#7")
     r.expect_chapter(7)
@@ -770,7 +794,7 @@ def test_old_work_that_filled_the_storage_can_be_put_back(reader):
         r.expect_dialog("Save your current work first?")
         r.in_dialog("Open without saving").click()
         cannot_store(r)
-        assert r.storage() == before
+        assert_put_back(r, before)
         assert r.fields()[0] == long
         close(r)
         expect_notice(r)
