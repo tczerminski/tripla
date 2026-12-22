@@ -38,6 +38,8 @@ WORDING = [
     ("A-ASF", "αἰώνιος", "adjective, accusative singular, feminine"),
     ("A-VSM", "ἅγιος", "adjective, vocative singular, masculine"),
     ("A-NSM-C", "μέγας", "adjective, nominative singular, masculine, comparative"),
+    # Coded without the -C of the other comparatives, but the lemma is one (5:14).
+    ("A-NSN", "χείρων", "adjective, nominative singular, neuter, comparative"),
     ("A-DSF-S", "ἔσχατος", "adjective, dative singular, feminine, superlative"),
     ("A-NSM-N", "οὐδείς", "negative pronoun, nominative singular, masculine"),
     ("A-ASM-N", "μηδείς", "negative pronoun, accusative singular, masculine"),
@@ -50,6 +52,8 @@ WORDING = [
     ("A-NPM", "πεντακισχίλιοι", "numeral, nominative plural, masculine"),
     ("A-NSF", "ἕκτος", "adjective, nominative singular, feminine"),
     ("A-NUI", "δώδεκα", "numeral, indeclinable"),
+    # δύο has a dative, δυσί(ν), whatever its code says.
+    ("A-NUI", "δύο", "numeral"),
     # Pronouns
     ("P-1DS", "ἐγώ", "personal pronoun, 1st person, dative singular"),
     ("P-2NP", "σύ", "personal pronoun, 2nd person, nominative plural"),
@@ -89,10 +93,19 @@ WORDING = [
     ("ADV-C", "ταχύς", "adverb, comparative"),
     ("ADV-S", "πρῶτος", "adverb, superlative"),
     ("ADV-I", "πόθεν", "interrogative adverb"),
+    ("ADV-I", "ποῦ", "interrogative adverb"),
+    ("ADV-I", "πῶς", "interrogative adverb"),
+    # Coded as a particle, but the same kind of word as ποῦ and πῶς.
+    ("PRT-I", "πότε", "interrogative adverb"),
+    # Μή ποτε (7:26) has the lemma of the question word, but asks nothing about time.
+    ("ADV", "πότε", "adverb"),
     ("ADV-N", "οὔπω", "negative adverb"),
     # οὐκοῦν (18:37) means "so then"; the accent marks that οὐκ no longer negates.
     ("ADV-N", "οὐκοῦν", "adverb"),
     ("ADV-K", "κἀκεῖ", "adverb, crasis"),
+    # Coded as present imperatives: adverbs used as commands, "come!", with no such verb.
+    ("V-PAM-2P", "δεῦτε", "adverb"),
+    ("V-PAM-2S", "δεῦρο", "adverb"),
     ("CONJ", "καί", "conjunction"),
     ("CONJ-N", "οὐδέ", "negative conjunction"),
     ("COND", "ἐάν", "conditional particle"),
@@ -100,6 +113,10 @@ WORDING = [
     ("PRT", "ἄν", "particle"),
     ("PRT-I", "μήτι", "interrogative particle"),
     ("PRT-N", "μή", "negative particle"),
+    # ἰδού is a frozen particle, "behold"; the imperative it comes from is accented ἰδοῦ.
+    # Other verbs with this code are real imperatives: παράθου, 2 Timothy 2:2.
+    ("V-2AMM-2S", "ὁράω", "particle"),
+    ("V-2AMM-2S", "παρατίθημι", "second aorist middle, imperative, 2nd person singular"),
     ("HEB", "ἀμήν", "Hebrew word"),
     ("ARAM", "πάσχα", "Aramaic word"),
     # Verbs: tense and voice. As on the page, "first" and "second" are said of aorists and the
@@ -136,6 +153,21 @@ WORDING = [
     ("V-RPI-3S", "γράφω", "perfect passive, 3rd person singular"),
     ("V-RNI-1S", "θεάομαι", "perfect middle-passive (deponent), 1st person singular"),
     ("V-2RAI-3S", "ἔρχομαι", "perfect active, 3rd person singular"),
+    ("V-2RAI-3S", "γίνομαι", "perfect active, 3rd person singular"),
+    # Coded passive, but deponents: "had become" (2:9), "has fallen asleep" (11:11).
+    (
+        "V-RPP-ASN",
+        "γίνομαι",
+        "participle, perfect middle-passive (deponent), accusative singular, neuter",
+    ),
+    (
+        "V-RPI-3S",
+        "κοιμάομαι",
+        "perfect middle-passive (deponent), 3rd person singular",
+    ),
+    # Deponent lemmas with a real passive: "have been done" (3:21), "was healed" (5:13).
+    ("V-RPP-NPN", "ἐργάζομαι", "participle, perfect passive, nominative plural, neuter"),
+    ("V-APP-NSM", "ἰάομαι", "participle, aorist passive, nominative singular, masculine"),
     ("V-LAI-3S", "ἵστημι", "pluperfect active, 3rd person singular"),
     ("V-LMI-3P", "συντίθημι", "pluperfect middle, 3rd person plural"),
     ("V-LPI-3S", "περιδέω", "pluperfect passive, 3rd person singular"),
@@ -219,14 +251,31 @@ def test_preposition_with_several_cases_names_the_one_it_governs(lemma):
     for case in ("genitive", "dative", "accusative"):
         assert describe("PREP", lemma, case) == f"preposition with {case}"
     assert describe("PREP", lemma) == "preposition"
+    # No preposition takes these: the declined word that follows is not its object.
+    for case in ("nominative", "vocative"):
+        assert describe("PREP", lemma, case) == "preposition"
 
 
-@pytest.mark.parametrize("lemma", ["χωρίς", "ὀπίσω"])
+@pytest.mark.parametrize(
+    "lemma",
+    [
+        "χωρίς",
+        "ὀπίσω",
+        "πέραν",
+        "ἐγγύς",
+        "ἕως",
+        "ἐπάνω",
+        "ὑποκάτω",
+        "πλησίον",
+        "πλήν",
+    ],
+)
 def test_adverb_used_as_a_preposition(lemma):
     assert describe("ADV", lemma, "genitive") == "preposition with genitive"
-    # εἰς τὰ ὀπίσω (18:6), χωρὶς ἐντετυλιγμένον (20:7): plain adverbs.
+    # εἰς τὰ ὀπίσω (18:6), χωρὶς ἐντετυλιγμένον (20:7), ἐγγὺς ἦν τὸ πάσχα (2:13).
     assert describe("ADV", lemma) == "adverb"
-    assert describe("ADV", lemma, "accusative") == "adverb"
+    for case in ("nominative", "dative", "accusative"):
+        assert describe("ADV", lemma, case) == "adverb"
 
 
 def test_other_adverbs_ignore_the_governed_case():
@@ -311,10 +360,15 @@ TERMS = (
     | {*PERSONS.values(), "first", "second"}
 )
 NOT_DEPONENT = {"ποιέω", "βουλεύω", "θερμαίνω"}
+DEPONENT_PERFECTS = {"γίνομαι", "κοιμάομαι"}
+# Coded as verbs, but words without grammar of their own.
+FROZEN = {("V-PAM-2P", "δεῦτε"), ("V-PAM-2S", "δεῦρο"), ("V-2AMM-2S", "ὁράω")}
 
 
 def grammar_in(code, lemma):
     """The grammatical terms a code stands for, read off letter by letter."""
+    if (code, lemma) in FROZEN:
+        return set()
     if verb := re.fullmatch(
         r"V-(2?)([PIFARL])([AMPEDON])([ISMNP])(?:-(?:([123])([SP])|([NGDAV])([SP])([MFN])))?(?:-ATT)?",
         code,
@@ -323,6 +377,8 @@ def grammar_in(code, lemma):
         terms = {TENSES[tense]} | MOODS[mood]
         if lemma != "εἰμί":
             terms |= VOICES[voice]
+        if lemma in DEPONENT_PERFECTS and tense == "R" and voice == "P":
+            terms |= {"middle", "deponent"}
         if lemma in NOT_DEPONENT:
             terms -= {"deponent"}
         if lemma == "ἀποκρίνομαι" and tense == "A":
@@ -376,6 +432,26 @@ def test_every_preposition_of_john_names_a_case():
             ), (row["BCV"], row["text"])
             found += 1
     assert found == 1018
+
+
+def test_adverbs_of_john_are_prepositions_only_where_they_take_a_genitive():
+    rows = read_tsv(ROOT / "data" / "john" / "sources" / "nestle1904.tsv")
+    found = {}
+    for i, row in enumerate(rows):
+        # χωρίς and ὀπίσω are left out: 6:66 needs the list cut at the end of the phrase.
+        if row["func_morph"] == "ADV" and row["lemma"] not in ("χωρίς", "ὀπίσω"):
+            rest = [r["func_morph"] for r in rows[i + 1 : i + 60] if r["BCV"] == row["BCV"]]
+            if describe("ADV", row["lemma"], governed_case(rest)) != "adverb":
+                found.setdefault(row["lemma"], []).append(row["BCV"].removeprefix("John "))
+    assert found == {
+        "πέραν": ["1:28", "3:26", "6:1", "6:17", "6:22", "6:25", "10:40", "18:1"],
+        "ἐγγύς": ["3:23", "6:19", "6:23", "11:18", "11:54"],
+        "ἐπάνω": ["3:31", "3:31"],
+        "ὑποκάτω": ["1:50"],
+        "πλησίον": ["4:5"],
+        "πλήν": ["8:10"],
+        "ἕως": ["8:9", "9:18", "13:38"],
+    }
 
 
 UNKNOWN = [
