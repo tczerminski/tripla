@@ -1,8 +1,10 @@
+import io
 import json
 import re
 import shutil
 import unicodedata
 from collections import Counter
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import pytest
@@ -312,6 +314,37 @@ def test_main_writes_the_chapters_that_have_links(root):
     assert text == json.dumps(CHAPTER, ensure_ascii=False, indent=2) + "\n"
 
 
+def test_main_writes_every_chapter_before_it_prints(root):
+    # A terminal that cannot show Greek must not leave half of the chapters old.
+    seen = []
+
+    class Watch(io.StringIO):
+        def write(self, text):
+            seen.append(outputs(root).keys())
+            return super().write(text)
+
+    with redirect_stdout(Watch()):
+        main(root)
+    assert seen
+    assert all(written == {"05.json", "06.json"} for written in seen)
+
+
+def test_main_needs_no_hints_folder(root):
+    shutil.rmtree(root / JOHN / "hints")
+    main(root)
+    assert outputs(root).keys() == {"05.json", "06.json"}
+
+
+@pytest.mark.parametrize("folder", ["links-pl", "hints"])
+@pytest.mark.parametrize("name", [".DS_Store", "._05.tsv", ".05.tsv.swp"])
+def test_main_ignores_hidden_files(root, folder, name):
+    main(root)
+    expected = outputs(root)
+    (root / JOHN / folder / name).write_bytes(b"\x00\xff")
+    main(root)
+    assert outputs(root) == expected
+
+
 def test_two_builds_give_the_same_bytes(root):
     main(root)
     first = outputs(root)
@@ -359,6 +392,14 @@ def test_hand_written_files_may_use_any_unicode_form(root):
         assert build(root, 5) == composed, name
 
 
+@pytest.mark.parametrize("name", ["links-pl/05.tsv", "hints/05.tsv", "meanings.tsv", "topics.txt"])
+def test_a_byte_order_mark_is_dropped(root, name):
+    # Some editors add one without showing it, so a refusal would point at nothing visible.
+    path = root / JOHN / name
+    path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+    assert build(root, 5) == CHAPTER
+
+
 def test_a_meaning_no_verse_uses_yet_is_allowed(root):
     # One file serves all chapters, so meanings may be written ahead of them.
     write_meanings(root, [*MEANINGS, "ἀγάπη\tlove"])
@@ -400,6 +441,8 @@ HINT_REFUSALS = {
     "no topic": ("5\tnotice\t3\t\t0\tText.", "5:5"),
     "empty text": ("5\tnotice\t3\tdeponent\t0\t", "5:5"),
     "blank text": ("5\tnotice\t3\tdeponent\t0\t  ", "5:5"),
+    "space before the text": ("5\tnotice\t3\tdeponent\t0\t Text.", "5:5"),
+    "space after the text": ("5\tnotice\t3\tdeponent\t0\tText. ", "5:5"),
     "checked is two": ("5\tnotice\t3\tdeponent\t2\tText.", "5:5"),
     "checked is empty": ("5\tnotice\t3\tdeponent\t\tText.", "5:5"),
     "number beyond the verse": ("5\tnotice\t4\tdeponent\t0\tText.", "5:5"),
@@ -454,6 +497,73 @@ def test_a_wrong_hint_is_refused(root, reason):
     assert_refused(root, names(place))
 
 
+# With hundreds of rows to write, a message has to show what to look for in the verse.
+@pytest.mark.parametrize(
+    ("write_rows", "row", "shown"),
+    [
+        (write_links, "5\t0\tIdzie=3/ze=1/mną.=2", "ze"),
+        (write_links, "5\tyes\tIdzie=3/za=1/mną.=2", "yes"),
+        (write_links, "5\t0\tIdzie=3/za=7/mną.=2", "7"),
+        (write_links, "5\tIdzie=3/za=1/mną.=2", "Idzie"),
+        (write_links, "9\t0\tIdzie=3/za=1/mną.=2", "Idzie"),
+        (write_hints, "5\ttip\t3\tdeponent\t0\tText.", "tip"),
+        (write_hints, "5\tnotice\t3\tpassives\t0\tText.", "passives"),
+        (write_hints, "5\tnotice\t3\tdeponent\tyes\tText.", "yes"),
+        (write_hints, "5\tnotice\t7\tdeponent\t0\tText.", "7"),
+        (write_hints, "5\tnotice\t3\tdeponent\t0\tText. ", "Text"),
+        (write_hints, "5\tnotice\t3\tdeponent\tText.", "Text"),
+        (write_hints, "9\tnotice\t3\tdeponent\t0\tText.", "Text"),
+        # A blank line has nothing to show but its emptiness: '' or [''].
+        (write_links, "", "''"),
+        (write_hints, "", "''"),
+    ],
+)
+def test_a_refusal_shows_the_mistake(root, write_rows, row, shown):
+    rows = LINKS[5][:2] if write_rows is write_links else HINTS[5]
+    write_rows(root, 5, [*rows, row])
+    assert_refused(root, names(shown))
+
+
+def test_a_blank_line_among_the_meanings_shows_its_file(root):
+    write_meanings(root, [*MEANINGS, ""])
+    assert_refused(root, r"(?s)(?=.*meanings\.tsv)(?=.*'')")
+
+
+def test_a_verse_the_polish_source_lacks_is_refused(root):
+    ubg = {place: text for place, text in UBG.items() if place != (5, 5)}
+    write_sources(root, GREEK, SBLGNT, ubg, BSB)
+    # An empty segment repeats the absent text faithfully.
+    write_links(root, 5, edited(LINKS[5], 2, "5\t0\t="))
+    assert_refused(root, names("5:5"))
+
+
+def assert_main_refuses(root, *shown):
+    """Names of files are the business of main: build is given a chapter."""
+    for name in ("05.json", "06.json"):
+        (root / JOHN / name).write_text("old\n", encoding="utf-8")
+    with pytest.raises(DataError) as error:
+        main(root)
+    assert all(text in str(error.value) for text in shown), error.value
+    assert outputs(root) == {"05.json": b"old\n", "06.json": b"old\n"}
+
+
+@pytest.mark.parametrize("folder", ["links-pl", "hints"])
+@pytest.mark.parametrize(
+    "name", ["1.tsv", "005.tsv", "00.tsv", "22.tsv", "05 copy.tsv", "05.txt", "05.tsv~", "notes"]
+)
+def test_a_file_that_is_no_chapter_is_refused(root, folder, name):
+    # Only a header: the content alone would pass, and the work meant for it would be lost.
+    header = (root / JOHN / folder / "05.tsv").read_text(encoding="utf-8").split("\n")[0]
+    write(root / JOHN / folder / name, [header])
+    assert_main_refuses(root, folder, name)
+
+
+def test_hints_for_a_chapter_without_links_are_refused(root):
+    (root / JOHN / "links-pl" / "06.tsv").unlink()
+    write_hints(root, 6, ["1\tnotice\t1\tword order\t0\tText."])
+    assert_main_refuses(root, "hints", "06.tsv")
+
+
 def test_a_blank_line_among_the_topics_is_not_a_topic(root):
     write(root / JOHN / "topics.txt", [*TOPICS, "", "last"])
     write_hints(root, 5, ["5\tnotice\t3\t\t0\tText."])
@@ -465,15 +575,31 @@ def test_a_blank_line_among_the_topics_is_not_a_topic(root):
     [
         [row for row in MEANINGS if not row.startswith("ἔρχομαι")],
         edited(MEANINGS, LAST, "ἔρχομαι\t"),
-        edited(MEANINGS, LAST, "ἔρχομαι\t "),
         # Another accent makes another lemma, which must not pass unseen.
         edited(MEANINGS, LAST, "ἐρχόμαι\tto come"),
     ],
-    ids=["absent", "empty", "blank", "other accent"],
+    ids=["absent", "empty", "other accent"],
 )
 def test_a_lemma_without_a_meaning_is_named(root, rows):
     write_meanings(root, rows)
     assert_refused(root, f"(?s)(?=.*{names('5:5')})(?=.*ἔρχομαι)")
+
+
+@pytest.mark.parametrize("meaning", [" to come", "to come ", "to come\u00a0", " "])
+def test_stray_spaces_around_a_meaning_are_refused(root, meaning):
+    write_meanings(root, edited(MEANINGS, LAST, f"ἔρχομαι\t{meaning}"))
+    assert_refused(root, "ἔρχομαι")
+
+
+@pytest.mark.parametrize("topic", [" deponent", "deponent "])
+def test_stray_spaces_around_a_topic_are_refused(root, topic):
+    # Even if no hint uses the topic yet.
+    write(root / JOHN / "topics.txt", [*TOPICS, topic.replace("deponent", "crasis")])
+    assert_refused(root, r"(?s)(?=.*topics\.txt)(?=.*crasis)")
+    # Nor may the list and a hint agree on the stray space.
+    write(root / JOHN / "topics.txt", ["word order", "to be", topic])
+    write_hints(root, 5, [f"5\tnotice\t3\t{topic}\t0\tText."])
+    assert_refused(root, "deponent")
 
 
 def test_two_meanings_for_one_lemma_are_refused(root):
@@ -603,6 +729,10 @@ def test_main_says_nothing_of_complete_or_absent_verses(root, capsys):
         ("πρὸς PREP πρός|Ἀβραάμ N-PRI Ἀβραάμ|ἦν V-IAI-3S εἰμί|αὐτοῦ P-GSM αὐτός", "preposition"),
         ("πρὸς PREP πρός|Ἀβραάμ N-PRI Ἀβραάμ|ἴδε V-2AAM-2S ὁράω|αὐτοῦ P-GSM αὐτός", "preposition"),
         ("πρὸς PREP πρός|Ἀβραάμ N-PRI Ἀβραάμ|ᾖ V-PAS-3S εἰμί|αὐτοῦ P-GSM αὐτός", "preposition"),
+        # Nestle also writes the dash at the end, after another mark (4:2).
+        ("πρὸς PREP πρός|Ἀβραάμ— N-PRI Ἀβραάμ|αὐτοῦ P-GSM αὐτός", "preposition"),
+        ("πρὸς PREP πρός|Ἀβραάμ,— N-PRI Ἀβραάμ|αὐτοῦ P-GSM αὐτός", "preposition"),
+        ("ὀπίσω,— ADV ὀπίσω|αὐτοῦ P-GSM αὐτός", "adverb"),
         ("ὀπίσω, ADV ὀπίσω|αὐτοῦ P-GSM αὐτός", "adverb"),
         ("ἕως ADV ἕως|ἔρχεται V-PNI-3S ἔρχομαι|αὐτοῦ P-GSM αὐτός", "adverb"),
         # The mark of a dropped vowel belongs to the word and ends nothing.
@@ -730,22 +860,49 @@ def test_every_pou_of_john_asks_a_question(john):
     assert found == [("ADV-I", "interrogative adverb", "meaning of ποῦ")] * 19
 
 
-def test_the_prologue_equals_the_page(john):
-    _, verses = john
+def page_data():
+    """The data of index.html as text, without the code around it."""
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     data = page[page.index("const T=[") : page.index("const KEY=")]
-    data = unicodedata.normalize("NFC", data)
-    greek = re.findall(r'\["([^"]*)", "((?:[^"\\]|\\.)*)"\]', data)
-    built = [w for n in range(1, 19) for w in verses[1, n]["greek"]]
-    assert [(w["text"], w["form"]) for w in built] == [(t, e.split("|")[1]) for t, e in greek]
+    return unicodedata.normalize("NFC", data)
+
+
+def page_greek():
+    """(word, form, meaning) for every Greek word of the page."""
+    entries = re.findall(r'\["([^"]*)", "((?:[^"\\]|\\.)*)"\]', page_data())
+    return [(text, *json.loads(f'"{entry}"').split("|")[1:3]) for text, entry in entries]
+
+
+def page_links(key):
+    """The verses of a translation in the page's own notation."""
+    lines = re.findall(rf'^{key}:("(?:[^"\\]|\\.)*")', page_data(), re.M)
+    return [json.loads(line) for line in lines]
+
+
+def written(translation):
+    """A built translation in the page's notation."""
+    return "/".join(
+        f"{s['text']}={','.join(map(str, s['greek']))}" for s in translation["words"]
+    )
+
+
+def test_the_prologue_equals_the_page(john):
+    _, verses = john
+    prologue = [verses[1, n] for n in range(1, 19)]
+    built = [(w["text"], w["form"]) for v in prologue for w in v["greek"]]
+    assert built == [(text, form) for text, form, _ in page_greek()]
     for key in ("pl", "en"):
-        shown = [json.loads(line) for line in re.findall(rf'^{key}:("(?:[^"\\]|\\.)*")', data, re.M)]
-        assert shown == [
-            "/".join(
-                f"{s['text']}={','.join(map(str, s['greek']))}" for s in verses[1, n][key]["words"]
-            )
-            for n in range(1, 19)
-        ]
+        assert [written(v[key]) for v in prologue] == page_links(key)
+
+
+@pytest.mark.skipif(
+    not (ROOT / JOHN / "links-pl" / "01.tsv").exists(), reason="chapter 1 is not written yet"
+)
+def test_the_hand_written_prologue_equals_the_page():
+    prologue = build(ROOT, 1)["verses"][:18]
+    built = [(w["text"], w["form"], w["meaning"]) for v in prologue for w in v["greek"]]
+    assert built == page_greek()
+    assert [written(v["pl"]) for v in prologue] == page_links("pl")
 
 
 def governing(john, code):
@@ -889,8 +1046,11 @@ def test_any_change_is_built_faithfully_or_refused(small_gospel, broken):
         for numbers in [s["greek"] for s in v["pl"]["words"]] + [h["words"] for h in v["hints"]]:
             assert numbers == sorted(set(numbers))
             assert set(numbers) <= {w["n"] for w in v["greek"]}
-        assert all(w["meaning"].strip() for w in v["greek"])
+        for meaning in [w["meaning"] for w in v["greek"]]:
+            assert meaning
+            assert meaning == meaning.strip()
         for hint in v["hints"]:
             assert hint["kind"] in ("notice", "watch-out")
-            assert hint["text"].strip()
-            assert hint["topic"]
+            for text in (hint["text"], hint["topic"]):
+                assert text
+                assert text == text.strip()
