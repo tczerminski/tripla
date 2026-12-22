@@ -25,6 +25,8 @@ Behaviour that is correct but surprising.
 - **Work saved by the page of 1:1-18 does not appear.** It is under another key, `prolog-jana-v1`, which this page neither reads nor changes (ADR 0006).
 - **Text can appear in an open chapter without being typed there.** It comes from another tab, where a file may have been opened, or from a storage that could not be read before. Verses changed here and not saved yet are never replaced.
 - **A save writes other chapters too**, if they have unsaved changes.
+- **Links in a record or a file of an older page are ignored**, even if they are damaged. They stay in the record until the next save of that chapter (ADR 0008).
+- **An older copy of the page refuses a new file**, because it wants `links` in it.
 - **A record deleted while the page is open comes back** with the next change in that chapter, because the page takes a missing record for a loss and not for an empty chapter.
 - **Opening a file covers every verse again**, and chapters that are not in the file become empty. They get an empty record, because a missing one would come back (ADR 0007).
 - **A file with one wrong place is refused whole**, while a damaged record in the storage is used as far as it is sound. The record is the only copy; the file is not.

@@ -9,9 +9,8 @@ The name is Greek τριπλᾶ, "threefold". It follows Origen's Hexapla, which
 - **Point at a word** in any column and its counterpart lights up, with a thread drawn between the two. The bar at the bottom shows the Greek word's dictionary form and parsing.
 - **Try it yourself first.** The published translation starts hidden, and the eye icon uncovers it one verse at a time. Word meanings are hidden too, every time the page opens.
 - **Ask for a hint.** Many verses have one or more under your own translation: what to notice, and what to watch out for. A hint lights the Greek words it is about and never translates them.
-- **Link your own words.** Once a verse has your text, click a Greek word, press "Link", then click the words you used for it in your translation.
-- **Your translation stays with you.** It is saved only in your browser, and the bar warns you if the browser cannot save it. "Copy my translation" copies the text of the open chapter, without the links.
-- **Keep a copy, or send it.** "My work" saves the translation of all chapters, with its links, to a file, and shares that file where the browser can. Chrome and Edge on a computer ask where to save it; other browsers put it among your downloads. Opening a file replaces your whole translation, so the page first offers to save the one you have. Published translations stay covered: the file does not say which verses you have opened.
+- **Your translation stays with you.** It is saved only in your browser, and the bar warns you if the browser cannot save it. "Copy my translation" copies the text of the open chapter.
+- **Keep a copy, or send it.** "My work" saves the translation of all chapters to a file, and shares that file where the browser can. Chrome and Edge on a computer ask where to save it; other browsers put it among your downloads. Opening a file replaces your whole translation, so the page first offers to save the one you have. Published translations stay covered: the file does not say which verses you have opened.
 - **Go to any place.** Choose a chapter at the top, or write it in the address: `index.html#6` opens chapter 6 and `index.html#6:44` scrolls to a verse.
 
 ## Running it
