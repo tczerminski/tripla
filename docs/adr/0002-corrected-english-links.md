@@ -26,5 +26,5 @@ A correction must differ from the published links; a test refuses useless rows. 
 ## Consequences
 
 - The licence asks that changes be stated. `data/john/sources/README.md` does so.
-- In 1:8, 1:14, 1:15 and 1:18 the data differs from `index.html`, which still has the published links. A test allows these four verses and no others.
+- `tools/build_data.py` reads the same corrections, so `index.html` shows them in 1:8, 1:14, 1:15 and 1:18. After a new correction in 1:1-18 the page has to be generated again; a test fails until it is.
 - If upstream corrects its links, rows here become useless and the test names them.

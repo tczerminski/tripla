@@ -17,5 +17,6 @@ Behaviour that is correct but surprising.
 - **Lists of words without a counterpart are not errors.** They are printed to be read.
 
 ## Testing
-- **The page and the data differ on purpose in two ways**: four verses of English links, and meanings with added senses. The tests allow exactly that.
+- **The page and the data differ on purpose in one way**: a meaning in the table may have more senses than on the page. The tests allow exactly that.
+- **A correction of English links in 1:1-18 changes the page too.** Run `python3 tools/build_data.py` after it, or a test fails.
 - **Run the tests** with `uv run --no-project --with pytest --with pytest-cov --with hypothesis pytest`. The tools themselves need only Python.
