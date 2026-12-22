@@ -23,9 +23,14 @@ Behaviour that is correct but surprising.
 
 ## The page
 - **Work saved by the page of 1:1-18 does not appear.** It is under another key, `prolog-jana-v1`, which this page neither reads nor changes (ADR 0006).
-- **Text can appear in an open chapter without being typed there.** It comes from another tab, or from a storage that could not be read before. Verses changed here and not saved yet are never replaced.
+- **Text can appear in an open chapter without being typed there.** It comes from another tab, where a file may have been opened, or from a storage that could not be read before. Verses changed here and not saved yet are never replaced.
 - **A save writes other chapters too**, if they have unsaved changes.
 - **A record deleted while the page is open comes back** with the next change in that chapter, because the page takes a missing record for a loss and not for an empty chapter.
+- **Opening a file covers every verse again**, and chapters that are not in the file become empty. They get an empty record, because a missing one would come back (ADR 0007).
+- **A file with one wrong place is refused whole**, while a damaged record in the storage is used as far as it is sound. The record is the only copy; the file is not.
+- **"John 6 could not be read and is not in the file" is shown even if John 6 has new text**, and that text is in the file. The rest of the chapter is not. Where the browser blocks the storage altogether, all 21 chapters are named.
+- **The notice about unsaved work stays after "Save to file"**, because the page cannot see whether the file was kept.
+- **"Is the file saved?" has the focus on "Cancel"**, and the second click of a double click does nothing in the dialog. Otherwise a held Enter could replace the work before the question is read.
 - **The `storage` event was checked in Chromium only.** Without it another tab's text appears later, but is not overwritten (ADR 0006).
 - **A report of a mouse that has not moved is ignored.** The bar can grow over the hint under the mouse, and the browser then says that the mouse has left the hint. After a scroll the report counts, because the text has moved. If the page moves in one single jump, the old word stays lit until the mouse moves: Chromium reports the mouse before the scroll.
 - **The bar keeps its height while the mouse is over it**, even if it has less to show. Otherwise the button would move away from the mouse and a hint could take its place.
