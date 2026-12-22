@@ -176,6 +176,26 @@ def test_opened_verses_and_emptied_texts_are_no_work(reader):
     assert r.fields()[:3] == ["Po tym", "szedł tłum", ""]
 
 
+def test_a_text_of_spaces_is_no_work(reader):
+    r = reader().open("#6")
+    r.field(1).fill("  \n\u00a0")
+    r.my_work().expect_dialog("My work", "nothing yet")
+    assert r.dialog.get_by_role("button").all_text_contents() == ["Open from file", "Close"]
+    close(r)
+    r.go("#7")
+    r.expect_chapter(7)
+    r.field(1).fill(" ")
+    r.field(2).fill("drugi")
+    r.my_work().expect_dialog("My work", "1 chapter, 1 verse")
+    _, text = r.save_file()
+    assert list(json.loads(text)["chapters"]) == ["7"]
+    close(r)
+    r.field(2).fill("")
+    r.my_work().choose_file(OTHER)
+    r.expect_dialog("Opened")
+    assert_replaced(r, OTHER)
+
+
 @pytest.mark.parametrize("width", [375, 1440, 1920])
 def test_every_step_fits_in_the_window(reader, width):
     share = SHARE.replace("ACCEPTS", "true").replace("OUTCOME", "")
@@ -306,6 +326,63 @@ def test_the_file_holds_what_another_tab_has_saved(reader):
     assert chapters[10][0] == ["też nowszy", "dziesiąty"]
 
 
+# Reading the record of a chapter named in window.unreadable fails.
+UNREADABLE = """const real = Storage.prototype.getItem;
+window.unreadable = CHAPTERS;
+Storage.prototype.getItem = function (key) {
+  if (window.unreadable.some(n => key === `tripla-john-${n}`)) {
+    throw new DOMException('denied', 'SecurityError');
+  }
+  return real.call(this, key);
+};"""
+
+
+def unreadable(*chapters):
+    return UNREADABLE.replace("CHAPTERS", json.dumps(chapters))
+
+
+@pytest.mark.parametrize(
+    ("chapters", "told"),
+    [
+        ((6,), "John 6 could not be read and is not in the file."),
+        # In the order of the Gospel, not of the text ("10" < "6").
+        ((10, 6), "John 6, 10 could not be read and are not in the file."),
+    ],
+)
+def test_chapters_that_cannot_be_read_are_said_to_be_missing_from_the_file(reader, chapters, told):
+    share = SHARE.replace("ACCEPTS", "true").replace("OUTCOME", "")
+    r = reader(script=unreadable(*chapters) + share).seed(HERE).open("#1")
+    before = r.storage()
+    r.my_work().expect_dialog("My work", told)
+    name, text = r.save_file()
+    r.expect_dialog("My work", name, told)
+    there = [n for n in (1, 6, 10) if n not in chapters]
+    assert contents(json.loads(text)["chapters"]) == {n: content(HERE[key(n)]) for n in there}
+    r.in_dialog("Share").click()
+    r.page.wait_for_function("shared.length")
+    r.frames()
+    assert json.loads(r.page.evaluate("shared[0][2]"))["chapters"] == json.loads(text)["chapters"]
+    r.expect_dialog("My work", told)
+    close(r)
+    # As soon as they can be read, they are in the file.
+    r.page.evaluate("window.unreadable = []")
+    r.my_work()
+    expect(r.dialog).not_to_contain_text("could not be read")
+    _, text = r.save_file()
+    expect(r.dialog).not_to_contain_text("could not be read")
+    assert set(json.loads(text)["chapters"]) == {"1", "6", "10"}
+    assert r.storage() == before
+
+
+def test_a_chapter_read_before_the_storage_failed_is_in_the_file(reader):
+    r = reader(script=unreadable()).seed(HERE).open("#6")
+    r.page.evaluate("window.unreadable = [6, 10]")
+    r.my_work().expect_dialog("My work", "John 10 could not be read and is not in the file.")
+    _, text = r.save_file()
+    chapters = contents(json.loads(text)["chapters"])
+    assert chapters == {n: content(HERE[key(n)]) for n in (1, 6)}
+
+
 # Opening replaces everything
 
 
@@ -406,6 +483,37 @@ def test_saving_first_keeps_the_old_work_in_a_file_that_brings_it_back(reader):
     assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}
 
 
+@pytest.mark.parametrize("change", ["text", "links"])
+@pytest.mark.parametrize("chapter", [6, 10])
+def test_work_changed_after_it_was_saved_is_not_replaced(reader, chapter, change):
+    # In another tab: here the dialog is in the way. Chapter 6 is open in this tab, 10 is not.
+    r = reader().seed(HERE).open("#6")
+    r.my_work().choose_file(OTHER)
+    r.expect_dialog("Save your current work first?", "3 chapters, 5 verses")
+    r.save_file("Save and open")
+    r.expect_dialog("Is the file saved?")
+    other = r.tab().open(f"#{chapter}")
+    if change == "text":
+        other.field(5).fill("później")
+        now = "3 chapters, 6 verses"
+    else:
+        other.link({6: 3, 10: 2}[chapter], 1, 1)
+        now = "3 chapters, 5 verses"
+    before = r.storage()
+    r.in_dialog("It is there, open the other file").click()
+    r.expect_dialog("Save your current work first?", now, "3 chapters, 4 verses")
+    assert r.writes() == []
+    assert r.storage() == before
+    # The second copy holds the change, and nothing has changed since.
+    _, text = r.save_file("Save and open")
+    chapters = contents(json.loads(text)["chapters"])
+    assert chapters == contents({n: c for n, c in records(r).items() if n in ("1", "6", "10")})
+    assert chapters[chapter] != content(HERE[key(chapter)])
+    r.in_dialog("It is there, open the other file").click()
+    r.expect_dialog("Opened", "3 chapters, 4 verses")
+    assert_replaced(r, OTHER)
+
+
 def test_cancelling_at_any_step_changes_nothing(reader):
     r = reader(script=faulty()).seed(HERE).open("#6")
     set_fault(r, "setItem")
@@ -464,11 +572,11 @@ def test_cancelling_at_any_step_changes_nothing(reader):
 # All or nothing
 
 
-def fail_at(r, method, nth):
-    """The nth call of this method from now on fails."""
+def fail_at(r, method, nth, and_after=False):
+    """The nth call of this method from now on fails, or also every call after it."""
     r.page.evaluate(
-        "([method, n]) => { window.calls[method] = 0; window.failing = [method, n] }",
-        [method, nth],
+        "failing => { window.calls[failing[0]] = 0; window.failing = failing }",
+        [method, nth, and_after],
     )
 
 
@@ -530,6 +638,44 @@ def test_after_a_refused_write_the_old_work_goes_on(reader):
     r.go("#2")
     r.expect_chapter(2)
     assert set(r.fields()) == {""}
+
+
+def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader):
+    # The storage refuses one write and everything after it, the old records too.
+    r = reader(script=faulty()).seed(HERE).open("#6")
+    old = {n: content(HERE[key(n)]) for n in (1, 6, 10)}
+    for nth in range(1, 100):
+        r.my_work().choose_file(OTHER)
+        r.expect_dialog("Save your current work first?")
+        fail_at(r, "setItem", nth, and_after=True)
+        r.in_dialog("Open without saving").click()
+        expect(r.dialog.get_by_role("heading")).to_have_text(
+            re.compile("^(The file could not be opened|Opened)")
+        )
+        if r.page.evaluate("calls.setItem") < nth:
+            break
+        r.expect_dialog("The file could not be opened", "This browser cannot store it.")
+        close(r)
+        stored = contents(records(r))
+        lost = {n for n in old.keys() | stored.keys() if stored.get(n) != old.get(n)}
+        notice = r.bar.get_by_text("Not saved: John")
+        told = re.findall(r"\d+", notice.text_content()) if notice.is_visible() else []
+        assert lost <= set(map(int, told)), nth
+        for chapter in (2, 1, 10, 6):
+            r.go(f"#{chapter}")
+            r.expect_chapter(chapter)
+            texts = old[chapter][0] if chapter in old else []
+            assert trimmed(r.fields(), "") == texts, (nth, chapter)
+        assert r.shown_verses() == [2], nth
+        assert r.linked(1, 3) == {1: ["Potem"], 3: ["odszedł"]}, nth
+        # The storage works again, and the next change brings all of it back there.
+        r.page.evaluate("window.failing = []")
+        r.field(4).fill(f"po awarii {nth}")
+        expect_notice(r)
+        old[6] = (["Potem odszedł", "", "trzeci", f"po awarii {nth}"], old[6][1])
+        assert contents(records(r)) == old, nth
+    assert 5 < nth < 99
+    assert_replaced(r, OTHER)
 
 
 # A storage that is nearly full: chapter 7 has room for its old short record and no longer one.
@@ -616,7 +762,9 @@ def test_old_work_that_filled_the_storage_can_be_put_back(reader):
     };"""
     long = "x" * 30000
     for old, new in [(1, (2, 3)), (21, (1, 2)), (6, (5, 7))]:
-        r = reader(script=small).seed({key(old): record([long], [["1"]])}).open(f"#{old}")
+        # The first long text of the file replaces a short one, so its key was there before.
+        records_before = {key(old): record([long], [["1"]]), key(new[0]): record(["krótki"])}
+        r = reader(script=small).seed(records_before).open(f"#{old}")
         before = r.storage()
         r.my_work().choose_file(file_of({n: ([long], []) for n in new}))
         r.expect_dialog("Save your current work first?")
@@ -630,12 +778,7 @@ def test_old_work_that_filled_the_storage_can_be_put_back(reader):
 
 def test_a_record_that_cannot_be_read_is_not_replaced(reader):
     # What is in it can be neither shown nor saved nor put back.
-    unreadable = """const real = Storage.prototype.getItem;
-    Storage.prototype.getItem = function (key) {
-      if (key === 'tripla-john-10') throw new DOMException('denied', 'SecurityError');
-      return real.call(this, key);
-    };"""
-    r = reader(script=unreadable).seed(HERE).open("#6")
+    r = reader(script=unreadable(10)).seed(HERE).open("#6")
     before = r.storage()
     r.my_work().choose_file(OTHER)
     r.expect_dialog("Save your current work first?")
@@ -646,7 +789,33 @@ def test_a_record_that_cannot_be_read_is_not_replaced(reader):
     assert r.fields()[0] == "Potem odszedł"
 
 
+def test_a_record_that_cannot_be_read_is_not_taken_for_no_work(reader):
+    r = reader(script=unreadable(10)).seed({key(10): HERE[key(10)]}).open("#6")
+    before = r.storage()
+    r.my_work().choose_file(OTHER)
+    cannot_store(r)
+    assert r.storage() == before
+
+
 # Other tabs
+
+
+def test_opening_a_file_leaves_the_unsaved_work_of_another_tab(reader):
+    # Nobody else has it: it is not in the file saved here either.
+    r = reader(script=faulty()).seed(HERE).open("#6")
+    set_fault(r, "setItem")
+    r.field(3).fill("niezapisany")
+    expect_notice(r, 6)
+    other = r.tab().open("#1")
+    open_file(other, OTHER)
+    expect(r.field(1)).to_have_value("Po tym")
+    assert r.fields()[:4] == ["Po tym", "szedł tłum", "niezapisany", ""]
+    set_fault(r, None)
+    r.field(4).fill("dalej")
+    expect_notice(r)
+    after = contents(records(r))
+    assert after[6][0] == ["Po tym", "szedł tłum", "niezapisany", "dalej"]
+    assert set(after) == {2, 6, 21}
 
 
 @pytest.mark.parametrize("hears", [True, False])
@@ -707,6 +876,9 @@ BAD = {
     "a later version": json.loads(SOUND) | {"version": 2},
     "a version in quotes": json.loads(SOUND) | {"version": "1"},
     "no chapters": {k: v for k, v in json.loads(SOUND).items() if k != "chapters"},
+    "no chapters in it": file_of({}),
+    "a chapter without mine": file_of({}, chapters={"6": {"links": [["1"]]}}),
+    "a chapter without links": file_of({}, chapters={"6": {"mine": ["a"]}}),
     "chapters null": file_of({}, chapters=None),
     "chapters in a list": file_of({}, chapters=[{"mine": ["a"], "links": []}]),
     "chapters a text": file_of({}, chapters="6"),
@@ -725,7 +897,22 @@ BAD = {
     **{
         # John 1:1 has 17 Greek words.
         f"the link {x!r}": with_chapter("1", links=[[x]])
-        for x in ("0", "18", "4,18", "-1", "1.5", "x", "4;5", "<b>", 1, ["1"], {}, True)
+        for x in (
+            "0",
+            "18",
+            "4,18",
+            "-1",
+            "1.5",
+            "x",
+            "4;5",
+            "<b>",
+            "01",
+            "4,05",
+            1,
+            ["1"],
+            {},
+            True,
+        )
     },
     # The last chapter and the last verse are looked at too.
     "one bad chapter among good ones": file_of(
@@ -776,15 +963,27 @@ def test_a_file_cannot_uncover_a_verse_or_change_the_language(reader):
     file["chapters"]["6"] |= {"open": [0, 1], "lang": "en"}
     r = reader().open("#6")
     r.my_work().choose_file(file)
-    # Whether such a file is refused or its surplus left aside is not laid down.
-    expect(r.dialog.get_by_role("heading")).to_have_text(
-        re.compile("^(This file cannot be opened|Opened)")
-    )
+    # What the page does not know in a file is left aside.
+    r.expect_dialog("Opened", "1 chapter, 1 verse")
     close(r)
     for _ in range(2):
         assert r.shown_verses() == []
         assert pressed(r) == ["Polish"]
         r.page.reload()
+
+
+def test_a_date_is_shown_only_when_the_file_has_one(reader):
+    r = reader().seed(HERE).open("#6")
+    missing = json.loads(SOUND)
+    del missing["saved"]
+    odd = [None, True, 5, "", "5", "yesterday", "2026-13-45T10:00:00.000Z", [], {}]
+    for file in [missing, *(json.loads(SOUND) | {"saved": when} for when in odd)]:
+        r.my_work().choose_file(file)
+        r.expect_dialog("Save your current work first?", "1 chapter, 1 verse")
+        said = r.dialog.text_content()
+        # Neither a year nor the name of what went wrong.
+        assert not re.search(r"\d{4}|Invalid|NaN|undefined|null", said), (file.get("saved"), said)
+        close(r)
 
 
 def test_no_text_of_a_file_is_obeyed(reader):
@@ -793,14 +992,11 @@ def test_no_text_of_a_file_is_obeyed(reader):
     r = reader().seed(HERE).open("#6")
     for when in (hostile, "2026-12-20T10:00:00.000Z"):
         r.my_work().choose_file(file | {"saved": when})
+        r.expect_dialog("Save your current work first?")
         r.frames()
-        expect(r.dialog.get_by_role("heading")).to_have_text(
-            re.compile("^(This file cannot be opened|Save your current work first)")
-        )
         expect(r.dialog.locator("img, script")).to_have_count(0)
-        if r.in_dialog("Open without saving").count():
-            r.in_dialog("Open without saving").click()
-            r.expect_dialog("Opened")
+        r.in_dialog("Open without saving").click()
+        r.expect_dialog("Opened")
         close(r)
     assert r.fields()[0] == hostile
     expect(r.page.locator("main img, main script, main .own b")).to_have_count(0)
@@ -875,14 +1071,15 @@ def verdict(file):
         return "refused"
     if isinstance(file.get("version"), bool) or file.get("version") != 1:
         return "refused"
-    chapters, doubtful = file.get("chapters"), set(file) != set(file_of({}))
-    if not isinstance(chapters, dict) or not set(chapters) <= set(map(str, VERSES)):
+    chapters, doubtful = file.get("chapters"), False
+    if not isinstance(chapters, dict) or not chapters:
+        return "refused"
+    if not set(chapters) <= set(map(str, VERSES)):
         return "refused"
     for n, chapter in chapters.items():
-        if not isinstance(chapter, dict):
+        if not isinstance(chapter, dict) or not {"mine", "links"} <= set(chapter):
             return "refused"
-        doubtful |= set(chapter) != {"mine", "links"}
-        mine, links = chapter.get("mine", []), chapter.get("links", [])
+        mine, links = chapter["mine"], chapter["links"]
         for part, kind in ((mine, str), (links, list)):
             if not isinstance(part, list) or len(part) > len(VERSES[int(n)]):
                 return "refused"
@@ -895,12 +1092,10 @@ def verdict(file):
                 if not isinstance(link, str):
                     return "refused"
                 numbers = link.split(",") if link else []
-                if not all(re.fullmatch("[0-9]+", g) and 1 <= int(g) <= words for g in numbers):
+                if not all(re.fullmatch("[1-9][0-9]*", g) and int(g) <= words for g in numbers):
                     return "refused"
         doubtful |= not any(isinstance(text, str) and text.strip() for text in mine)
-    saved_at = file.get("saved")
-    doubtful |= not isinstance(saved_at, str) or not saved_at.startswith("2026-")
-    return None if doubtful or not chapters else "opened"
+    return None if doubtful else "opened"
 
 
 @pytest.mark.fuzz
