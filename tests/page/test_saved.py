@@ -403,6 +403,36 @@ def test_opening_a_verse_does_not_empty_a_record_that_was_out_of_reach(reader):
     assert 3 in after.shown_verses()
 
 
+def test_opening_all_verses_does_not_empty_a_record_that_is_out_of_reach(reader):
+    r = reader(script=faulty("getItem")).seed({key(6): PRECIOUS}).open("#6")
+    r.button("Show translation").click()
+    set_fault(r, None)
+    r.field(3).fill("trzeci")
+    after = saved(r, 6)
+    assert after.fields()[:4] == ["cenny tekst", "drugi", "trzeci", ""]
+    assert after.linked(1, 2) == {1: ["cenny"], 2: ["tekst"]}
+    assert len(after.shown_verses()) == 71
+
+
+def test_a_record_within_reach_again_is_taken_over_by_a_change_of_language(reader):
+    # The click saves what waited, and so meets the record while the column is being changed.
+    r = reader(script=faulty("getItem")).seed({key(6): PRECIOUS}).open("#6")
+    notice = r.bar.get_by_text(NOTICE)
+    r.button("Show translation").click()
+    expect(notice).to_be_visible()
+    set_fault(r, None)
+    r.button("English").click()
+    assert pressed(r) == ["English"]
+    assert r.fields()[:3] == ["cenny tekst", "drugi", ""]
+    assert len(r.texts("en")) == 71
+    expect(notice).not_to_be_visible()
+    # A script error, which the fixture looks for, could also have stopped the saving.
+    after = saved(r, 6)
+    assert after.fields()[:3] == ["cenny tekst", "drugi", ""]
+    assert len(after.shown_verses()) == 71
+    assert pressed(after) == ["English"]
+
+
 @pytest.mark.parametrize("fault", ["setItem", "getItem", "both"])
 def test_unsaved_chapters_are_saved_with_the_next_save_that_works(reader, fault):
     r = reader(script=faulty()).open("#6")
@@ -569,6 +599,44 @@ def test_taking_over_does_not_drop_unsaved_work(reader):
     r.page.wait_for_function("window.heard")
     r.frames()
     assert r.fields()[0] == "niezapisane"
+
+
+def test_a_tab_that_hears_nothing_of_another_keeps_what_it_saved(reader):
+    # Not every browser sends the event between pages opened from disk.
+    deaf = "addEventListener('storage', event => event.stopImmediatePropagation(), true);"
+    r = reader(script=deaf).open("#6")
+    r.field(1).fill("pierwsza karta")
+    other = r.tab().open("#6")
+    other.field(2).fill("druga karta")
+    other.link(2, 1, 1)
+    other.button("Show verse 3").click()
+    # Otherwise this test would say nothing about a page that did not hear.
+    r.frames()
+    assert r.fields()[1] == ""
+    r.field(4).fill("znów pierwsza")
+    after = saved(r, 6)
+    assert after.fields()[:5] == ["pierwsza karta", "druga karta", "", "znów pierwsza", ""]
+    assert after.linked(2, 1) == {1: ["druga"]}
+    assert after.shown_verses() == [3]
+
+
+@pytest.mark.parametrize("clear", ["localStorage.clear()", f"localStorage.removeItem('{key(6)}')"])
+def test_work_on_the_screen_outlives_a_storage_that_was_cleared(reader, clear):
+    r = reader().open("#6")
+    r.field(1).fill("na ekranie")
+    r.link(1, 1, 1)
+    r.button("Show verse 2").click()
+    r.page.evaluate("addEventListener('storage', () => { window.heard = true })")
+    r.tab().open("#7").page.evaluate(clear)
+    r.page.wait_for_function("window.heard")
+    r.frames()
+    assert key(6) not in r.storage()
+    assert r.fields()[0] == "na ekranie"
+    r.field(3).fill("dalej")
+    after = saved(r, 6)
+    assert after.fields()[:3] == ["na ekranie", "", "dalej"]
+    assert after.linked(1, 1) == {1: ["na"]}
+    assert after.shown_verses() == [2]
 
 
 JUNK = st.sampled_from(
