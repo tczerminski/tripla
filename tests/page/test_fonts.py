@@ -25,7 +25,7 @@ WIDE = base64.b64decode(
 )
 STYLES = "".join(
     f"@font-face {{ font-family: '{family}'; font-display: swap;"
-    " src: url(https://fonts.gstatic.com/wide.woff); }"
+    f" src: url(https://fonts.gstatic.com/wide.woff?{family[0]}); }}"
     for family in ("Cardo", "Alegreya Sans")
 )
 # Chromium moves the window along with the text, most of the time by the right amount. A browser
@@ -50,11 +50,11 @@ class LateFonts:
 
     def _asked(self, route):
         if self.here:
-            self._send(route)
+            self.send(route)
         else:
             self.held.append(route)
 
-    def _send(self, route):
+    def send(self, route):
         headers = {"access-control-allow-origin": "*"}
         route.fulfill(content_type="font/woff", headers=headers, body=WIDE)
 
@@ -72,7 +72,7 @@ class LateFonts:
         before = self.place_of_verse_44()
         self.here = True
         for route in self.held:
-            self._send(route)
+            self.send(route)
         # Asked for later than by the page, so told later.
         self.page.evaluate("document.fonts.ready.then(() => {})")
         self.r.frames()
@@ -132,6 +132,25 @@ def test_the_verse_of_an_address_stays_at_the_top_when_the_fonts_arrive(late, wi
     assert fonts.verse_at_the_top() == 44
     # Opening alone keeps nothing, and the fonts are no reader.
     assert fonts.r.note(PLACE) == kept
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_fonts_that_arrive_one_by_one_are_no_reader(late, width):
+    # Between the two the browser has time to scroll along with the text and to report it, and
+    # only after the last one does the page go back to its verse.
+    fonts = late("3:16", width=width).open("#6:44")
+    greek, other = sorted(fonts.held, key=lambda route: route.request.url, reverse=True)
+    before = fonts.place_of_verse_44()
+    fonts.send(greek)
+    fonts.page.wait_for_function("[...document.fonts].some(font => font.status === 'loaded')")
+    fonts.r.frames()
+    assert fonts.place_of_verse_44() > before
+    fonts.send(other)
+    fonts.page.evaluate("document.fonts.ready.then(() => {})")
+    fonts.settle()
+    assert fonts.r.notes(PLACE) == []
+    assert fonts.r.note(PLACE) == "3:16"
+    assert fonts.verse_at_the_top() == 44
 
 
 # The reader was faster than the fonts
@@ -198,6 +217,17 @@ def test_a_reader_who_has_scrolled_is_not_taken_back_when_the_fonts_arrive(
         assert r.errors == []
     finally:
         r.context.close()
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_the_verse_that_is_being_read_stays_when_the_fonts_arrive(late, width):
+    fonts = late(KEPT, width=width).open()
+    # Far down, where all the verses above have grown.
+    stop_at(fonts.r, 60)
+    expect_place(fonts.r, "6:60")
+    fonts.arrive()
+    assert fonts.verse_at_the_top() == 60
+    assert fonts.r.note(PLACE) == "6:60"
 
 
 def test_a_scroll_right_after_going_to_a_place_is_the_reader_s(late):
