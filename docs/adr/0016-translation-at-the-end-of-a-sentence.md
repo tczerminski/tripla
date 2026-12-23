@@ -29,15 +29,16 @@ How much of a verse to show:
 
 **Every verse that the sentence touches is shown whole, letter for letter, and what belongs to other sentences is dimmed.** Only the colour differs, so the text stays as published.
 
-**The links decide what belongs.** A segment belongs to the sentence if one of its Greek words does. A segment without a counterpart goes with the one before it, or, at the start of a verse, with the first that has one. A verse without any counterpart counts as belonging: dimming all of it would say that it does not.
+**The links decide what belongs.** A segment belongs to the sentence if one of its Greek words does. A segment without a counterpart goes with the one before it. At the start of a verse, and after a segment that ends a sentence (`.`, `?`, `!`, `:` or `;`, with any closing marks behind it), it goes with the next one that has a counterpart, if there is one: in 4:50 of the UBG, "żyje. I uwierzył ten człowiek", the "I" opens the new sentence. A comma, a dash and "…" end nothing. A verse without any counterpart counts as belonging: dimming all of it would say that it does not.
 
-**The counterparts of the main verbs are red**, like the verbs in the tree, so that the two can be laid side by side.
+**The counterparts of the main verbs are red**, like the verbs in the tree, so that the two can be laid side by side. The verse numbers are not, because the line below says that red is a main verb. Where something is dimmed, that line says what it is.
 
 **The verse stays hidden in the text.** Its eye is not opened and nothing is stored: the exercise does not decide for the reader what is uncovered there.
 
 ## Consequences
 
 - The reader may see a verse that they have not translated yet. This is accepted: they have just worked the sentence out in Greek, and the exercise is their own choice.
+- What is dimmed is the translation of neighbouring sentences, and these may be asked later in the round: 264 of the 806 sentences that the exercise asks about share a verse with another of them. This is accepted, because the dimmed part has no tree and nothing red, and a cut verse would be harder to read.
 - The division rests on the links, which no teacher has checked. A wrong link dims or reddens a wrong word; the remedy is a correction in `links-pl/` or `links-en/corrections.tsv`.
 - Where a main verb has no counterpart, nothing is red: 5:5:1, 13:24:9 and 16:17:9 in the BSB; 5:12:3, 7:36:1, 9:30:7 and 13:24:9 in the UBG.
 - A whole verse can be dimmed: in 4:35:28 the BSB has no part of verse 35 that is linked to the sentence.

@@ -243,7 +243,7 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .tree li>span{font:15px/1.3 "Alegreya Sans",sans-serif;color:var(--soft);text-align:end}
 #ex .said{display:flex;gap:16px;align-items:baseline;width:min(820px,100%);border-top:1px solid var(--line);padding-top:14px}
 #ex .said p{flex:1;text-align:start;font:400 23px/1.45 Cardo,serif}
-#ex .said sup{font-size:.55em;color:var(--red);margin-inline-end:.3em}
+#ex .said sup{font-size:.55em;color:var(--soft);margin-inline-end:.3em}
 #ex .again li{grid-template-columns:minmax(0,1fr) auto}
 #ex .wide{grid-template-columns:minmax(0,1fr) auto}
 #ex .remind{border-top:1px solid #bfa67e80;padding-top:18px;width:min(700px,100%)}
@@ -1992,11 +1992,12 @@ function reason(s,n){
 function said(s){
   const verses=[...new Set(s.words.map(verseOf))].filter(v=>J[E][v-1][lang]).map(v=>{
     const parts=segments(J[E][v-1][lang]).map(([t,g])=>[t,g&&g.split(',').map(n=>v*100+ +n)]);
-    // A segment without a counterpart goes with the one before it, at the start of a verse with the first that has one.
-    // A verse without any belongs to the sentence.
-    let near=parts.find(([,g])=>g)?.[1]||s.words;
-    return `<sup>${v}</sup>`+parts.map(([t,g])=>{
-      near=g||near;
+    // A segment without a counterpart goes with the one before it. At the start of a verse, and after the end of a sentence,
+    // it opens what follows, and goes with the next that has one. A verse without any belongs to the sentence.
+    let near=s.words,before='.';
+    return `<sup>${v}</sup>`+parts.map(([t,g],i)=>{
+      near=g||/[.?!:;][”’»"')\]]*$/.test(before)&&parts.slice(i).find(([,g])=>g)?.[1]||near;
+      before=t;
       if(g&&g.some(w=>s.main.includes(w)))return `<b>${esc(t)}</b>`;
       return near.some(w=>s.words.includes(w))?esc(t):`<span class="dim">${esc(t)}</span>`;
     }).join(' ');
@@ -2074,8 +2075,8 @@ function backbone(anew,one){
     }},'h3');
   }
   function glance(ver){
-    const{s}=queue[i];
-    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul>${said(s)}<p class="s">In red: the main verbs. Further in: what hangs on another line.</p>${after(one?'Go on':i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
+    const{s}=queue[i],text=said(s);
+    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul>${text}<p class="s">In red: the main verbs. Further in: what hangs on another line.${text.includes('class="dim"')?' Dimmed: the rest of the verse.':''}</p>${after(one?'Go on':i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
   }
   function result(){
     closed=queue.at(-1).s.id;
