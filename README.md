@@ -10,6 +10,7 @@ The name is Greek τριπλᾶ, "threefold". It follows Origen's Hexapla, which
 - **Try it yourself first.** The published translation starts hidden, and the eye icon uncovers it one verse at a time. Word meanings are hidden too, every time the page opens.
 - **Ask for a hint.** Many verses have one or more under your own translation: what to notice, and what to watch out for. A hint lights the Greek words it is about and never translates them.
 - **Your translation stays with you.** It is saved only in your browser, and the bar warns you if the browser cannot save it. "Copy my translation" copies the text of the open chapter.
+- **Check yourself.** Two exercises on the words of the open chapter. "Match the pairs" sets six Greek words beside eight meanings. "Take a word apart" asks about a form in its verse, one question at a time: part of speech, case, tense and so on. Many Greek forms can be more than one thing, so every answer that the form allows is right, and the page says what else it can be; a rare further parsing can still count as wrong. Nothing is stored.
 - **Keep a copy, or send it.** "My work" saves the translation of all chapters to a file, and shares that file where the browser can. Chrome and Edge on a computer ask where to save it; other browsers put it among your downloads. Opening a file replaces your whole translation, so the page first offers to save the one you have. Published translations stay covered: the file does not say which verses you have opened.
 - **Go to any place.** Choose a chapter at the top, or write it in the address: `index.html#6` opens chapter 6 and `index.html#6:44` scrolls to a verse.
 
@@ -32,7 +33,7 @@ The JSON and the data inside `index.html` are generated. Corrections go into the
 
 ## Accuracy
 
-The links between the Greek and the Polish text, the word meanings and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links, on the page and in `data/john/`. Corrections are welcome.
+The links between the Greek and the Polish text, the word meanings and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links, on the page and in `data/john/`, and of the rules in "Check yourself" that say what else a form can be. Corrections are welcome.
 
 ## Sources and licences
 

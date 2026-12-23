@@ -15,6 +15,7 @@ A working mockup in a single file, `index.html`, with the whole Gospel of John: 
 - Pointing at a word highlights its counterpart and draws a thread to it.
 - The author's own translation is plain text: its words are not linked to the Greek (ADR 0008). The links of the UBG and the BSB stay.
 - The whole translation is hidden by default; the eye icon shows and hides each verse. Word meanings are turned on separately and are hidden again every time the page opens. Hints are closed until asked for, verse by verse, and light only Greek words. The app must not help before the author's own attempt.
+- "Check yourself" holds two exercises on the words of the open chapter. Every answer that a form allows is right, not only the one of the verse; a rare further parsing can still count as wrong. Nothing of them is stored (ADR 0009).
 
 ## The whole Gospel
 The Gospel of John is in `data/john/` as data, one JSON file per chapter. No teacher has checked it yet.
@@ -49,8 +50,11 @@ In a record `open` lists the opened verses (from 0). In the page `S` is the stat
 At a new address the storage will be empty: the translation is carried over with "My work", by saving it to a file and opening the file there (ADR 0007).
 A file holds `mine` of every chapter with text, never the opened verses or the language. Opening one replaces the whole translation or changes nothing, and stores it with `store()`, like any other change. It replaces only the work that the reader was asked about or has a copy of: `offer()` compares `work()` before it goes on. What waits (reading, saving, sharing) checks `live(t)` before it touches the dialog. `parse()` refuses a file with anything wrong in it. Keep files of version 1 readable, because they may be the only copy.
 
+What a teacher may correct in the exercises is in three lists in the page: `RULES` (what else a form can be, one line for each rule), `SYNONYMS` (words that never meet in one round of pairs) and `LEFT_OUT` (words that are not taken apart).
+A correction starts with the tests: `tests/forms_by_hand.py`, where forms are written out without rules, then `tests/grammar.py`.
+
 ## Next
-1. The teacher's corrections to the UBG links and the hints.
+1. The teacher's corrections to the UBG links, the hints and the rules of the forms.
 2. A new reader in Go, templ and htmx that uses these files; later a space shared by student and teacher. Tripla stays free of charge.
    The Septuagint later: its numbering differs, and in places so does its text.
 

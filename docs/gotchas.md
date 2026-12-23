@@ -43,6 +43,14 @@ Behaviour that is correct but surprising.
 - **The bar keeps its height while the mouse is over it**, even if it has less to show. Otherwise the button would move away from the mouse and a hint could take its place.
 - **`#6:99` opens the top of chapter 6, and `#22` opens chapter 1.** An address never gives an error.
 
+- **"Take a word apart" accepts answers that are wrong in the verse**, if the form allows them: ἁμαρτίας as an accusative plural where it is a genitive singular. The next questions then follow that answer, and the end shows the parsing in the verse (ADR 0009).
+- **A right answer there can count as wrong**, if neither John nor the rules have that parsing of the form.
+- **Rules of forms look at the letters, and letters can mislead.** μένον ends like ἐρχόμενον but is active, so it is only neuter; its masculine is μένοντα. ἄλλον is only masculine, because the neuter is ἄλλο.
+- **An accent can decide what a form is.** πονηρά is a feminine singular or a neuter plural, but ἴδια only a neuter: its feminine is ἰδία. The accents of enclitics decide nothing: ἐστιν and ἔστιν are asked as one form, τίς and τις as two.
+- **φίλος, ἔρημος and some other adjectives never come up in "Take a word apart"**, because "noun" would be a good answer too. The list needs the dictionary form as the data writes it, so ἐπαυτοφώρῳ and not ἐπαυτόφωρος.
+- **ἀναστήσω can be a subjunctive though its verb ends in -μι**, because John has it as one (6:39). θήσω cannot.
+- **A common word can be missing from the first rounds of "Match the pairs"**, because its meaning shares a word with a commoner one. It comes later.
+
 - **The bar needs `min-width:max-content` on its red words.** The page sets `min-width:0` for everything, and in a grid a long word would then lie over its own description.
 
 ## Testing
