@@ -62,6 +62,14 @@ Behaviour that is correct but surprising.
 - **ἀναστήσω can be a subjunctive though its verb ends in -μι**, because John has it as one (6:39). θήσω cannot.
 - **A common word can be missing from the first rounds of "Match the pairs"**, because its meaning shares a word with a commoner one. It comes later.
 
+- **"Find the backbone" does not ask about every sentence.** One without a main verb, or with nothing beside its main verbs, has nothing to find.
+- **Links after the third are not asked about**, though "at a glance" shows them all.
+- **A round can begin with a long sentence**, if the only short one closed the round before.
+- **A round can hold sentences that came up before.** The last few of a chapter are filled up to five, and the added ones then count for the next pass.
+- **The place of a sentence is the verse where it begins**, and its end can be verses away (13:2-4).
+- **A status that is there from the start is not read out by a screen reader.** So "✓ Correct", which opens a new view, is the description of whatever has the focus there.
+- **`#ex [role=status]` has a `min-height`, so in the flex column it may shrink below its text.** Where it sticks to the lower edge it needs `flex-shrink:0`, or the second line stands on the answers behind it.
+
 - **The bar needs `min-width:max-content` on its red words.** The page sets `min-width:0` for everything, and in a grid a long word would then lie over its own description.
 
 ## Testing

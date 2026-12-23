@@ -38,9 +38,14 @@ Names as they appear in the data and the code.
 | **copy** | The work file saved before another file is opened. The page is sure of it only after the "Save as" window. |
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
 | **bar** | The strip at the bottom that describes the lit Greek words. Several stand in columns: three in a row, two up to 1120 px, one up to 680 px. |
-| **Check yourself** | The dialog with two exercises on the words of the open chapter: "Match the pairs" and "Take a word apart" (ADR 0009). |
-| **round** | One go at an exercise: up to six pairs, or up to five words to take apart. |
-| **deck** | The words that the open exercise has not asked yet in this chapter (`deck`). |
+| **Check yourself** | The dialog with the exercises on the open chapter: "Match the pairs" and "Take a word apart" on its words (ADR 0009), "Find the backbone" on its sentences (ADR 0011). |
+| **Find the backbone** | The exercise that asks which verb carries a sentence and what its linking words bring in (`backbone`). |
+| **main verb** (`main`) | A verb that carries the sentence. One sentence can have several. |
+| **`why`** | Why a verb form does not carry its sentence: `relative` (in a relative clause or an indirect question), `participle`, `infinitive`, `pointer` (a pointing word), or `link` (under a linking word). Not the **kind** "reason". |
+| **open question** | A link with more than one right kind. |
+| **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth. |
+| **round** | One go at an exercise: up to six pairs, up to five words to take apart, or up to five sentences and those that come back. |
+| **deck** | The words or sentences that the open exercise has not asked yet in this chapter (`deck`). |
 | **parsing** | In "Take a word apart", the part of a form that is asked about, as words in a fixed order: `noun genitive singular, feminine`. |
 | **reading** | One of the parsings that the letters of a form allow (`readings`): met somewhere in John, or given by a rule (`RULES`). |
 | **near synonyms** | Words whose meanings share no word, but where each fits the meaning of the other (`SYNONYMS`). They never meet in one round. |
