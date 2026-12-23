@@ -601,6 +601,23 @@ def test_a_mistake_of_another_tab_is_seen_in_the_choices_that_open_next(review, 
 # The calendar
 
 
+@pytest.mark.parametrize(
+    "seen",
+    ["window.dispatchEvent(new Event('focus'))"]
+    + ["document.dispatchEvent(new Event('visibilitychange'))"],
+    ids=["focus", "visibilitychange"],
+)
+def test_either_sign_of_a_page_seen_again_is_enough(review, lesson, seen):
+    # A click into a window that was in sight brings only the first, and a window that comes into
+    # sight without a click only the second.
+    check = review({i: [1, after(1)] for i in lesson.some(3)})
+    assert check.disc() == ENTRY
+    check.set_time(TODAY + timedelta(1))
+    assert check.disc() == ENTRY
+    check.page.evaluate(seen)
+    assert check.disc() == f"{ENTRY} (3 to review today)"
+
+
 @pytest.mark.parametrize("dialog", [False, True])
 def test_the_header_is_right_when_the_page_is_seen_on_a_later_day(review, lesson, dialog):
     items = {i: [1, after(1 + k // 2)] for k, i in enumerate(lesson.some(6))}
@@ -635,6 +652,26 @@ def test_midnight_during_a_review(review, lesson, item, how):
     new = [0, after(1, day)] if how else [2, after(7, day)]
     for it in log["askings"]:
         assert items[it["id"]] == new
+
+
+@pytest.mark.parametrize("how", [None, "first"])
+def test_an_answer_stored_after_midnight_belongs_to_its_own_day(review, how):
+    items = ["w:φῶς", "w:ζωή", FORM]
+    script = faulty() + seeded(1)
+    check = review(due(items), script=script).set_time(TODAY, 23, 59).start()
+    before = check.stored()
+    set_fault(check.r, "setItem")
+    first = play_blind(check, items, plan=dict.fromkeys(items, how), askings=1)
+    assert check.stored() == before
+    check.set_time(TODAY + timedelta(1), 0, 1)
+    set_fault(check.r, None)
+    second = play_blind(check, items, askings=1)
+    one, two = (log["askings"][0]["id"] for log in (first, second))
+    # Both are stored now. The first has its day of yesterday, and the count is of today alone.
+    kept, count = check.content()
+    assert kept[one] == ([0, after(1)] if how else [1, after(3)])
+    assert kept[two] == [1, after(3, TODAY + timedelta(1))]
+    assert count == 1
 
 
 @pytest.mark.parametrize("again", [None, "first"])
