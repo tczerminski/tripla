@@ -128,6 +128,9 @@ def test_no_value_of_the_notes_or_the_record_disturbs_the_opening(browser, lesso
         event(f"a place: {sound}")
         r.expect_chapter(chapter if sound else 1)
         assert check.disc() == lesson.disc(record, TODAY)
+        assert r.writes() == r.notes(PLACE) == r.notes(SAVED) == []
+        assert {k: r.note(k) for k in notes} == notes
+        # The button is at the top of the page, so on the way to it the place does change.
         r.my_work()
         told = "never"
         if re.fullmatch(r"\d{4}-\d\d-\d\d", saved or "", re.ASCII):
@@ -137,9 +140,7 @@ def test_no_value_of_the_notes_or_the_record_disturbs_the_opening(browser, lesso
                 pass
         event(f"a day: {told != 'never'}")
         expect_said(r, f"Last saved to a file: {told}.")
-        close(r)
-        assert r.writes() == r.notes(PLACE) == r.notes(SAVED) == []
-        assert {k: r.note(k) for k in notes} == notes
+        assert r.writes() == []
         assert r.errors == []
 
     try:

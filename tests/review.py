@@ -419,6 +419,8 @@ class Review(Check):
         record = json.dumps({"items": items, "today": today or [self.day.isoformat(), 0]})
         other = self.r.tab()
         other.open("#1").page.evaluate("([k, v]) => localStorage.setItem(k, v)", [KEY, record])
+        # The number may be the same as before, and the record comes from another process.
+        self.page.wait_for_function("([k, v]) => localStorage[k] === v", arg=[KEY, record])
         self.expect_disc(record)
         other.page.close()
 

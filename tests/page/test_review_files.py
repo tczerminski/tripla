@@ -426,16 +426,22 @@ def test_a_read_refused_at_any_moment_opens_all_of_a_file_or_nothing(review, sin
     here = {k: json.dumps(v) for k, v in HERE.items()} | {KEY: ODD_RECORD}
     r = review(beside=here, script=faulty() + seeded(1)).r
     title, ends = r.dialog.get_by_role("heading"), set()
+    file = {"name": "work.txt", "mimeType": "text/plain", "buffer": json.dumps(BOTH).encode()}
+
+    def press(button):
+        # Over a hundred rounds: a click of the mouse would wait for some frames each time.
+        button.evaluate("b => b.click()")
+
     for nth in range(1, 200):
-        r.my_work()
+        press(r.button("My work"))
+        r.expect_dialog("My work")
         if since == "the choice of the file":
             fail_at(r, "getItem", nth)
-            r.choose_file(BOTH)
-        else:
-            r.choose_file(BOTH)
+        r.page.locator("input[type=file]").set_input_files(file)
+        if since == "the answer":
             r.expect_dialog(QUESTION)
             fail_at(r, "getItem", nth)
-            r.in_dialog("Open without saving").click()
+            press(r.in_dialog("Open without saving"))
         expect(title).to_have_text(re.compile("^(Save your|Opened|The file could not)"))
         calls = r.page.evaluate("calls.getItem")
         r.page.evaluate("window.failing = []")

@@ -228,7 +228,8 @@ def test_a_page_loaded_again_stays_where_it_was_read(late, when):
     fonts.arrive()
     # The browser goes back to a height, and the text is higher or lower by now.
     assert abs(fonts.verse_at_the_top() - 20) <= 4
-    assert fonts.r.note(PLACE) == "6:20"
+    chapter, verse = map(int, fonts.r.note(PLACE).split(":"))
+    assert chapter == 6 and abs(verse - 20) <= 4
 
 
 def test_back_and_forward_lead_to_their_chapters_around_the_fonts(late):
