@@ -26,7 +26,7 @@ from backbone_player import (
     sentences_of,
     wrong_kind,
 )
-from backbone_said import expect_said, given_away, translations
+from backbone_said import expect_line, expect_said, given_away, translations
 from exercises import APART, KEY, PAIRS, Check, once_per_chapter, seeded
 from pages import build_page, split_page
 from reader import RED
@@ -343,6 +343,16 @@ def test_the_glance_shows_the_translation_of_the_sentence(played, chapter, visit
     said = translations(chapter_file(chapter), lang)
     for it in (it for r in played(chapter)[visit] for it in r["came"]):
         expect_said(it["glance"]["translation"], said[it["id"]])
+
+
+@pytest.mark.parametrize("chapter", CHAPTERS)
+@pytest.mark.parametrize(("visit", "lang"), [("clean", "pl"), ("wrong", "en")])
+def test_the_line_below_speaks_of_what_is_dimmed_only_if_something_is(
+    played, chapter, visit, lang
+):
+    said = translations(chapter_file(chapter), lang)
+    for it in (it for r in played(chapter)[visit] for it in r["came"]):
+        expect_line(it["glance"]["text"], said[it["id"]])
 
 
 @pytest.mark.parametrize("chapter", CHAPTERS)

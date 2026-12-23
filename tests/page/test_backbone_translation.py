@@ -3,13 +3,20 @@ by hand, what the data does not have yet, the review, and how it looks. That eve
 Gospel has its own is in test_find_the_backbone.py."""
 
 import json
-import re
 
 import pytest
 from playwright.sync_api import expect
 
 from backbone_player import KINDS, LOOK, chapter_file, play, sentences_of
-from backbone_said import by_hand, expect_said, given_away, translations
+from backbone_said import (
+    Said,
+    by_hand,
+    expect_line,
+    expect_said,
+    given_away,
+    painted,
+    translations,
+)
 from exercises import KEY, Check, seeded
 from pages import build_page
 from reader import RED
@@ -35,9 +42,25 @@ BY_HAND = {
         "18 Kto wierzy w niego, nie *będzie potępiony,* ale [kto nie wierzy, już jest potępiony, "
         "bo nie uwierzył w imię jednorodzonego Syna Bożego.]"
     ],
+    # "I" stands after a full stop and goes with what follows, and so does "Czy".
+    ("pl", "4:50:10"): [
+        "50 [Jezus mu powiedział: Idź, twój syn żyje.] I *uwierzył* ten człowiek słowu, które "
+        "powiedział mu Jezus, i *poszedł.*"
+    ],
+    ("pl", "11:25:12"): [
+        "25 [I powiedział do niej Jezus: Ja jestem zmartwychwstaniem i życiem.] Kto we mnie "
+        "wierzy, choćby i umarł, *będzie żył.*",
+        "26 A każdy, kto żyje i wierzy we mnie, nigdy nie *umrze.* [Czy wierzysz w to?]",
+    ],
     ("en", "4:50:10"): [
         "50 [“Go,” said Jesus. “Your son will live.”] The man *took* Jesus at His word and "
         "*departed.*"
+    ],
+    # The sentence ends behind a quotation mark, and "But" goes with "others".
+    ("en", "9:16:7"): [
+        "16 [Because of this, some of the Pharisees said,] “This man *is* not from God, for He "
+        "does not keep the Sabbath.” [But others said, “How can a sinful man perform such "
+        "signs?” And there was division among them.]"
     ],
     # A figure in the text, and words without a counterpart: "So" before all others, and "but".
     ("en", "21:11:17"): [
@@ -120,7 +143,7 @@ def test_what_the_data_does_not_have_yet(reader, tmp_path):
     for part in verses[15]["pl"]["words"][:2]:
         part["greek"] = []
     for part in verses[13]["pl"]["words"]:
-        part["text"] += "<i>&lt;"
+        part["text"] += "&lt;<i>"
     path.write_text(json.dumps(data), encoding="utf-8")
     build_page(tmp_path)
     said = translations(data, "pl")
@@ -132,6 +155,69 @@ def test_what_the_data_does_not_have_yet(reader, tmp_path):
     assert {it["id"] for it in r["came"]} == set(said)
     for it in r["came"]:
         expect_said(it["glance"]["translation"], said[it["id"]])
+
+
+def page_with_verse(root, sentence, parts):
+    """The page with one sentence of 3:29, and the verse in the UBG made of these parts: each a
+    text and the numbers of its Greek words. Returns also the data of the chapter."""
+    page, own = page_with_sentences(root, lambda s: s and s.id == sentence, 3)
+    path = root / "data" / "john" / "03.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verses"][28]["pl"]["words"] = [{"text": text, "greek": greek} for text, greek in parts]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    build_page(root)
+    return page, own, data
+
+
+# 3:29:7 holds the words 7 to 23, and its main verb is 18; the word 1 is of the sentence before.
+# Each part with its paint. "I" has no counterpart.
+OTHER, OWN = [1], [7]
+EDGES = [
+    # After the end of a sentence it goes with what follows, also behind closing marks.
+    *(
+        part
+        for end in (".", "?", "!", ":", ";", ".”", "?’", ".’”", "!»", ".)", ":]", ".”)")
+        for part in [("Obcy" + end, OTHER, "d"), ("I", [], "."), ("swój", OWN, ".")]
+    ),
+    # After anything else it stays with what is before.
+    *(
+        part
+        for mark in ("", ",", ",”", "”", ")", " –", "…")
+        for part in [("obcy" + mark, OTHER, "d"), ("I", [], "d"), ("swój", OWN, ".")]
+    ),
+    # A mark inside a part ends nothing.
+    *[("Obcy. Inny", OTHER, "d"), ("i", [], "d"), ("swój.", OWN, ".")],
+    # The other way round, and two in a row: the second goes where the first one goes.
+    *[("I", [], "d"), ("oto", [], "d"), ("obcy.", OTHER, "d")],
+    *[("I", [], "."), ("oto", [], "."), ("swój,", OWN, ".")],
+    *[("a", [], "."), ("oto", [], "."), ("obcy,", OTHER, "d")],
+    # The first of two ends a sentence itself.
+    *[("tak.", [], "d"), ("Oto", [], "."), ("raduje się.”", [18], "r")],
+    # Nothing with a counterpart follows: with what is before, across the ends too.
+    *[("Amen.", [], "."), ("Tak", [], "."), ("jest.", [], ".")],
+]
+
+
+def test_where_a_part_without_a_counterpart_goes(reader, tmp_path):
+    page, own, data = page_with_verse(tmp_path, "3:29:7", [part[:2] for part in EDGES])
+    said = Said("pl", [(29, *painted([(text, letter) for text, _, letter in EDGES]))])
+    assert translations(data, "pl")["3:29:7"] == said
+    check = Check(reader(script=seeded(1)).open("#3", page=page))
+    [r] = play(check, own)
+    expect_said(r["came"][0]["glance"]["translation"], said)
+
+
+def test_markup_is_shown_as_it_is_also_where_it_is_dimmed(reader, tmp_path):
+    mark = "<i>&lt;<img src=x onerror=boom()>"
+    parts = [(f"obcy{mark}", OTHER), (f"swój{mark}", OWN), (f"raduje{mark}", [18])]
+    # The page writes "words=numbers", so a text with "=" is refused before it comes there.
+    parts = [(text.replace("=", " "), greek) for text, greek in parts]
+    page, own, data = page_with_verse(tmp_path, "3:29:7", parts)
+    said = translations(data, "pl")["3:29:7"]
+    assert set(said.verses[0][2]) == {"d", ".", "r", " "}
+    check = Check(reader(script=seeded(1)).open("#3", page=page))
+    [r] = play(check, own)
+    expect_said(r["came"][0]["glance"]["translation"], said)
 
 
 # Not before the end
@@ -192,7 +278,44 @@ def test_the_verse_stays_hidden_in_the_text_and_nothing_is_stored(reader, tmp_pa
     assert check.r.storage() == stored
 
 
+@pytest.mark.parametrize("lang", ["pl", "en"])
+@pytest.mark.parametrize("way", ["another chapter and back", "the other language and back"])
+def test_the_verse_is_still_hidden_when_the_column_is_drawn_again(reader, tmp_path, way, lang):
+    page, own = page_with_sentences(tmp_path, lambda s: s and s.id == "3:29:7", 3)
+    check = Check(reader(script=seeded(1)).seed({"tripla-lang": lang}).open("#3", page=page))
+    [r] = play(check, own)
+    assert r["came"][0]["glance"]["translation"]["pieces"]
+    check.button("Back to the text").click()
+    if way.startswith("another chapter"):
+        for chapter in (4, 3):
+            check.r.go(f"#{chapter}")
+            check.r.expect_chapter(chapter)
+    else:
+        names = ["English", "Polish"] if lang == "pl" else ["Polish", "English"]
+        for name in names:
+            check.r.button(name).click()
+            expect(check.r.button(name)).to_have_attribute("aria-pressed", "true")
+    assert check.r.shown_verses() == []
+
+
 # How it looks
+
+
+NUMBER = """cell => {
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) if (/^\\s*\\d+\\s*$/.test(walker.currentNode.data))
+    return getComputedStyle(walker.currentNode.parentElement).color;
+}"""
+
+
+@pytest.mark.parametrize("lang", ["pl", "en"])
+def test_the_numbers_have_the_colour_of_those_in_the_column(ask, lang):
+    check, own = ask("2:14:1", lang)
+    solve(check, own)
+    colors = {p["text"].strip(): p["color"] for p in seen(check)["pieces"]}
+    column = check.r.cell(lang, 1).evaluate(NUMBER)
+    assert column
+    assert [colors.get(n) for n in ("14", "15", "16")] == [column] * 3
 
 
 # Where the translation stands: its text, its short name, the lines above it, and its neighbours.
@@ -279,11 +402,9 @@ def test_only_the_main_verbs_are_red(ask):
     """In 16:17:9 the BSB has no word of its own for the main verb, ἐστιν."""
     check, own = ask("16:17:9", "en")
     solve(check, own)
-    # A number of a verse is no word of the translation and may have any colour.
     pieces = seen(check)["pieces"]
-    red = [piece["text"] for piece in pieces if piece["color"] == RED]
     assert pieces
-    assert [text for text in red if re.search("[A-Za-z]", text)] == []
+    assert [piece["text"] for piece in pieces if piece["color"] == RED] == []
     expect_said(seen(check), translations(chapter_file(16), "en")["16:17:9"])
 
 
@@ -294,5 +415,6 @@ def test_a_mistake_changes_nothing_about_the_translation(ask):
     said = translations(chapter_file(3), "pl")["3:18:7"]
     for it in (first, again):
         expect_said(it["end"]["translation"], said)
+        expect_line(it["end"]["text"], said)
     assert set(json.loads(check.stored())["items"]) == {"s:3:18:7"}
     assert {write[1] for write in check.r.writes()} == {KEY}

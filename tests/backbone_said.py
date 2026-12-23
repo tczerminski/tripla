@@ -11,6 +11,10 @@ from dataclasses import dataclass
 from reader import RED
 
 NAMES = {"pl": "UBG", "en": "BSB"}
+LINE = "In red: the main verbs. Further in: what hangs on another line."
+DIMMED = " Dimmed: the rest of the verse."
+# A part that ends a sentence, whatever closes after it.
+END = re.compile(r"[.?!:;][”’»\"')\]]*$")
 
 
 @dataclass
@@ -40,18 +44,26 @@ def by_hand(lang, *verses):
     return Said(lang, found)
 
 
+def _decides(parts, i):
+    """The number of the part that decides for part i: itself, if it has a counterpart, or else the
+    one that it goes with. None in a verse without any counterpart."""
+    if parts[i]["greek"]:
+        return i
+    following = [k for k in range(i + 1, len(parts)) if parts[k]["greek"]]
+    if i == 0 or following and END.search(parts[i - 1]["text"]):
+        return following[0] if following else None
+    return _decides(parts, i - 1)
+
+
 def _verse(translation, words, main):
     """The parts of a verse, for the numbers of the sentence's words and main verbs in it."""
     parts = translation["words"]
-    linked = [i for i, part in enumerate(parts) if part["greek"]]
     found = []
     for i, part in enumerate(parts):
-        # The part that decides: itself, or the nearest one before it with a counterpart, or,
-        # where there is none, the first one after it.
-        nearest = [k for k in linked if k <= i][-1:] or linked[:1]
+        decides = _decides(parts, i)
         if main & set(part["greek"]):
             letter = "r"
-        elif not nearest or words & set(parts[nearest[0]]["greek"]):
+        elif decides is None or words & set(parts[decides]["greek"]):
             letter = "."
         else:
             letter = "d"
@@ -107,15 +119,27 @@ def expect_said(seen, said):
     bare = text.removeprefix(name).removesuffix(name).strip()
     assert text.count(name) == 1 and name not in bare, f"{name} does not stand beside: {text}"
     # A number may stand close to its verse or apart from it.
-    pattern = r" ?".join(rf"{n} ?({re.escape(verse)})" for n, verse, _ in said.verses)
+    pattern = r" ?".join(rf"({n}) ?({re.escape(verse)})" for n, verse, _ in said.verses)
     found = re.fullmatch(pattern, bare)
     assert found, f"{bare!r} is not {[verse[:2] for verse in said.verses]}"
     start = text.index(bare)
     for i, (_, verse, paint) in enumerate(said.verses, 1):
-        a, b = (start + place for place in found.span(i))
+        a, b = (start + place for place in found.span(2 * i))
         shown = "".join(letter for _, letter, _ in flat[a:b])
         assert shown == paint, f"\n{verse}\n{shown}\n{paint}"
         assert {lang for _, _, lang in flat[a:b]} == {said.lang}
+    for i, (n, _, _) in enumerate(said.verses, 1):
+        a, b = (start + place for place in found.span(2 * i - 1))
+        # What is red is a main verb, and what is plain belongs to the sentence.
+        assert not {letter for _, letter, _ in flat[a:b]} & {"r", "."}, f"the number {n}"
+
+
+def expect_line(text, said):
+    """Whether the line below, in the text of the whole view, tells what the colours mean: of what
+    is dimmed only if something is."""
+    dimmed = any("d" in paint for _, _, paint in said.verses)
+    line = LINE + DIMMED * dimmed
+    assert re.search(re.escape(line) + r" ?(Next sentence|See the result|Go on)", text), text
 
 
 def given_away(text, said):
