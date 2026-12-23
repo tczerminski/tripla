@@ -1222,9 +1222,18 @@ function sync(c){
   if(h===S&&news.length)show(news);
   return true;
 }
+// Where the reader stopped the last time, as "6:44" (ADR 0014). start: that place when this page opened, as [chapter from 0, verse], or
+// nothing. It is read once: an address without a place stands for it as long as the page is open.
+const PLACE='tripla-place';
+let start;
+try{
+  const[,n,v]=localStorage.getItem(PLACE).match(/^([1-9]\d*):([1-9]\d*)$/);
+  // The first verse is the top of the page, with the header in sight.
+  if(J[n-1][v-1])start=[n-1,v>1&&v];
+}catch(e){}
 function load(c){
   sync(c);C=c;T=J[c];S=held[c];
-  lock=c?null:{v:0,g:['4','5']};demo=!c;last=null;hinted=new Set();
+  lock=c||start?null:{v:0,g:['4','5']};demo=!!lock;last=null;hinted=new Set();
 }
 // Saves every chapter with unsaved changes, not only the open one, so a storage that works again gets all that it missed.
 // What cannot be read is not written over: the record may hold text that this page has never seen.
@@ -1372,9 +1381,10 @@ $('all').onclick=()=>{const on=!whole();T.forEach((_,v)=>{S.open[v]=on;S.eyes.ad
 $('mean').onclick=()=>{mean=!mean;light(cur)};
 $('copy').onclick=async()=>{let m='Copied';try{await navigator.clipboard.writeText(S.mine.map((t,i)=>`${C+1}:${i+1} ${t}`).join('\n'))}catch(e){m='Could not copy'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy my translation',1800)};
 $('ch').innerHTML=J.map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');
-// The address names the place, so back, forward and a bookmark work: #6 is a chapter, #6:44 a verse. Anything else is chapter 1.
+// The address names the place, so back, forward and a bookmark work: #6 is a chapter, #6:44 a verse. Anything else is
+// where the reader stopped the last time, or chapter 1.
 function place(){
-  const[,n,v]=location.hash.match(/^#(\d+)(?::(.*))?$/)||[],c=J[n-1]?n-1:0;
+  const[,n,at]=location.hash.match(/^#(\d+)(?::(.*))?$/)||[],[c,v]=J[n-1]?[n-1,at]:start||[0];
   // A verse of the open chapter only scrolls: its open hints stay.
   if(c!==C){
     // An exercise is about the chapter that was open.
@@ -1388,7 +1398,22 @@ function place(){
   if(T[v-1])P.querySelectorAll('.k.gr:not(.h)')[v-1].scrollIntoView();else scrollTo(0,0);
 }
 const go=c=>{location.hash=c+1};
-addEventListener('hashchange',place);
+addEventListener('hashchange',()=>{opened=null;place();keepPlace()});
+// The verse at the top of the text: the last one that begins above the line where an address puts a verse, or just at it.
+function atTop(){
+  const line=parseFloat(getComputedStyle(P.querySelector('.k.gr:not(.h)')).scrollMarginTop)+1;
+  const above=[...P.querySelectorAll('.k.gr:not(.h)')].filter(k=>k.getBoundingClientRect().top<=line).length;
+  return`${C+1}:${above||1}`;
+}
+const keepPlace=()=>{try{localStorage.setItem(PLACE,atTop())}catch(e){}};
+// opened: nothing while the page is opening, then where it is scrolled to, and null once the reader has done something. Opening alone
+// keeps no place: its own scroll is reported too, and when the fonts arrive the text moves under the window, by a verse at times.
+let opened,stopped;
+['wheel','touchstart','pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{if(opened===undefined)opened=null},{passive:true}));
+addEventListener('scroll',()=>{
+  if(opened===undefined||scrollY===opened)return;
+  opened=null;clearTimeout(stopped);stopped=setTimeout(keepPlace,200);
+});
 // Another tab has saved the open chapter.
 addEventListener('storage',e=>{if(e.key===key(C))sync(C)});
 $('ch').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(C-1);$('next').onclick=()=>go(C+1);
@@ -2200,7 +2225,13 @@ badge();
 // As with "My work", for the browsers that do not move the focus to a clicked button.
 $('check').onclick=()=>{$('check').focus();home()};
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});
-document.fonts?.ready.then(()=>{document.querySelectorAll('textarea').forEach(grow);net()});
+Promise.resolve(document.fonts?.ready).then(()=>{
+  document.querySelectorAll('textarea').forEach(grow);net();
+  if(opened!==undefined)return;
+  // Back to the verse, which the fonts have moved. A page loaded again is left where the browser puts it.
+  if(performance.getEntriesByType('navigation')[0]?.type==='navigate')place();
+  opened=scrollY;
+});
 }
 </script>
 </body>

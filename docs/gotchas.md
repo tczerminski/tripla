@@ -57,7 +57,11 @@ Behaviour that is correct but surprising.
 - **On a phone, four or more words can push "Show meaning" below the edge of the bar.** The bar takes at most 46% of the height and scrolls inside, so that the text stays in sight.
 - **A report of a mouse that has not moved is ignored.** The bar can grow over the hint under the mouse, and the browser then says that the mouse has left the hint. After a scroll the report counts, because the text has moved. If the page moves in one single jump, the old word stays lit until the mouse moves: Chromium reports the mouse before the scroll.
 - **The bar keeps its height while the mouse is over it**, even if it has less to show. Otherwise the button would move away from the mouse and a hint could take its place.
-- **`#6:99` opens the top of chapter 6, and `#22` opens chapter 1.** An address never gives an error.
+- **`#6:99` opens the top of chapter 6, and `#22` opens the kept place, or chapter 1 without one.** An address never gives an error.
+- **Back to an address without a place leads to where the page was opened**, not to the place kept last.
+- **Opening a page keeps no place**, also with a verse in the address. The place is kept once the reader scrolls or changes the chapter.
+- **The word lit at the start of John 1 is not seen again** once a place is kept, also when it is 1:1.
+- **Until the fonts have arrived, a scroll without a key, wheel or touch is taken for the page's own**, and the page then goes back to its verse.
 
 - **"Take a word apart" accepts answers that are wrong in the verse**, if the form allows them: ἁμαρτίας as an accusative plural where it is a genitive singular. The next questions then follow that answer, and the end shows the parsing in the verse (ADR 0009).
 - **A right answer there can count as wrong**, if neither John nor the rules have that parsing of the form.

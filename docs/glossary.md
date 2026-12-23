@@ -38,6 +38,7 @@ Names as they appear in the data and the code.
 | **copy** | The work file saved before another file is opened. The page is sure of it only after the "Save as" window. |
 | **last copy** | The day on which the work was last saved to a file, shared or opened from one (`tripla-saved`). After 14 days without one the end of a review shows the **reminder**. |
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
+| **kept place** | The verse that was at the top of the text when the reader stopped, as `6:44` (`tripla-place`). The page opens there when the address names no place. |
 | **bar** | The strip at the bottom that describes the lit Greek words. Several stand in columns: three in a row, two up to 1120 px, one up to 680 px. |
 | **Check yourself** | The dialog with the exercises on the open chapter: "Match the pairs" and "Take a word apart" on its words (ADR 0009), "Find the backbone" on its sentences (ADR 0011). |
 | **Find the backbone** | The exercise that asks for the main verb of a sentence and what its linking words bring in (`backbone`). |
