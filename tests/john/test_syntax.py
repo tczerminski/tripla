@@ -65,6 +65,7 @@ LEXICON = {
     "ἔχῃ": ("V-PAS-3S", "ἔχω"),
     "ἕως": ("ADV", "ἕως"),
     "ζωήν": ("N-ASF", "ζωή"),
+    "ἡμεῖς": ("P-1NP", "ἐγώ"),
     "ἠγάπα": ("V-IAI-3S", "ἀγαπάω"),
     "ἠγάπησεν": ("V-AAI-3S", "ἀγαπάω"),
     "ἦλθεν": ("V-2AAI-3S", "ἔρχομαι"),
@@ -77,6 +78,7 @@ LEXICON = {
     "ἵνα": ("CONJ", "ἵνα"),
     "καὶ": ("CONJ", "καί"),
     "καίτοιγε": ("CONJ", "καίτοιγε"),
+    "κλέψῃ": ("V-AAS-3S", "κλέπτω"),
     "κρίνῃ": ("V-PAS-3S", "κρίνω"),
     "κρίσις": ("N-NSF", "κρίσις"),
     "λέγει": ("V-PAI-3S", "λέγω"),
@@ -376,11 +378,12 @@ CASES = {
             ]
         ],
     ),
-    # οὖν joins the whole sentence to what went before, so it goes with the main clause.
+    # οὖν joins the whole sentence to what went before, but it stays in the clause where it stands:
+    # a clause is shown as a line, and "οὖν εἶδεν." would be a line that cannot open like that.
     "a dependent clause before the main one": (
         "Ὅτε οὖν ἦλθεν, εἶδεν.",
         wg("Conj-CL", 2, wg("ADV-V", wg("sub-CL", 1, wg("V", "v:3"), role="adv"), "v:4")),
-        [[("1:1-1,1:3-3", 2, ">Ὅτε ἦλθεν,^"), ("1:2-2,1:4-4", None, "οὖν εἶδεν.*")]],
+        [[("1:1-3", 2, ">Ὅτε οὖν ἦλθεν,^"), ("1:4-4", None, "εἶδεν.*")]],
     ),
     "a dependent clause inside the main one": (
         "Ὁ Ἰησοῦς ὅτε ἦλθεν εἶδεν.",
@@ -598,13 +601,31 @@ CASES = {
             ]
         ],
     ),
-    "a link without a verb": (
+    # "Otherwise", "except", "as we": εἰ, ἐάν, ὡς and καθώς without a finite verb of their own open
+    # no clause, although the tree has one. To ask for a condition there would teach it wrongly.
+    "if not": (
         "Εἰ μή, ἦλθεν.",
         wg("ADV-V", wg("sub-CL", 1, wg("ADV", "adv:2"), role="adv"), "v:3"),
-        [[("1:1-2", 2, ">Εἰ μή,"), ("1:3-3", None, "ἦλθεν.*")]],
+        [[("1:1-3", None, "Εἰ μή, ἦλθεν.*")]],
+    ),
+    "as we": (
+        "Ἦλθεν καθὼς ἡμεῖς.",
+        wg("V-ADV", "v:1", wg("sub-CL", 2, wg("S", "s:3"), role="adv")),
+        [[("1:1-3", None, "Ἦλθεν* καθὼς ἡμεῖς.")]],
+    ),
+    # The verb belongs to ἵνα, not to εἰ, so only ἵνα opens a clause.
+    "except in order to": (
+        "Οὐκ ἔρχεται εἰ μὴ ἵνα κλέψῃ.",
+        wg(
+            "ADV-V-ADV",
+            "adv:1",
+            "v:2",
+            wg("sub-CL", 3, wg("ADV-ADV", "adv:4", wg("sub-CL", 5, wg("V", "v:6"), role="adv"))),
+        ),
+        [[("1:1-4", None, "Οὐκ ἔρχεται* εἰ μὴ"), ("1:5-6", 1, ">ἵνα κλέψῃ.^")]],
     ),
     # Nothing in the sentence for the clause to hang on, so it stands at the top itself. Its verb
-    # still carries no main clause, and the connective has no main clause to go with.
+    # still carries no main clause.
     "a dependent clause alone": (
         "Ἐὰν οὖν θέλητε;",
         wg("Conj-CL", 2, wg("sub-CL", 1, wg("V", "v:3"))),
@@ -672,10 +693,14 @@ def test_a_subordinating_conjunction_opens_a_dependent_clause(tmp_path, word):
 # The tree calls these subordinate as well, γάρ 39 times.
 @pytest.mark.parametrize("word", ["γὰρ", "οὖν", "δὲ", "καὶ", "ἀλλ’", "μέντοι", "καίτοιγε"])
 def test_a_coordinating_conjunction_never_does(tmp_path, word):
-    text = f"Ἦλθεν, {word} εἶδεν."
-    tree = wg("ClCl", "v:1", wg("sub-CL", "/conj:2", wg("V", "v:3"), role="adv"))
+    # γάρ, οὖν, δέ and μέντοι never stand first.
+    first = word in ("καὶ", "ἀλλ’", "καίτοιγε")
+    second = f"{word} εἶδεν.*" if first else f"εἶδεν* {word}."
+    text = f"Ἦλθεν, {second.replace('*', '')}"
+    conj, verb = (2, 3) if first else (3, 2)
+    tree = wg("ClCl", "v:1", wg("sub-CL", f"/conj:{conj}", wg("V", f"v:{verb}"), role="adv"))
     found = extract(tmp_path, book_xml(([((1, 1), 1, text)], tree)), nestle(((1, 1), text)))
-    assert found == expected([("1:1-1", None, "Ἦλθεν,*"), ("1:2-3", None, f"{word} εἶδεν.*")])
+    assert found == expected([("1:1-1", None, "Ἦλθεν,*"), ("1:2-3", None, second)])
 
 
 TWO_VERSES = [((1, 1), 1, "Ἦλθεν ὁ Ἰησοῦς,"), ((1, 2), 1, "ἵνα σωθῇ.")]
@@ -956,6 +981,12 @@ ALWAYS |= {"ἐπεί", "πρίν", "ὅπως", "κἄν"}
 # Read one by one. Before a noun or a number: "as of an only one", "about the tenth hour".
 NOT_LINKS = {(1, 14, 16), (1, 32, 10), (1, 39, 21), (4, 6, 21), (6, 10, 21), (6, 19, 3)}
 NOT_LINKS |= {(7, 10, 17), (11, 18, 7), (19, 14, 8), (19, 39, 17), (21, 8, 16)}
+# "Like the branch, and it withers": the verb after καί is not that of ὡς.
+NOT_LINKS |= {(15, 6, 9)}
+# No finite verb of its own: "except one", "otherwise", "as we". In 10:10 the verb is that of ἵνα.
+NOT_LINKS |= {(3, 13, 7), (6, 22, 17), (6, 46, 7), (10, 10, 5), (13, 10, 9), (14, 2, 10)}
+NOT_LINKS |= {(14, 6, 19), (14, 11, 13), (17, 11, 31), (17, 12, 22), (17, 21, 5), (17, 22, 12)}
+NOT_LINKS |= {(18, 23, 11), (19, 15, 22)}
 # "Up to": ἕως ἄνω, ἕως ἄρτι, ἕως πότε, ἕως τῶν ἐσχάτων.
 NOT_LINKS |= {(2, 7, 12), (2, 10, 21), (5, 17, 8), (8, 9, 16), (10, 24, 9), (16, 24, 1)}
 # "Whatever": ὃ ἐάν.
@@ -970,6 +1001,21 @@ def test_the_links_of_john_are_its_subordinating_conjunctions():
     assert {words[place][2] for place in IF} == {"ἄν"}
     links = {place for place, (_, _, lemma) in words.items() if lemma in ALWAYS} - NOT_LINKS | IF
     assert {place for place, row in committed().items() if row[3] == "link"} == links
+    # Such words stand in a clause that has a verb, not in a line of their own.
+    verbs = {row[:2] for row in committed().values() if row[3] in ("main", "verb")}
+    assert [place for place in sorted(NOT_LINKS) if committed()[place][:2] not in verbs] == []
+
+
+def test_a_postpositive_of_john_stays_in_the_clause_where_it_stands():
+    words, rows = gospel(), committed()
+    places = sorted(words)
+    apart = [
+        place
+        for before, place in zip(places, places[1:])
+        if words[place][2] in {"δέ", "γάρ", "οὖν", "μέν", "μέντοι", "τε"}
+        and rows[before][:2] != rows[place][:2]
+    ]
+    assert apart == []
 
 
 SAYING = {"λέγω", "ἀποκρίνομαι", "ἐρωτάω", "ἐπερωτάω", "κράζω", "κραυγάζω", "φημί"}
