@@ -10,10 +10,22 @@ Behaviour that is correct but surprising.
 - **Some words show another tag than the source.** `tools/john/build.py` corrects a lemma everywhere (`CORRECTED`) or one word in one verse (`CORRECTED_AT`); see ADR 0004.
 - **εὐθέως and εὐθύς are two lemmas** with one meaning. The source files both under εὐθέως; 13:30, 13:32 and 19:34 are corrected.
 - **Parsing comes from `func_morph`, not `form_morph`.** Only the former separates middle from passive by meaning.
+- **"He said to them" is a sentence of its own**, and the speech after it is another. After ὅτι the speech is a clause of "said" (ADR 0010).
+- **A sentence can be interrupted by another one**, when a speech stands inside the words that report it: 18:6 "When he said to them, 'I am he', they drew back". Its words are then not in one piece, and "Find the backbone" shows "…" in the gap. A clause can have such a gap too, where another clause stands inside it (9:31).
+- **A sentence may have no main verb.** The copula is left out (20:19 Εἰρήνη ὑμῖν), or the sentence is only a dependent clause (1:16, 6:62, 18:9). Such a clause has depth 0 and still a link.
+- **A sentence may have several main verbs**, joined by καί, or two in one clause: 4:16 Ὕπαγε φώνησον.
+- **"Look" and "come" are main verbs only where they stand alone.** In 4:29 Δεῦτε ἴδετε the main verb is ἴδετε, and δεῦτε gets the reason `pointer`; in 1:29 Ἴδε ὁ Ἀμνὸς τοῦ Θεοῦ there is no other verb in the clause.
+- **A full stop always ends a sentence**, also inside a bracket that goes on: 5:3 opens one that 5:4 closes.
+- **Words after ἀλλά without a verb go to the clause just before them**, and `syntax.py` does not look at their case. That is right everywhere in John (6:38), but not in Greek in general: in "he came, that she might be saved, but not Peter", with Peter in the nominative, the last words may go with "he came".
+- **εἰ μή is a link only where it has a verb.** In 3:13 it means "except", and there is nothing to ask about it.
+- **ὃ ἐάν and ὃς ἄν are "whatever" and "whoever"**, so their ἐάν and ἄν are not links. ἄν at the head of a clause is one, because it stands for ἐάν (20:23).
 
 ## Building
-- **`checked` is set in the hand-written files**, never in the JSON, which the next build overwrites.
+- **`checked` is set in the hand-written files**, never in the JSON, which the next build overwrites. The labels in `backbone/` have no such column, so for every link it is `false`.
 - **A chapter with hints but no links is refused.** With neither file it is skipped, and an older JSON of that chapter stays where it is.
+- **A chapter without labels gets no `sentences`.** With labels it needs one for every linking word: one that is missing stops the build.
+- **A linking word can come or go when the rules in `syntax.py` change**, and the build then refuses the labels of that chapter until they are set right.
+- **After a change of `syntax.py` run `extract.py`.** The tests read the committed `syntax.tsv`, because the trees are not in the repository. Without the run they check the old rows, and the change shows only in the small trees.
 - **Files must be named `NN.tsv`**, with two digits. `1.tsv` is refused, because ignoring it would lose its hints without a word.
 - **A correction of English links replaces the whole verse**, and its text joined together must equal the BSB exactly.
 - **Lists of words without a counterpart are not errors.** They are printed to be read.
@@ -50,6 +62,14 @@ Behaviour that is correct but surprising.
 - **φίλος, ἔρημος and some other adjectives never come up in "Take a word apart"**, because "noun" would be a good answer too. The list needs the dictionary form as the data writes it, so ἐπαυτοφώρῳ and not ἐπαυτόφωρος.
 - **ἀναστήσω can be a subjunctive though its verb ends in -μι**, because John has it as one (6:39). θήσω cannot.
 - **A common word can be missing from the first rounds of "Match the pairs"**, because its meaning shares a word with a commoner one. It comes later.
+
+- **"Find the backbone" does not ask about every sentence.** One without a main verb, or with nothing beside its main verbs, has nothing to find.
+- **Links after the third are not asked about**, though "at a glance" shows them all.
+- **A round can begin with a long sentence**, if the only short one closed the round before.
+- **A round can hold sentences that came up before.** The last few of a chapter are filled up to five, and the added ones then count for the next pass.
+- **The place of a sentence is the verse where it begins**, and its end can be verses away (13:2-4).
+- **A status that is there from the start is not read out by a screen reader.** So "✓ Correct", which opens a new view, is the description of whatever has the focus there.
+- **`#ex [role=status]` has a `min-height`, so in the flex column it may shrink below its text.** Where it sticks to the lower edge it needs `flex-shrink:0`, or the second line stands on the answers behind it.
 
 - **The bar needs `min-width:max-content` on its red words.** The page sets `min-width:0` for everything, and in a grid a long word would then lie over its own description.
 

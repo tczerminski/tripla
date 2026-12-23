@@ -6,12 +6,14 @@ Run: python3 tools/john/build.py
 import json
 import re
 import unicodedata
+from itertools import zip_longest
 from pathlib import Path
 
+import backbone
 from align import links, unmatched
 from parsing import describe, governed_case
 
-# Hand-written files (links-pl, hints, meanings, topics) are only ever read. Corrections
+# Hand-written files (links-pl, hints, backbone, meanings, topics) are only ever read. Corrections
 # and the teacher's marks are made there, so that rebuilding the JSON cannot lose them.
 
 # Upstream lemmas that would mislead: lemma to (lemma, code or None to keep the code).
@@ -56,6 +58,7 @@ POSTPOSITIVES = {"δέ", "γάρ", "οὖν"}
 CLOSING = tuple(",.·;)(—")
 KINDS = {"notice", "watch-out"}
 CHECKED = {"0": False, "1": True}
+ROLES = {"main", "verb", "relative", "pointer", "link", ""}
 
 
 class DataError(ValueError):
@@ -211,6 +214,79 @@ def _hint(cells, topics, words, place):
     }
 
 
+def _labels(rows, opened, chapter):
+    """The hand-written kinds of link, as (verse, word number) to kinds and note.
+
+    `opened` holds the words that open a dependent clause. Each needs its label.
+    """
+    labels = {}
+    for verse, in_verse in rows.items():
+        for place, (word, written, note) in in_verse:
+            link = next((link for link in opened if (verse, word) == (link[0], str(link[1]))), None)
+            if link is None or link in labels:
+                raise DataError(f"{place}: word {word!r} opens no clause or has two labels")
+            kinds = written.split("/")
+            if len(set(kinds)) != len(kinds) or not backbone.KINDS.issuperset(kinds):
+                raise DataError(f"{place}: wrong kinds of link: {written!r}")
+            # Where scholars differ, the reader has to be told what the choice is about.
+            if note != note.strip() or (len(kinds) > 1 and not note):
+                raise DataError(f"{place}: no note for {written!r}, or spaces around it: {note!r}")
+            labels[link] = {"kinds": kinds, "note": note}
+    if missing := [f"{verse}, word {n}" for verse, n in opened if (verse, n) not in labels]:
+        raise DataError(f"John {chapter}:{missing[0]}: no label for the link")
+    return labels
+
+
+def _check_syntax(rows, codes, chapter):
+    """Refuses rows that do not fit the text or each other: the sentences would be wrong."""
+
+    def refuse(verse, reason):
+        raise DataError(f"John {chapter}:{verse}: syntax.tsv {reason}")
+
+    for row, word in zip_longest(rows, codes):
+        if row is None or row[:2] != word:
+            refuse((word or row)[0], "has other words than the Greek text")
+    parents = {(sentence, clause): parent for *_, sentence, clause, parent, _ in rows}
+    linked = [(sentence, parent, n) for *_, sentence, n, parent, role in rows if role == "link"]
+    for verse, _, sentence, clause, parent, role in rows:
+        if role not in ROLES:
+            refuse(verse, f"has an unknown role {role!r}")
+        # A clause without a link of its own goes on under one that stands before it.
+        if role == "verb" and not any(
+            (sentence, parent) == (s, p) and n <= clause for s, p, n in linked
+        ):
+            refuse(verse, "has a dependent verb without a link")
+        seen = {clause}
+        while parent is not None:
+            if parent in seen or (sentence, parent) not in parents:
+                refuse(verse, f"has a clause that hangs on {parent}, itself or no clause")
+            seen.add(parent)
+            parent = parents[sentence, parent]
+
+
+def _sentences(folder, chapter, greek):
+    path = folder / "backbone" / f"{chapter:02}.tsv"
+    # A chapter has all its sentences or none. Without labels it stays as it was.
+    if not path.exists():
+        return {}
+    rows = []
+    for row in _table(folder / "sources" / "syntax.tsv"):
+        if row[0] == str(chapter):
+            *numbers, parent, role = row[1:]
+            rows.append((*map(int, numbers), int(parent) if parent else None, role))
+    codes = {
+        (verse, n): code
+        for verse, words in greek.items()
+        for n, (_, _, code) in enumerate(words, 1)
+    }
+    _check_syntax(rows, codes, chapter)
+    labels = _by_verse(path, "verse\tword\tkinds\tnote", chapter, greek)
+    opened = [(verse, n) for verse, n, *_, role in rows if role == "link"]
+    return {
+        "sentences": backbone.sentences(chapter, rows, codes, _labels(labels, opened, chapter))
+    }
+
+
 def build(root, chapter):
     """The chapter in the shape of its JSON file."""
     folder = Path(root) / "data" / "john"
@@ -247,7 +323,7 @@ def build(root, chapter):
                 ],
             }
         )
-    return {"chapter": chapter, "verses": verses}
+    return {"chapter": chapter, "verses": verses} | _sentences(folder, chapter, greek)
 
 
 def _report(root, data):
@@ -277,13 +353,14 @@ def _chapters(folder):
     rows = _table(folder / "sources" / "nestle1904.tsv")
     known = {f"{int(row[0].removeprefix('John ').split(':')[0]):02}.tsv" for row in rows}
     names = {}
-    for kind in ("links-pl", "hints"):
+    for kind in ("links-pl", "hints", "backbone"):
         # Hidden files are left by the system and by editors, not written by a person.
         names[kind] = {p.name for p in (folder / kind).glob("*") if not p.name.startswith(".")}
         if unknown := names[kind] - known:
             raise DataError(f"{kind}: not named after a chapter, as 01.tsv: {sorted(unknown)}")
-    if alone := names["hints"] - names["links-pl"]:
-        raise DataError(f"hints: no links-pl file for {sorted(alone)}")
+    for kind in ("hints", "backbone"):
+        if alone := names[kind] - names["links-pl"]:
+            raise DataError(f"{kind}: no links-pl file for {sorted(alone)}")
     return sorted(int(name.removesuffix(".tsv")) for name in names["links-pl"])
 
 

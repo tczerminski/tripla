@@ -14,7 +14,7 @@ from extract import main
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = Path("data") / "john" / "sources"
-NAMES = ["nestle1904.tsv", "sblgnt.tsv", "bsb.tsv", "bsb-links.json", "ubg.tsv"]
+NAMES = ["nestle1904.tsv", "sblgnt.tsv", "bsb.tsv", "bsb-links.json", "ubg.tsv", "syntax.tsv"]
 
 NESTLE_HEADER = "BCV\ttext\tfunc_morph\tform_morph\tstrongs\tlemma\tnormalized"
 SBLGNT_HEADER = "id\taltId\ttext\tstrongs\tgloss\tgloss2\tlemma\tpos\tmorph"
@@ -98,6 +98,17 @@ UPSTREAM = {
             "",
         ]
     ),
+    # Two sentences without a verb, one word each. The trees keep the letter with oxia too.
+    "04-john.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<book lang="el" id="JHN">'
+    + "".join(
+        f'<sentence><p>{text}</p><wg class="cl"><w ref="JHN {place}!1" after=" " class="{kind}"'
+        f' lemma="{lemma}" morph="{code}" unicode="{text}">{text.strip(",")}</w></wg></sentence>'
+        for place, text, kind, lemma, code in [
+            ("1:1", "Ἐν", "prep", "ἐν", "PREP"),
+            ("21:25", f"Λ{OXIA}γος,", "noun", f"λ{OXIA}γος", "N-NSM"),
+        ]
+    )
+    + "</book>\n",
 }
 
 EXTRACTS = {
@@ -121,6 +132,11 @@ EXTRACTS = {
         ["chapter", "verse", "text"],
         ["1", "1", "Na początku było Słowo, a Słowo było u Boga."],
         ["21", "25", "Jest też wiele innych rzeczy."],
+    ],
+    "syntax.tsv": [
+        ["chapter", "verse", "word", "sentence", "clause", "parent", "role"],
+        ["1", "1", "1", "1", "1", "", ""],
+        ["21", "25", "1", "2", "1", "", ""],
     ],
 }
 
@@ -162,7 +178,7 @@ def test_main_replaces_old_extracts(tmp_path):
     assert_small_extracts(tmp_path)
 
 
-@pytest.mark.parametrize("fails_at", range(1, 6))
+@pytest.mark.parametrize("fails_at", range(1, 7))
 def test_failed_download_leaves_the_old_extracts(tmp_path, fails_at):
     folder = tmp_path / SOURCES
     folder.mkdir(parents=True)
@@ -211,7 +227,7 @@ def fetched_urls(tmp_path):
 def test_every_download_is_pinned_and_the_pins_are_documented(tmp_path):
     readme = (ROOT / SOURCES / "README.md").read_text(encoding="utf-8")
     urls = fetched_urls(tmp_path)
-    assert len(urls) == 5
+    assert len(urls) == 6
     for url in urls:
         commit = re.search(r"/([0-9a-f]{40})/", url)
         assert commit, url

@@ -10,7 +10,8 @@ The name is Greek τριπλᾶ, "threefold". It follows Origen's Hexapla, which
 - **Try it yourself first.** The published translation starts hidden, and the eye icon uncovers it one verse at a time. Word meanings are hidden too, every time the page opens.
 - **Ask for a hint.** Many verses have one or more under your own translation: what to notice, and what to watch out for. A hint lights the Greek words it is about and never translates them.
 - **Your translation stays with you.** It is saved only in your browser, and the bar warns you if the browser cannot save it. "Copy my translation" copies the text of the open chapter.
-- **Check yourself.** Two exercises on the words of the open chapter. "Match the pairs" sets six Greek words beside eight meanings. "Take a word apart" asks about a form in its verse, one question at a time: part of speech, case, tense and so on. Many Greek forms can be more than one thing, so every answer that the form allows is right, and the page says what else it can be; a rare further parsing can still count as wrong. Nothing is stored.
+- **Check yourself.** Two exercises on the words of the open chapter, and one on its sentences. "Match the pairs" sets six Greek words beside eight meanings. "Take a word apart" asks about a form in its verse, one question at a time: part of speech, case, tense and so on. Many Greek forms can be more than one thing, so every answer that the form allows is right, and the page says what else it can be; a rare further parsing can still count as wrong. Nothing is stored.
+- **Find the backbone.** A third exercise in "Check yourself", on whole sentences. First find the main verb, then say what each linking word brings in: a purpose, a result, a reason and so on. A wrong answer gets its own reason, and the sentence comes back later in the round. Where scholars read a link in more than one way, each of these answers is right. At the end the clauses stand under one another, each with what it does.
 - **Keep a copy, or send it.** "My work" saves the translation of all chapters to a file, and shares that file where the browser can. Chrome and Edge on a computer ask where to save it; other browsers put it among your downloads. Opening a file replaces your whole translation, so the page first offers to save the one you have. Published translations stay covered: the file does not say which verses you have opened.
 - **Go to any place.** Choose a chapter at the top, or write it in the address: `index.html#6` opens chapter 6 and `index.html#6:44` scrolls to a verse.
 
@@ -29,11 +30,13 @@ python3 tools/build_data.py
 
 The first script lists the words that have no counterpart in a translation. Those lines are expected.
 
-The JSON and the data inside `index.html` are generated. Corrections go into the tables beside it: `links-pl/`, `links-en/corrections.tsv`, `hints/`, `meanings.tsv` and `topics.txt`. See the [glossary](docs/glossary.md), the [gotchas](docs/gotchas.md) and the [decisions](docs/adr).
+The data also holds the sentences of each chapter: which verb is the main one, which clauses hang on it, and what each linking word (ὅτι, ἵνα, εἰ and others) says, such as purpose or reason. "Find the backbone" asks about them.
+
+The JSON and the data inside `index.html` are generated. Corrections go into the tables beside it: `links-pl/`, `links-en/corrections.tsv`, `hints/`, `backbone/`, `meanings.tsv` and `topics.txt`. See the [glossary](docs/glossary.md), the [gotchas](docs/gotchas.md) and the [decisions](docs/adr).
 
 ## Accuracy
 
-The links between the Greek and the Polish text, the word meanings and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links, on the page and in `data/john/`, and of the rules in "Check yourself" that say what else a form can be. Corrections are welcome.
+The links between the Greek and the Polish text, the word meanings and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links, on the page and in `data/john/`, and of the rules in "Check yourself" that say what else a form can be. The kinds of link between clauses (purpose, reason and so on) are made by Claude too: several Claude models read each place independently, and their answers were compared with the words that the translators of the BSB and the UBG chose. In 61 of 619 places more than one kind is right, and the data gives them all. No teacher has checked the kinds, nor the rules that divide the text into sentences and clauses. Corrections are welcome.
 
 ## Sources and licences
 
@@ -46,5 +49,6 @@ The code is under the [MIT licence](LICENSE). It does not cover the Bible texts 
 | [Berean Standard Bible](https://berean.bible/) | English translation | public domain |
 | [Bible Word Alignments](https://github.com/Clear-Bible/Alignments), © 2022 Clear Bible, Inc. | links between the Greek and the English text, adjacent words merged; links corrected in some verses, on the page and in `data/john/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | SBL Greek New Testament, © 2010 Society of Biblical Literature and Logos Bible Software, from the same repository | matching the alignment's word numbers to the Nestle 1904 text | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [MACULA Greek](https://github.com/Clear-Bible/macula-greek), © 2022-2024 [Biblica, Inc](https://biblica.com) | syntax trees of the Nestle 1904 text, from which the sentences and clauses are made by rules of this project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-The alignment data asks to be credited as: MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/.
+The alignment data and the syntax trees ask to be credited as: MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/.

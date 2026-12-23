@@ -6,8 +6,11 @@ import unicodedata
 import pytest
 from playwright.sync_api import expect
 
+from backbone_player import GREEN
 from exercises import APART, Check, once_per_chapter, seeded
 from grammar import QUESTIONS, Gospel, bare, forms_to_ask, letters, parsing, words_to_match
+from reader import RED
+from test_find_the_backbone import STAND, expect_one_line, expect_still
 
 CHAPTERS = range(1, 22)
 CASE = "Which case?"
@@ -313,7 +316,8 @@ def test_a_wrong_answer_is_struck_out_and_another_try_follows(reader):
         check.option(wrong).click()
         expect(check.option(wrong)).to_be_disabled()
         assert style(check.option(wrong), "textDecorationLine") == "line-through"
-        expect(check.status).to_have_text("Not this one. Try again.")
+        expect(check.status).to_have_text("✗ Incorrect. Try again.")
+        assert check.ink("✗|Incorrect") == [RED]
         # On the question, or on an answer that is still open.
         assert check.r.in_focus() in ("What is it?", "Noun", "Adjective")
     expect(check.option("adjective")).to_be_enabled()
@@ -325,11 +329,32 @@ def test_a_wrong_answer_is_struck_out_and_another_try_follows(reader):
         expect(check.option(answer)).to_be_enabled()
 
 
+def test_the_focus_goes_to_the_next_open_answer(reader):
+    check = at(reader, 8, "ἁμαρτίας")
+    # Noun, verb, adjective, pronoun: a noun is right.
+    for wrong, following in [("verb", "adjective"), ("adjective", "pronoun"), ("pronoun", "noun")]:
+        check.option(wrong).click()
+        expect(check.option(wrong)).to_be_disabled()
+        expect(check.option(following)).to_be_focused()
+
+
+def test_the_answers_stay_and_the_sign_stands_on_its_line(reader):
+    check = at(reader, 8, "ἁμαρτίας")
+    before = check.dialog.evaluate(STAND)
+    check.option("verb").click()
+    expect_one_line(check, "✗ Incorrect.", "Try again.")
+    expect_still(before, check.dialog.evaluate(STAND))
+    check.option("noun").click()
+    check.option("accusative").click()
+    expect_one_line(check, "✓ Correct.", "This form can also be genitive.")
+
+
 def test_the_next_questions_follow_the_answer_chosen(reader):
     check = at(reader, 8, "ἁμαρτίας")
     check.option("noun").click()
     check.option("accusative").click()
-    expect(check.dialog).to_contain_text("Right. This form can also be genitive.")
+    expect(check.dialog).to_contain_text("✓ Correct. This form can also be genitive.")
+    assert check.ink("✓|Correct") == [GREEN]
     # Right in this verse, and wrong after "accusative". It need not be among the options.
     if "singular, feminine" in check.options():
         check.option("singular, feminine").click()
@@ -365,7 +390,7 @@ def test_what_else_the_form_can_be_is_read_out(reader, form, ways, note):
         assert "This form can also be" not in check.read_out()
         # Several options may be right, but only four are offered.
         check.option(answer).click()
-    assert f"Right. This form can also be {note}." in check.read_out()
+    assert f"✓ Correct. This form can also be {note}." in check.read_out()
     assert check.r.in_focus()
 
 

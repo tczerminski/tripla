@@ -15,11 +15,13 @@ A working mockup in a single file, `index.html`, with the whole Gospel of John: 
 - Pointing at a word highlights its counterpart and draws a thread to it.
 - The author's own translation is plain text: its words are not linked to the Greek (ADR 0008). The links of the UBG and the BSB stay.
 - The whole translation is hidden by default; the eye icon shows and hides each verse. Word meanings are turned on separately and are hidden again every time the page opens. Hints are closed until asked for, verse by verse, and light only Greek words. The app must not help before the author's own attempt.
-- "Check yourself" holds two exercises on the words of the open chapter. Every answer that a form allows is right, not only the one of the verse; a rare further parsing can still count as wrong. Nothing of them is stored (ADR 0009).
+- "Check yourself" holds two exercises on the words of the open chapter and one on its sentences. Every answer that a form allows is right, not only the one of the verse; a rare further parsing can still count as wrong. Nothing of them is stored (ADR 0009).
+- "Find the backbone" asks for the main verb of a sentence, then for the kind of up to three links. Answers come before explanations, a wrong answer gets its own reason, a wrong sentence comes back once after two others, and every kind in the data is right. No points, streaks or badges (ADR 0011).
+- "✓ Correct" is green and "✗ Incorrect" red, always with the sign. The exercises do not say who prepared them; the footer and the README do.
 
 ## The whole Gospel
 The Gospel of John is in `data/john/` as data, one JSON file per chapter. No teacher has checked it yet.
-- `python3 tools/john/build.py` writes the JSON; `python3 tools/build_data.py` then writes it into `index.html`. Never edit the JSON or `sources/` by hand; correct `links-pl/`, `links-en/corrections.tsv`, `hints/`, `meanings.tsv` and `topics.txt`.
+- `python3 tools/john/build.py` writes the JSON; `python3 tools/build_data.py` then writes it into `index.html`. Never edit the JSON or `sources/` by hand; correct `links-pl/`, `links-en/corrections.tsv`, `hints/`, `backbone/`, `meanings.tsv` and `topics.txt`.
 - A hint points at a difficulty and never translates the verse. Where grammar touches doctrine it asks and does not decide. `checked` is set only after a teacher's review.
 - Content is judged by measured language-model judges, not by the tests. Decisions are in `docs/adr/`, terms in `docs/glossary.md`, surprises in `docs/gotchas.md`.
 - Tests: `uv run --no-project --with pytest --with pytest-cov --with hypothesis --with playwright==1.62.0 pytest`, with 100% branch coverage of `tools/`. `tests/page/` drives the real page in Chromium.
@@ -33,6 +35,7 @@ The `*-jan1*` files are the data of the first page, John 1:1-18. Only the tests 
 | ubg-jan1.txt | Uwspółcześniona Biblia Gdańska, (c) 2018 Fundacja Wrota Nadziei; file from github.com/scrollmapper/bible_databases | CC BY-ND 4.0: don't change words or punctuation, keep the notice |
 | bsb-jan1.tsv | Berean Standard Bible | public domain |
 | bsb-powiazania-jan1.json, sblgnt-jan1.tsv | github.com/Clear-Bible/Alignments | CC BY 4.0, credit as the README does (MACULA formula, SBLGNT copyright) |
+| john/sources/syntax.tsv | made from the syntax trees of github.com/Clear-Bible/macula-greek | CC BY 4.0, credit as above |
 | ubg-powiazania-jan1.txt | made by Claude, not checked by the teacher | - |
 | john/sources/ | the same sources for the whole Gospel, see its README | as above |
 | john/ (the rest) | generated, or made by Claude and not checked by a teacher | texts and links inside keep the licences above |
@@ -43,7 +46,12 @@ Possible routes: the publisher's permission, API.Bible (NIV, non-commercial), or
 ## Data model
 In the page Greek is the axis. `J[chapter][verse]` (both from 0) has `gr`: `[word, "lemma|form|meaning"]`, plus `pl` and `en`: `"words=numbers/..."`,
 where the numbers point to the verse's Greek words (from 1) and an empty value means no counterpart; BSB has no 5:4, so its `en` is `null`. `h` holds the hints: `[kind, numbers, text]`.
-Don't edit `const J` by hand: it is generated from `data/john/`. `T` is the open chapter.
+Don't edit `const J` or `const Z` by hand: they are generated from `data/john/`. `T` is the open chapter.
+`Z[chapter]` holds the sentences, each `[first word, main verbs, clauses, verbs]`. A word is one number, verse * 100 + its number in the verse; with the chapter, the first word gives the `id`.
+A clause is `[depth, runs]`, and under a linking word `[depth, runs, link, kinds]` or `[depth, runs, link, kinds, note]`. `runs` holds the first and last word of each unbroken run; `kinds` is a text of digits: 0 purpose, 1 result, 2 reason, 3 content, 4 condition, 5 time, 6 comparison.
+A verb is `[word, why]`: 0 relative, 1 participle, 2 infinitive, 3 pointer, and from 101 on the linking word that opens its clause. `checked` is not in the page.
+In the chapter's JSON `sentences` follows `verses`, made with the labels of `data/john/backbone/NN.tsv` (ADR 0010). The page has them as `Z`. A word is `[verse, number]`. A sentence has `id` (the place of its first word), `main` (its main verbs), `clauses` (`words`, `depth`, and under a linking word of its own `link`, `kinds`, `note`, `checked`) and `verbs` (every other verb form and `why` it is not a main verb). `why` is `link`, `relative`, `participle`, `infinitive` or `pointer` (ἰδού, ἴδε, δεῦτε, δεῦρο beside another main verb). Keep the ids stable: a reader's record will point at them.
+Its structure comes from `sources/syntax.tsv`, which `tools/john/syntax.py` makes by rules and corrections by place. A full stop always ends a sentence. The build refuses a `syntax.tsv` that does not fit the Greek text. The kinds are written for each place by Claude models and not checked by a teacher. In 61 of 619 places more than one kind is right.
 User state: localStorage, one record per chapter, `tripla-john-N` (N from 1 to 21), and `tripla-lang` for the language (ADR 0006). Keep `tripla-john-N` compatible, because it holds the author's translation. The page does not touch `prolog-jana-v1`, the key of the first page.
 In a record `open` lists the opened verses (from 0). In the page `S` is the state of the open chapter, and `S.open[v]` is true or false. A change marks its verse in `S.text` or `S.eyes`, then calls `save()`, which is `store()` and `notice()`.
 `mine[v]` is the verse's text. Records and files of older pages also have `links`: they are ignored, and the next save of the chapter drops them.

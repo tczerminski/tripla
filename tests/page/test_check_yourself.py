@@ -6,6 +6,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from backbone_player import BACKBONE
 from exercises import APART, ENTRY, PAIRS, SEE, Check, seeded
 from grammar import forms_to_ask, letters, next_round, words_to_match
 from pages import build_page
@@ -13,6 +14,7 @@ from test_layout import copy_of_the_page
 from test_saved import expect_notice, faulty, set_fault
 
 EXERCISES = [None, PAIRS, APART]
+ALL = [*EXERCISES, BACKBONE]
 
 
 def check_at(reader, address="#6", **options):
@@ -49,13 +51,13 @@ def test_the_dialog_fills_the_window_and_nothing_leaves_it(reader, john, width):
     assert apart["faults"] == [fault for w in apart["words"] for fault in w["faults"]] == []
 
 
-@pytest.mark.parametrize("exercise", EXERCISES)
+@pytest.mark.parametrize("exercise", ALL)
 def test_the_dialog_has_the_name_of_its_heading(reader, exercise):
     check = check_at(reader).open(exercise)
     expect(check.dialog).to_have_accessible_name(exercise or ENTRY)
 
 
-@pytest.mark.parametrize("exercise", EXERCISES)
+@pytest.mark.parametrize("exercise", ALL)
 def test_the_page_behind_cannot_be_reached(reader, exercise):
     check = check_at(reader).open(exercise)
     inside = """() => {
@@ -67,7 +69,7 @@ def test_the_page_behind_cannot_be_reached(reader, exercise):
         assert check.page.evaluate(inside)
 
 
-@pytest.mark.parametrize("exercise", EXERCISES)
+@pytest.mark.parametrize("exercise", ALL)
 def test_closing_gives_the_focus_back_to_the_button(reader, exercise):
     check = check_at(reader).open(exercise)
     check.page.keyboard.press("Escape")
@@ -92,7 +94,7 @@ def test_all_exercises_leads_back_to_the_choices(reader, exercise):
     expect(check.heading(other)).to_be_visible()
 
 
-@pytest.mark.parametrize("exercise", EXERCISES)
+@pytest.mark.parametrize("exercise", ALL)
 def test_a_change_of_chapter_closes_the_dialog(reader, john, exercise):
     check = check_at(reader)
     check.r.go("#17")
@@ -221,7 +223,7 @@ def test_the_exercises_store_nothing_and_change_nothing(reader, john):
     r.my_work().expect_dialog("My work", "2 chapters, 2 verses")
 
 
-@pytest.mark.parametrize("exercise", EXERCISES)
+@pytest.mark.parametrize("exercise", ALL)
 def test_what_another_tab_saves_meanwhile_is_there_afterwards(reader, exercise):
     check = check_at(reader)
     other = check.r.tab().open("#6")
