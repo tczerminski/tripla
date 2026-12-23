@@ -76,6 +76,7 @@ Behaviour that is correct but surprising.
 - **A form that went wrong in one chapter can come up in the review from another**, because forms with the same letters are one item, under the place where it was entered first.
 - **A right answer in a review may change nothing**, neither the item nor the count of the day: another tab has answered it already. The end of the review still counts it as right.
 - **"These come back tomorrow" is true even after a right repeat.** The repeat in the same review is only practice.
+- **A review that ends after midnight still says "These come back tomorrow"**, though what went wrong before midnight is due already. The choices and the header count by the new day.
 - **The record of the reviews can hold ids that are never shown**, of a word or place that this version of the data does not have. They are kept on purpose.
 - **The exercises must not read `C` or `T`.** In a review the item can be from another chapter than the open one, and only `E` names it.
 - **Damaged JSON in `tripla-review` is written over by the next mistake**, but a storage that cannot be read is not: there the record may be sound.

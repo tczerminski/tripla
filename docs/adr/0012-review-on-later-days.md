@@ -91,6 +91,6 @@ How a review asks about a chapter that is not the open one: by opening that chap
 - An item that is known can enter again with its next mistake, from the start.
 - After a long break the oldest items come first, ten a day, and the others wait. The page says how many.
 - A correction of the data can move the place of a form or a sentence. Its item is then passed over, or points at another word.
-- With a word in the record, opening the page takes about 17 ms longer on a laptop (96 instead of 79 ms, medians of 30), because all the words of the Gospel are gone through once. Without a record it takes no longer than before.
+- Opening the page takes 1 to 4 ms longer on a laptop, by the size of the record (81 to 86 ms, medians of 30). The places of all words are listed by their dictionary form alone; whether an exercise asks a word is looked up only for those in the record. Without a record nothing is listed.
 - The review adds about 12 kB (0.6%) to `index.html`.
 - In the header the gaps between the buttons are smaller from 1341 to 1499 px while there is a number, so that they stay in one row beside the title.

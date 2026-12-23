@@ -27,8 +27,9 @@ h1 select:hover{border-color:var(--red)}
 nav{grid-column:2;display:flex;align-items:center;gap:6px}
 .do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 22px}
 header button{border:0;background:none;min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
-/* How many items the review of today has. inline-block, so that the line under the button's name does not run through the number. */
-.due{display:inline-block;min-width:21px;margin-inline-start:5px;padding:0 5px;border-radius:11px;background:var(--red);color:#fbf4e3;font-size:14px;line-height:21px;text-align:center}
+/* How many items the review of today has. inline-block, so that the line under the button's name does not run through the number.
+   A press goes to the button itself: the number can be drawn anew between press and release, and the click would be lost with it. */
+.due{display:inline-block;min-width:21px;margin-inline-start:5px;padding:0 5px;border-radius:11px;background:var(--red);color:#fbf4e3;font-size:14px;line-height:21px;text-align:center;pointer-events:none}
 .only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 header button:hover{text-decoration-color:var(--red)}
 header nav button{min-width:44px;font:30px/1 Cardo,serif;text-decoration:none;color:var(--soft)}
@@ -2036,22 +2037,24 @@ function sameForm(items,id){
   const like=i=>{const w=formOf(i);return w&&letters(w.t)},form=like(id);
   return form&&Object.keys(items).find(i=>like(i)===form)||id;
 }
-// Where each word stands whose meaning is asked, as [chapter, verse, number] from 0. Made when the first word of a record needs it.
+// Where each dictionary form stands, as [chapter, verse, number] from 0. Made when the first word of a record needs it, by the form
+// alone: lesson() for every word of the Gospel would be felt when the page opens, so it is asked only about the words looked up.
 let places;
 function placesOf(l){
   if(!places){
     places=new Map();
-    J.forEach((ch,c)=>ch.forEach((verse,v)=>verse.gr.forEach((g,n)=>{
-      const w=lesson(g);if(!w)return;
-      if(!places.has(w.l))places.set(w.l,[]);
-      places.get(w.l).push([c,v,n]);
+    J.forEach((ch,c)=>ch.forEach((verse,v)=>verse.gr.forEach(([,d],n)=>{
+      const l=d.slice(0,d.indexOf('|'));
+      if(!places.has(l))places.set(l,[]);
+      places.get(l).push([c,v,n]);
     })));
   }
-  return places.get(l);
+  return places.get(l)||[];
 }
+const isTaught=([c,v,n])=>lesson(J[c][v].gr[n]);
 // Whether the data holds an item and its exercise would ask it. Any other is passed over but stays in the record: a later version of
 // the data may hold it again.
-const isKnown=id=>id.startsWith('w:')?!!placesOf(id.slice(2)):id.startsWith('f:')?!!formOf(id)
+const isKnown=id=>id.startsWith('w:')?placesOf(id.slice(2)).some(isTaught):id.startsWith('f:')?!!formOf(id)
   :!!Z[id.split(':')[1]-1]?.some(z=>isAsked(z)&&id==='s:'+idOf(id.split(':')[1]-1,z));
 // What there is to do: day and n, the day and how many were answered on it; all: the items as [id, day]; due: the ids for today, the
 // oldest first; portion: those that are taken now.
@@ -2088,7 +2091,7 @@ function today(){
 function bring(id){
   if(id[0]==='w'){
     // Each time in another verse, so that the word is not known by its surroundings.
-    const[c,v,n]=mix(placesOf(id.slice(2)))[0],g=J[c][v].gr[n];
+    const[c,v,n]=mix(placesOf(id.slice(2)).filter(isTaught))[0],g=J[c][v].gr[n];
     E=c;return{...lesson(g),t:entry(g).t,v,n};
   }
   E=id.split(':')[1]-1;
