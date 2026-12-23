@@ -195,11 +195,14 @@ FIRST, SECOND, THIRD = "1st person singular", "2nd person singular", "3rd person
 STRAIGHT = ("nominative", "accusative")  # the two cases that a neuter does not tell apart
 # Adjectives in -ος with one form for masculine and feminine, most of them compounds.
 TWO_ENDINGS = set(
-    """αἰώνιος πολύτιμος ἀποσυνάγωγος ἀναμάρτητος ἄπιστος ἄραφος ἐπάρατος ἐπίγειος ἐπουράνιος
-    λιθόστρωτος τετράμηνος""".split()
+    """αἰώνιος πολύτιμος ἀποσυνάγωγος ἀναμάρτητος ἄπιστος ἄραφος ἐπάρατος ἐπίγειος ἐπουράνιος""".split()
 )
-# Adjectives that dictionaries list as nouns too, so that "What is it?" has no one answer.
-ALSO_NOUNS = set("φίλος ἀνθρωποκτόνος διάβολος ἁμαρτωλός ἔρημος ὄψιος πρεσβύτερος".split())
+# Never taken apart: adjectives that dictionaries list as nouns too, so that "What is it?" has no
+# one answer, and those whose endings were not settled at the time, as with πλήρης.
+LEFT_OUT = set(
+    """φίλος ἀνθρωποκτόνος διάβολος ἁμαρτωλός ἔρημος ὄψιος πρεσβύτερος συγγενής τετράμηνος
+    λιθόστρωτος ὀρφανός ἐπαυτοφώρῳ πλήρης""".split()
+)
 
 
 def by_rules(form, lemma, p):
@@ -318,10 +321,11 @@ def by_rules(form, lemma, p):
     # 15 Present, imperfect, perfect, pluperfect: middle = passive.
     if p.tense not in ("", "future", "aorist") and p.voice in ("middle", "passive"):
         yield p._replace(voice="middle" if p.voice == "passive" else "passive")
-    # Νίψαι: "wash yourself", or "to wash". Only a verb with one syllable before the ending has
+    # Νίψαι: "wash yourself", or "to wash"; ἆραι in the same way. Only a verb with one syllable before the ending has
     # the same accent in both; ποιῆσαι is not ποίησαι.
-    if end == "νιψαι" and p.mood == "imperative":
+    if end in ("νιψαι", "αραι"):
         yield Parsing("verb", "infinitive", "aorist", "active")
+        yield Parsing("verb", "imperative", "aorist", "middle", SECOND)
 
 
 class Gospel:
@@ -353,7 +357,7 @@ def forms_to_ask(verses):
     places = {}
     for v, verse in enumerate(verses):
         for n, w in enumerate(verse["greek"]):
-            asked = not is_name(w["lemma"]) and w["lemma"] not in ALSO_NOUNS
+            asked = not is_name(w["lemma"]) and w["lemma"] not in LEFT_OUT
             if parsing(w["form"]) and asked:
                 places.setdefault(letters(w["text"]), []).append((v, n))
     return places

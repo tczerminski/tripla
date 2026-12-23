@@ -423,11 +423,13 @@ def test_an_accent_makes_another_word_only_where_it_tells_words_apart(
         assert sum(came.count(form) for form in forms) == 1
 
 
-ALSO_NOUNS = ["φίλος", "ἀνθρωποκτόνος", "διάβολος", "ἁμαρτωλός", "ἔρημος", "ὄψιος", "πρεσβύτερος"]
+# Nouns in some dictionaries, or adjectives whose endings cannot be told for sure.
+LEFT_OUT = """φίλος ἀνθρωποκτόνος διάβολος ἁμαρτωλός ἔρημος ὄψιος πρεσβύτερος συγγενής τετράμηνος
+λιθόστρωτος ὀρφανός ἐπαυτοφώρῳ πλήρης""".split()
 
 
-@pytest.mark.parametrize("lemma", ALSO_NOUNS)
-def test_a_word_that_can_be_called_a_noun_is_matched_but_not_taken_apart(john, played, lemma):
+@pytest.mark.parametrize("lemma", LEFT_OUT)
+def test_a_word_without_one_sure_answer_is_matched_but_not_taken_apart(john, played, lemma):
     met = 0
     for chapter, verses in john.items():
         forms = {letters(w["text"]) for v in verses for w in v["greek"] if w["lemma"] == lemma}

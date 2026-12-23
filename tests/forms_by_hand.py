@@ -30,6 +30,7 @@ Adjectives with one form for masculine and feminine
   ἐπουράνια: adj nom/acc pl n | not nom sg f
 Other adjectives in -ος
   ἀληθινός: adj nom sg m | not nom sg f
+  ἕτοιμος: adj nom sg m | not nom sg f
   μακάριοι: adj nom pl m | not nom pl f
   καλόν: adj acc sg mn, nom sg n | not acc sg f, nom sg m
   δεξιόν: adj acc sg mn, nom sg n | not acc sg f
@@ -137,6 +138,7 @@ Future, or aorist
   θήσω: ind fut act 1sg | not subj aor act 1sg
 Aorist and perfect
   νίψαι: imp aor mid 2sg, inf aor act | not inf aor mid, inf aor pass, ind aor mid 2sg
+  ἆραι: imp aor mid 2sg, inf aor act | not inf aor mid, inf aor pass, ind aor mid 2sg
   ποιῆσαι: inf aor act | not imp aor mid 2sg
   ἦλθον: ind aor act 1sg/3pl | not ind impf act 1sg/3pl
   ἦλθεν: ind aor act 3sg | not ind impf act 3sg
