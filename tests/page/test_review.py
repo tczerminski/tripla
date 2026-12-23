@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from backbone_player import BACKBONE
 from exercises import APART, ENTRY, PAIRS, SEE, seeded
-from grammar import bare, clash, next_round, shown_meaning, words_to_match
+from grammar import QUESTIONS, bare, clash, next_round, shown_meaning, words_to_match
 from review import GAPS, NOTHING, REVIEW, TODAY, after, content, held, of
 
 GO_ON = "Go on"
@@ -385,14 +385,18 @@ def test_a_form_is_asked_as_in_take_a_word_apart(review, lesson):
 
 
 def test_another_reading_of_a_form_is_right_in_a_review_too(review, lesson):
-    """A form that can be an indicative or an imperative is taken for what it is not here."""
-    form = next(
-        i for i, w in lesson.forms.items() if w["text"] == "πιστεύετε" and "imperative" in w["form"]
-    )
+    """A form is taken for what it can be, though not here: the last question is answered so."""
+
+    # With four answers or fewer all of them are offered. Of more, chance leaves some out.
+    def another(item):
+        (question, last), *_ = reversed(lesson.answers(item)["path"].items())
+        others = [a for a in last["allowed"] if a and a != last["right"]]
+        return others if len(QUESTIONS[question]) <= 4 else []
+
+    form = next(i for i in lesson.forms if another(i))
+    *others, _ = [a["right"] for a in lesson.answers(form)["path"].values()]
     check = review(due([form], step=1)).start()
-    check.option("verb").click()
-    check.option("indicative").click()
-    for answer in ("present", "active", "2nd person plural"):
+    for answer in (*others, another(form)[0]):
         check.option(answer).click()
     expect(check.dialog).to_contain_text("fits the form too")
     assert check.content() == ({form: [2, after(7)]}, 1)
