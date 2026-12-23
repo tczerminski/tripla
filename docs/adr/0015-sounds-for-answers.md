@@ -45,6 +45,7 @@ What to set: one switch; or also the loudness and the set.
 
 - Nothing is made until the first sound is due, so a reader without sounds pays only for the lines in the page, about 2 kB.
 - If a browser cannot play, the switch still says "on", and nothing tells the reader why it is silent.
+- If a browser holds the sounds back for a while, only the last one asked for is played when it lets go, and none if the sound was turned off by then. The answers before it stay silent.
 - Two open tabs can differ: each keeps its own choice until it is loaded again.
 - A new exercise has to call `ring()` where it judges an answer. `strike()` does it for a wrong one.
 - The sounds were chosen by ear, not by a measurement of learning.

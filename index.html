@@ -1656,14 +1656,17 @@ const tell=html=>{X.querySelector('[role=status]').innerHTML=html};
 // [ratio, share, seconds to fade].
 const SOUND='tripla-sound',WOOD=[[1,1,.28],[3.93,.28,.07],[9.2,.08,.03]],
   RIGHT=[[0,523.25,.2,.002,WOOD],[.09,783.99,.18,.002,WOOD]],WRONG=[[0,220,.17,.003,[[1,1,.2],[2.4,.12,.05]]]];
-let loud=false,ear;
+let loud=false,ear,asked=0;
 try{loud=localStorage.getItem(SOUND)==='on'}catch(e){}
 // The context is made for the first sound, so that a reader without sounds never has one. A browser may suspend it at any time.
 // Whatever fails here leaves the page silent and no more: all that a sound says is also seen.
 async function ring(notes){
   if(!loud)return;
+  const nr=++asked;
   try{
     ear||=new AudioContext();await ear.resume();
+    // The browser may have held it back for several answers, which would now sound all at once: only the last one is still of use.
+    if(nr!==asked||!loud)return;
     for(const[at,pitch,level,attack,partials]of notes)for(const[ratio,share,fade]of partials){
       const o=ear.createOscillator(),g=ear.createGain(),t=ear.currentTime+.01+at,end=t+attack+fade;
       o.frequency.value=pitch*ratio;
@@ -1675,6 +1678,7 @@ async function ring(notes){
 }
 const soundIs=()=>`Sound: ${loud?'on':'off'}`;
 // Only the words of the switch change: a new view would scroll to the top. Turned on, it lets the reader hear what was chosen.
+// Some browsers, Safari among them, do not move the focus to a clicked button.
 function switchSound(b){
   loud=!loud;b.textContent=soundIs();b.focus();ring(RIGHT);
   try{if(loud)localStorage.setItem(SOUND,'on');else localStorage.removeItem(SOUND)}catch(e){}
