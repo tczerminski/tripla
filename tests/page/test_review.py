@@ -1,13 +1,14 @@
 """The daily review as its reader meets it: what the choices offer, the questions, the end, and
 the way out. What the record keeps is in test_review_record.py."""
 
+import json
 import re
 
 import pytest
 from playwright.sync_api import expect
 
 from backbone_player import BACKBONE
-from exercises import APART, ENTRY, PAIRS, SEE, seeded
+from exercises import APART, ENTRY, KEY, PAIRS, SEE, seeded
 from grammar import QUESTIONS, bare, clash, next_round, shown_meaning, words_to_match
 from review import GAPS, NOTHING, REVIEW, TODAY, after, content, held, of
 
@@ -586,6 +587,36 @@ def test_a_place_at_the_end_leads_to_its_verse_in_any_chapter(review, item, addr
 
 
 # Leaving midway
+
+
+@pytest.mark.parametrize("left", ["later", "nothing"])
+@pytest.mark.parametrize("way", [REVIEW, "go over them now", "Go on with 2 more"])
+def test_a_review_that_another_tab_has_just_finished(review, lesson, way, left):
+    # The page does not hear of it, as when both happen at the same moment.
+    deaf = "addEventListener('storage', event => event.stopImmediatePropagation(), true);"
+    items = lesson.some(12 if way.startswith("Go on") else 2)
+    done = 10 if way.startswith("go over") else 0
+    check = review(due(items), [after(0), done], script=deaf + seeded(1)).open()
+    if way.startswith("Go on"):
+        check.begin()
+        check.play()
+    offered = check.dialog.get_by_role("button", name=re.compile(f"^{way}"))
+    expect(offered).to_be_visible()
+    new = {i: [1, after(3)] for i in items} if left == "later" else {}
+    record = json.dumps({"items": new, "today": [after(0), 12]})
+    other = check.r.tab().open("#1")
+    other.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [KEY, record])
+    offered.click()
+    expect(check.heading(ENTRY)).to_be_visible()
+    expect(check.dialog).not_to_contain_text("0 of 0")
+    assert check.section() == lesson.section(record, check.day)
+    assert check.stored() == record
+    # The header follows as soon as the page is seen again.
+    check.look_again()
+    assert check.disc() == ENTRY
+    assert check.page.evaluate("() => {" + SEE + "return faults(); }") == []
+    check.choice(PAIRS).click()
+    expect(check.heading(PAIRS)).to_be_visible()
 
 
 @pytest.mark.parametrize("way", ["Escape", "All exercises", "another chapter"])
