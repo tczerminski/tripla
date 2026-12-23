@@ -356,11 +356,11 @@ def test_the_address_of_a_verse_scrolls_to_it(reader, width):
     assert_in_sight(r, 30)
 
 
-@pytest.mark.parametrize(
-    "address",
-    ["#", "#abc", "#0", "#22", "#-3", "#6.5", "#1e9", "#NaN", "#6abc", "#6/44", "#:5", "#%"]
-    + ["#0:1", "#22:1", "#__proto__", "#constructor", "#<b>6</b>"],
-)
+NOWHERE = ["#", "#abc", "#0", "#22", "#-3", "#6.5", "#1e9", "#NaN", "#6abc", "#6/44", "#:5", "#%"]
+NOWHERE += ["#0:1", "#22:1", "#__proto__", "#constructor", "#<b>6</b>"]
+
+
+@pytest.mark.parametrize("address", NOWHERE)
 def test_an_address_of_no_chapter_opens_the_first(reader, address):
     r = reader().open(address)
     r.expect_chapter(1, 51)

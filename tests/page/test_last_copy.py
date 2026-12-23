@@ -11,7 +11,7 @@ from exercises import ENTRY, PAIRS, SEE, seeded
 from reader import SAVED
 from review import REVIEW, TODAY, after
 from test_files import FAILED, HERE, OTHER, SHARE, cannot_store, close, refused
-from test_review_files import MINE, answer, expect_said, items
+from test_review_files import DENIED, MINE, answer, expect_said, items
 from test_save_window import CHOSEN, STAGES, change_plan, files, held_at, let_go, window
 from test_saved import faulty, set_fault
 
@@ -200,14 +200,28 @@ def test_the_two_weeks_are_days_of_the_calendar(review):
         assert (f"{REMINDER}20 March 2027." in log["end"]["text"]) == reminded
 
 
-def test_a_clock_set_back_does_not_bring_the_reminder(review):
-    check = review(WORD, beside={SAVED: after(0)})
-    check.set_time(TODAY - timedelta(3))
-    check.r.seed(
-        {"tripla-review": {"items": {"w:φῶς": [0, after(-3)]}, "today": []}, SAVED: after(0)}
-    ).open("#6")
-    log = check.start().play()
-    assert "Last saved" not in log["end"]["text"]
+@pytest.mark.parametrize("ahead", [1, 13, 14, 4000])
+def test_a_copy_of_a_day_to_come_does_not_silence_the_reminder(review, ahead):
+    # A clock was wrong, then or now, so nobody knows how old the copy is. Taken for a new one, it
+    # would keep the reminder away until that day.
+    check = review(WORD, beside={SAVED: after(ahead)}).start()
+    end = check.play()["end"]
+    assert f"{REMINDER}{said(TODAY + timedelta(ahead))}." in end["text"]
+    # A copy made now ends it.
+    with check.page.expect_download():
+        check.button(SAVE).click()
+    expect(check.dialog).not_to_contain_text("Last saved")
+    assert check.r.note(SAVED) == after(0)
+
+
+def test_the_button_leaves_reviews_out_of_reach_out_of_the_file(review):
+    check = at_the_end(review, script=DENIED.replace("NOW", "false") + window() + seeded(1))
+    check.page.evaluate("window.denied = true")
+    check.button(SAVE).click()
+    expect(check.dialog).to_contain_text(f"Saved: {CHOSEN}.")
+    [(_, text)] = files(check.r)
+    assert "review" not in json.loads(text)
+    assert list(json.loads(text)["chapters"]) == ["1", "6", "10"]
 
 
 def test_the_reminder_is_nowhere_but_at_the_end_of_a_review(review, lesson):

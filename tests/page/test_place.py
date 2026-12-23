@@ -7,7 +7,7 @@ from exercises import KEY
 from pages import PAGE
 from reader import PLACE
 from review import after
-from test_chapters import assert_in_sight
+from test_chapters import NOWHERE, assert_in_sight
 from test_files import close
 from test_saved import expect_notice, faulty, key, set_fault
 
@@ -159,6 +159,22 @@ def test_a_place_in_the_address_wins(reader, address, chapter, verse):
     else:
         assert r.scrolled() == 0
     assert r.lit() == []
+
+
+@pytest.mark.parametrize("address", NOWHERE)
+def test_an_address_of_no_chapter_is_no_place(reader, address):
+    r = reader().seed({PLACE: "6:44"}).open(address)
+    r.expect_chapter(6)
+    if address != "#":
+        # With nothing after it, the browser itself goes to the top of the page once it has loaded.
+        assert_in_sight(r, 44)
+    assert r.lit() == []
+    # Also later, when another place has been kept: it leads to where the page opened.
+    r.go("#3:16")
+    r.expect_chapter(3)
+    expect_place(r, "3:16")
+    r.go(address)
+    r.expect_chapter(6)
 
 
 UNSOUND = ["", "x", "6", "6:", ":44", "0:1", "22:1", "6:0", "6:72", "1:52", "99:99", "6:44x"]

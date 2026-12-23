@@ -42,6 +42,7 @@ BEFORE_REVIEWS = "c76070a"
 # Two sets of reviews to put in place of one another. One item is in both.
 MINE = {"w:φῶς": [0, after(0)], FORM: [2, after(5)], "s:3:16:1": [3, after(-40)]}
 THEIRS = {"w:φῶς": [3, after(20)], "w:ζωή": [1, after(-1)]}
+MISSING = "Your reviews could not be read and are not in the file."
 MINE_SAID, THEIRS_SAID = "1 word, 1 form and 1 sentence", "2 words"
 
 
@@ -469,6 +470,57 @@ def test_reviews_out_of_reach_are_not_taken_for_none(review):
     r.my_work().choose_file(BOTH)
     title = r.dialog.get_by_role("heading")
     expect(title).to_have_text(re.compile(f"^(The file could not be opened|{re.escape(QUESTION)})"))
+    assert r.storage() == before
+
+
+# The first is kept from the page all the time, the second only after the page has read it.
+@pytest.mark.parametrize("read", [False, True], ids=["never read", "read before"])
+def test_reviews_out_of_reach_are_said_to_be_missing_from_the_file(review, read):
+    # Written as empty they would say "no reviews", and opening the file would wipe those there.
+    share = SHARE.replace("ACCEPTS", "true").replace("OUTCOME", "")
+    script = DENIED.replace("NOW", "false" if read else "true") + share + seeded(1)
+    r = review(MINE, beside=HERE, script=script).r
+    before = r.storage()
+    r.page.evaluate("window.denied = true")
+    r.my_work()
+    expect_said(r, MISSING)
+    expect(r.dialog).not_to_contain_text("Your reviews: nothing yet")
+    _, text = r.save_file()
+    expect_said(r, MISSING)
+    r.in_dialog("Share").click()
+    r.page.wait_for_function("shared.length")
+    for made in (text, r.page.evaluate("shared[0][2]")):
+        file = json.loads(made)
+        assert "review" not in file
+        assert list(file["chapters"]) == ["1", "6", "10"]
+    close(r)
+    # As soon as they can be read, they are in the file.
+    r.page.evaluate("window.denied = false")
+    r.my_work()
+    expect(r.dialog).not_to_contain_text("could not be read")
+    expect_said(r, f"Your reviews: {MINE_SAID}.")
+    _, whole = r.save_file()
+    assert json.loads(whole)["review"] == {"items": MINE}
+    assert r.storage() == before
+    # Where there are other reviews, the first file leaves them, and there is nothing to ask.
+    other = review(THEIRS).r
+    record = other.storage()[KEY]
+    other.my_work().choose_file(text)
+    other.expect_dialog("Opened", "3 chapters, 5 verses")
+    assert other.storage()[KEY] == record
+
+
+def test_reviews_missing_from_the_copy_are_asked_about_when_they_can_be_read(review):
+    r = review(MINE, beside=HERE, script=DENIED.replace("NOW", "true") + seeded(1)).r
+    before = r.storage()
+    r.my_work().choose_file(BOTH)
+    r.expect_dialog(QUESTION)
+    _, text = r.save_file("Save and open")
+    assert "review" not in json.loads(text)
+    r.expect_dialog("Is the file saved?")
+    r.page.evaluate("window.denied = false")
+    r.in_dialog("It is there, open the other file").click()
+    r.expect_dialog(QUESTION, MINE_SAID)
     assert r.storage() == before
 
 
