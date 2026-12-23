@@ -25,7 +25,7 @@ COORDINATING |= {"κἀγώ", "κἀκεῖνος", "κἀκεῖ"}
 POSTPOSITIVES = {"δέ", "γάρ", "οὖν", "μέν", "μέντοι"}
 SAYING = {"λέγω", "ἀποκρίνομαι", "ἐρωτάω", "ἐπερωτάω", "κράζω", "κραυγάζω", "φημί"}
 CLOSING = tuple(",.·;)—")
-PHRASES = {"np", "pp", "adjp", "advp", "nump"}
+PHRASES = {"np", "pp"}
 
 # Where the trees mislead in one place only: (chapter, verse, word number) to the word. The
 # word is named so that a text whose words have shifted is refused, not quietly corrected in
@@ -45,13 +45,16 @@ MAIN = {
     # ὑμεῖς λέγετε answers "if he called them gods".
     (10, 36, 11): "λέγετε",
     (13, 23, 1): "ἦν",
-    # A second question after the first, and not what the first one asks.
+    # Here and at 14:5: a question after the first one, and not a part of it.
+    (9, 19, 18): "βλέπει",
     (14, 5, 10): "οἴδαμεν",
     (14, 16, 8): "δώσει",
     (16, 15, 7): "ἐστιν",
     # The verb of ἵνα, after ἣν ἠγάπησάς με.
     (17, 26, 17): "ᾖ",
-    # As at 14:5.
+    # They could read it because the place was near, not because of the languages.
+    (19, 20, 21): "ἦν",
+    # As at 9:19.
     (20, 15, 8): "ζητεῖς",
     # The tree supplies "this is" and takes the verb for a relative clause.
     (21, 14, 4): "ἐφανερώθη",
@@ -76,12 +79,22 @@ INNER = {
 }
 # Scripture quoted after "that it might be fulfilled", with a noun first: its capital alone
 # does not tell it from a name.
-SPEECHES = {(19, 36, 8): "Ὀστοῦν"}
+SPEECHES = {
+    (19, 36, 8): "Ὀστοῦν",
+    # What he said instead, after "not that he does not die, but".
+    (21, 23, 25): "Ἐὰν",
+}
 # "What is this that he says to us, 'A little while ...', and 'Because I go to the Father'?"
 # The tree joins the second quotation to the first; it goes with the question. The value here
 # is the place of the verb that the clause hangs on.
-HANGS_ON = {(16, 17, 27): (16, 17, 10)}
-CORRECTED = NOT_LINKS | MAIN | INNER | SPEECHES | {(16, 17, 27): "Ὅτι", (16, 17, 10): "ἐστιν"}
+HANGS_ON = {
+    (16, 17, 27): (16, 17, 10),
+    # "He was a thief and took what was put in": both are the reason why he said it.
+    (12, 6, 21): (12, 6, 1),
+}
+CORRECTED = NOT_LINKS | MAIN | INNER | SPEECHES
+CORRECTED |= {(16, 17, 27): "Ὅτι", (16, 17, 10): "ἐστιν"}
+CORRECTED |= {(12, 6, 21): "ἐβάσταζεν", (12, 6, 1): "εἶπεν"}
 
 
 @dataclass
@@ -240,7 +253,7 @@ class _Book:
             kind == "vp"
             or group.get("rule") == "sub-CL"
             or group.get("type") == "group"
-            or any(self._word(w).place in MAIN for w in group if w in self.first)
+            or self._verb(group) in MAIN
         ):
             return False
         return kind in PHRASES or ("role" in group.keys() and not self._goes_on(group))
@@ -258,6 +271,16 @@ class _Book:
             and not self._is_speech(group)
         )
 
+    def _verb(self, group):
+        """The place of the finite verb that stands highest in a group."""
+        level = [group]
+        while level:
+            for child in level:
+                if child.tag == "w" and self._word(child).finite:
+                    return self._word(child).place
+            level = [child for one in level for child in self._children(one)]
+        return None
+
     def _is_clause(self, child):
         """Whether a word or a group can be a clause beside another one."""
         if child.tag == "w":
@@ -265,9 +288,23 @@ class _Book:
         if self._stands_for_a_noun(child) or self._is_dependent(child):
             return False
         # A subject and a predicate are enough: the copula may be left out (Πνεῦμα ὁ Θεός).
-        copula_left_out = {"S", "P"} <= set(child.get("rule", "").split("-"))
-        children = self._children(child)
-        return copula_left_out or any(map(self._is_clause, children))
+        parts = set(child.get("rule", "").split("-"))
+        copula_left_out = {"S", "P"} <= parts and "VC" not in parts
+        return (
+            copula_left_out
+            or self._ends_with_a_stop(child)
+            or any(map(self._is_clause, self._children(child)))
+        )
+
+    def _ends_with_a_stop(self, group):
+        """Whether a question mark or a colon ends the clause itself: Τί οὖν;
+
+        Such a clause needs no verb. One that ends inside it does not count.
+        """
+        last = self._children(group)[-1]
+        word = self.words[max(self.first[w] for w in last.iter("w"))]
+        own = last.tag == "w" or last.get("class") in PHRASES
+        return own and group.get("class") == "cl" and word.text.endswith((";", "·"))
 
     def _is_speech(self, child):
         """Whether direct speech begins here. The edition marks it with a capital letter only."""
@@ -288,10 +325,24 @@ class _Book:
             )
         return self.after_saying[i] and (word.capital or role in ("o", "o2", "aux"))
 
-    def _host(self, link, clause):
-        """The clause that this linking word hangs its own on."""
-        place = HANGS_ON.get(self._word(link).place)
-        return self.clause.get(self.index.get(place), clause)
+    def _subject_before(self, link, others):
+        """The subject, if it stands before the linking word: ἡ γυνὴ ὅταν τίκτῃ λύπην ἔχει.
+
+        The tree has it in the dependent clause, but it is the subject of the main verb too. A
+        relative word is not: ἅτινα ἐὰν γράφηται.
+        """
+        return [
+            part
+            for other in others
+            for part in other
+            if part.get("role") == "s"
+            and self.first[part] < self.first[link]
+            and not self._word(part).code.startswith("R-")
+        ]
+
+    def _host(self, place, clause):
+        """The clause that the one with this word hangs on, if not on the usual one."""
+        return self.clause.get(self.index.get(HANGS_ON.get(place)), clause)
 
     def _is_main_as_object(self, child, others):
         """Whether the tree calls the main clause the object of what follows it.
@@ -341,10 +392,20 @@ class _Book:
                     self._split([*speech, *rest], Clause(), False)
                     return clause
                 self._split(speech, Clause(), False)
+                # What follows is a remark of the narrator, not of the one who reports the
+                # speech: οὐ γὰρ συνχρῶνται, or that Scripture was fulfilled.
+                self._split(rest, Clause(), False)
+                return clause
             elif self._is_link(child, children):
-                dependent = self._host(child, clause).dependent(self._word(child))
-                self._give([*waiting, child], dependent, inner)
+                dependent = self._host(self._word(child).place, clause).dependent(self._word(child))
+                if all(map(self._joins, waiting)):
+                    self._give(waiting, dependent, inner)
+                else:
+                    # ὃν ὑμεῖς λέγετε, ὅτι ...
+                    self._give(waiting, clause, inner)
+                self._give([child], dependent, inner)
                 self._split(rest, dependent, False)
+                self._give(self._subject_before(child, rest), clause, inner)
                 return clause
             elif self._is_dependent(child):
                 # In "and that he came" the connective goes with "that".
@@ -382,6 +443,10 @@ class _Book:
                 waiting.append(child)
             else:
                 self._give([child], self._nearest(child, clause, full), inner)
+        if waiting and self._word(waiting[0]).lemma == "ἀλλά":
+            # "To do not my will but the will of him who sent me": no clause of its own, but a
+            # part of the one before it.
+            clause = self.clause[self.first[waiting[0]] - 1]
         for child in waiting:
             self._give([child], self._nearest(child, clause, full), inner)
         return clause
@@ -399,16 +464,16 @@ class _Book:
     def _next(self, clause, child):
         """The clause beside this one: under the same link, or a main clause after γάρ."""
         near = [self._word(w).lemma for w in [child, *self._children(child)] if w.tag == "w"]
-        main = "γάρ" in near or any(self._word(w).place in MAIN for w in child.iter("w"))
-        return Clause(None if main else clause.parent, None, clause.sentence)
+        verb = self._verb(child)
+        parent = None if "γάρ" in near or verb in MAIN else clause.parent
+        return Clause(self._host(verb, parent), None, clause.sentence)
 
     def _give(self, children, clause, inner, full=False):
         last = clause
         for child in children:
             if child.tag == "w":
                 self.clause[self.first[child]] = clause
-                place = self._word(child).place
-                if (inner or place in INNER) and place not in MAIN:
+                if inner or self._word(child).place in INNER:
                     self.inner.add(self.first[child])
             else:
                 deeper = inner or self._stands_for_a_noun(child)
@@ -452,17 +517,11 @@ def syntax(trees, nestle):
     clause = reader.clause
     _tidy(words, clause, reader.inner)
 
-    sentences, numbers, linked = {}, {}, set()
+    sentences, numbers = {}, {}
     for i in range(len(words)):
         inside = sentences.setdefault(clause[i].sentence, {})
         numbers.setdefault(clause[i], inside.setdefault(clause[i], len(inside) + 1))
     order = {sentence: n for n, sentence in enumerate(sentences, 1)}
-    for one in numbers:
-        if one.link:
-            linked.add(one.parent)
-        elif one.parent not in linked:
-            # It would go on under a link that is not in this sentence.
-            one.parent = None
 
     lines = [HEADER]
     for i, word in enumerate(words):

@@ -12,8 +12,9 @@ Behaviour that is correct but surprising.
 - **Parsing comes from `func_morph`, not `form_morph`.** Only the former separates middle from passive by meaning.
 - **"He said to them" is a sentence of its own**, and the speech after it is another. After ὅτι the speech is a clause of "said" (ADR 0010).
 - **A sentence can be interrupted by another one**, when a speech stands inside the words that report it: 18:6 "When he said to them, 'I am he', they drew back". Its words are then not in one piece.
-- **A sentence may have no main verb.** The copula is left out (20:19 Εἰρήνη ὑμῖν), or the sentence is only a dependent clause (1:16, 6:62). Such a clause has depth 0 and still a link.
+- **A sentence may have no main verb.** The copula is left out (20:19 Εἰρήνη ὑμῖν), or the sentence is only a dependent clause (1:16, 6:62, 18:9). Such a clause has depth 0 and still a link.
 - **A sentence may have several main verbs**, joined by καί, or two in one clause: 4:29 Δεῦτε ἴδετε.
+- **Words after ἀλλά without a verb go to the clause just before them**, and `syntax.py` does not look at their case. That is right everywhere in John (6:38), but not in Greek in general: in "he came, that she might be saved, but not Peter", with Peter in the nominative, the last words may go with "he came".
 - **εἰ μή is a link only where it has a verb.** In 3:13 it means "except", and there is nothing to ask about it.
 - **ὃ ἐάν and ὃς ἄν are "whatever" and "whoever"**, so their ἐάν and ἄν are not links. ἄν at the head of a clause is one, because it stands for ἐάν (20:23).
 

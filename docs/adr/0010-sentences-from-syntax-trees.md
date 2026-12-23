@@ -24,14 +24,16 @@ What a link means: taken from a rule for each word, from the trees, or written b
 **The trees, for structure only.** `tools/john/syntax.py` reads them and decides itself what a sentence and a clause are. Forms and lemmas still come from the Nestle 1904 file, so that a word is not described in two ways. The rules differ from the trees on purpose:
 
 - A clause is dependent when a subordinating word opens it: ὅτι, ἵνα, ὥστε, ἐάν, εἰ, ὅτε and the like. The trees also call clauses with γάρ subordinate, but γάρ joins two main clauses.
-- Clauses joined by καί or ἀλλά under one link hang on the same clause. In 3:16 "but have eternal life" is under the ἵνα of "that he may not perish".
+- Clauses joined by καί or ἀλλά under one link hang on the same clause. In 3:16 "but have eternal life" is under the ἵνα of "that he may not perish". Words after ἀλλά without a verb go on with the clause before them: "not my will but the will of him who sent me" (6:38).
 - Relative clauses, participles and infinitives stay inside the clause they belong to. Each as a clause of its own would cut a sentence into pieces too small to read.
 - A postpositive (δέ, γάρ, οὖν, μέν) goes with the clause in which it stands. "Ὅτε οὖν ἦλθεν," is one clause.
+- A subject that stands before the linking word belongs to the main clause, though the trees put it in the dependent one: in 16:21 ἡ γυνὴ goes with λύπην ἔχει. Other words before the link, such as δι' ἐμοῦ in 10:9, stay in the dependent clause, whose verb they go with.
+- A question mark or a colon ends a clause even where no verb is written: Τί οὖν; is one (1:21).
 - εἰ, ἐάν, ὡς, καθώς and ἕως without a finite verb of their own open no clause: εἰ μὴ ἕν is "except one", and asking for a condition there would teach something wrong.
 
 **Sentences, not verses.** Verse numbers were added long after the text and often cut a sentence: 13:2-4 is one. A sentence belongs to the chapter of its first word, and a word is named by verse and number, because the sentence may run over verses.
 
-**Direct speech is set apart.** The trees make a speech the object of "said". Then "Jesus answered" would carry nearly every sentence, and the sentence that is worth reading would be a dependent clause. So the words that report a speech are one sentence and the speech is another. After ὅτι the speech stays a dependent clause, because the Greek has made it one.
+**Direct speech is set apart.** The trees make a speech the object of "said". Then "Jesus answered" would carry nearly every sentence, and the sentence that is worth reading would be a dependent clause. So the words that report a speech are one sentence and the speech is another. After ὅτι the speech stays a dependent clause, because the Greek has made it one. What the narrator adds after a speech is a sentence of its own too: "for Jews have no dealings with Samaritans" (4:9), or "that the word might be fulfilled" (18:9). Joined to "he said" across the speech, it would be read as part of a sentence that ended before the speech began.
 
 **What the trees have wrong in one place only is corrected by place**, as with the tags (ADR 0004). A correction names its word, and the extract is refused if another word stands there.
 
@@ -41,7 +43,7 @@ What a link means: taken from a rule for each word, from the trees, or written b
 
 ## Consequences
 
-- John has 1,439 sentences and 619 links. Many sentences are short ("he says to him"), which the page has to take into account.
+- John has 1,444 sentences and 619 links. Many sentences are short ("he says to him"), which the page has to take into account.
 - The 11 MB file of trees is not committed. `sources/syntax.tsv` holds one row for each word, and anyone can make it again with `extract.py`.
 - If a rule or a correction moves the beginning of a sentence, its id changes and a record of it is lost. Changes to the rules therefore need a look at the ids in the diff.
 - The rules are fitted to John. Another book needs its result read through in the same way, and corrections of its own.
