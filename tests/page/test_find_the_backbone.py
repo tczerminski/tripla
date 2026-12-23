@@ -81,8 +81,8 @@ def test_the_choices_are_in_two_groups_in_every_chapter(reader):
         order = [check.heading(words), pairs, apart, check.heading(sentences), backbone]
         ends = [check.r.box(e)["y"] for e in order]
         assert ends[0] < ends[1] <= ends[2] < ends[3] < ends[4]
-        # The way back, and nothing else.
-        expect(check.dialog.get_by_role("button")).to_have_count(4)
+        # The way back, the switch for the sound, and nothing else.
+        expect(check.dialog.get_by_role("button")).to_have_count(5)
         check.button("Back to the text").click()
 
 
