@@ -444,6 +444,19 @@ SENTENCES = {
         ("19:13-15", 4, ">ὅτι ἐγὼ ζῶ^"),
         ("19:16-18", None, "καὶ ὑμεῖς ζήσετε.*"),
     ],
+    "14:30:1": [
+        ("30:1-5", None, "οὐκέτι πολλὰ λαλήσω* μεθ’ ὑμῶν,"),
+        ("30:6-11", None, "ἔρχεται* γὰρ ὁ τοῦ κόσμου ἄρχων·"),
+    ],
+    # "So I do" is not a part of what the world shall know. It carries the sentence, and says what
+    # serves the aim and what is as the Father commanded.
+    "14:30:12": [
+        ("30:12-17", None, "καὶ ἐν ἐμοὶ οὐκ ἔχει* οὐδέν,"),
+        ("31:1-5", 4, "ἀλλ’ >ἵνα γνῷ^ ὁ κόσμος"),
+        ("31:6-9", 2, ">ὅτι ἀγαπῶ^ τὸν Πατέρα,"),
+        ("31:10-10,31:16-17", None, "καὶ οὕτως ποιῶ.*"),
+        ("31:11-15", 4, ">καθὼς ἐνετείλατο^ μοι ὁ Πατὴρ,"),
+    ],
     # "So neither can you" leaves its verb out, and what stands before the next link stays together.
     "15:4:7": [
         ("4:7-15", 3, ">καθὼς τὸ κλῆμα οὐ δύναται^ καρπὸν φέρειν= ἀφ’ ἑαυτοῦ"),

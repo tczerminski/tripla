@@ -263,6 +263,30 @@ def test_a_word_that_points_does_not_carry_the_sentence(root):
     ]
 
 
+# The second tenses have a 2 before the tense, so the voice stands one place further on. A voice may
+# be P or N, the letters of the participle and the infinitive.
+CODES = dict.fromkeys(
+    ["V-2API-3S", "V-2APS-3S", "V-2FPI-3S", "V-2AOI-3S", "V-PNI-3S", "V-2AAI-3S"], "relative"
+)
+CODES |= dict.fromkeys(["V-2APP-NSM", "V-2AAP-NSM", "V-PNP-NSM"], "participle")
+CODES |= dict.fromkeys(["V-2APN", "V-2AAN", "V-PNN", "V-PPN"], "infinitive")
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_the_reason_of_a_verb_follows_from_its_mood(root, code):
+    # The second word of 5:5. Only a finite verb has the role of a relative one.
+    path = root / JOHN / "sources" / "nestle1904.tsv"
+    text = path.read_text(encoding="utf-8")
+    assert text.count("ἔχω\tV-PAI-1S\tV-PAI-1S") == 1
+    path.write_text(
+        text.replace("ἔχω\tV-PAI-1S\tV-PAI-1S", f"ἔχω\t{code}\t{code}"), encoding="utf-8"
+    )
+    if CODES[code] != "relative":
+        write_syntax(root, SYNTAX | {(5, 5): ["2 1 - -", "2 1 - -", *SYNTAX[5, 5][2:]]})
+    second = build(root, 5)["sentences"][1]
+    assert second["verbs"][0] == {"word": [5, 2], "why": CODES[code]}
+
+
 KINDS = ["purpose", "result", "reason", "content", "condition", "time", "comparison"]
 
 

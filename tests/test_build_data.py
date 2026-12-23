@@ -323,3 +323,29 @@ def test_a_note_that_looks_like_code_stays_a_note(root):
 def test_damaged_sentences_are_refused_by_name(root, edit):
     change(root, 7, edit)
     assert_refused(root, r"07\.json")
+
+
+def lengthen(data, count):
+    """Makes the first verse as long as that, its new words a sentence of their own."""
+    greek = data["verses"][0]["greek"]
+    new = range(len(greek) + 1, count + 1)
+    greek += [greek[0] | {"n": n} for n in new]
+    clause = {"words": [[1, n] for n in new], "depth": 0}
+    sentence = {"id": f"{data['chapter']}:1:{new[0]}", "main": [[1, count]], "clauses": [clause]}
+    data["sentences"].append(sentence | {"verbs": []})
+    return data["sentences"][-1]
+
+
+def test_a_verse_of_99_words_reaches_the_page_whole(root):
+    kept = []
+    change(root, 7, lambda data: kept.append(lengthen(data, 99)))
+    build_page(root)
+    _, chapters = sentences_in(root / "index.html")
+    assert unpacked(7, chapters[6][-1]) == kept[0]
+
+
+@pytest.mark.parametrize("count", [100, 101, 250])
+def test_a_verse_of_100_words_or_more_is_refused_by_name(root, count):
+    # Verse and word are packed as one number: word 100 of verse 1 would be word 0 of verse 2.
+    change(root, 7, lambda data: lengthen(data, count))
+    assert_refused(root, r"07\.json")

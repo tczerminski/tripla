@@ -1242,7 +1242,7 @@ def test_a_tree_becomes_sentences_and_clauses(tmp_path, name):
     assert found == expected(*sentences)
 
 
-# By the ids of the sentences that one tree holds.
+# By the ids of the sentences that a tree, or a list of trees, holds.
 TREES_OF_JOHN = {
     "2:9:1": wg(
         "Conj-CL",
@@ -1517,6 +1517,71 @@ TREES_OF_JOHN = {
             ),
         ),
     ),
+    # Two sentences of upstream, because the verse has to begin with its first word.
+    "14:30:1 14:30:12": [
+        wg(
+            "ClCl",
+            "adv:1",
+            "o:2",
+            "v:3",
+            phrase(4, 5, rule="PrepNp", cls="pp", role="adv"),
+            wg("sub-CL", 7, wg("V-S", "v:6", phrase(8, 9, 10, 11, role="s")), role="adv"),
+        ),
+        wg(
+            "Conj-CL",
+            12,
+            wg(
+                "CLaCL",
+                wg(
+                    "ADV-ADV-V-O",
+                    phrase(13, 14, rule="PrepNp", cls="pp", role="adv"),
+                    "adv:15",
+                    "v:16",
+                    "o:17",
+                ),
+                group(
+                    18,
+                    wg(
+                        "sub-CL",
+                        19,
+                        wg(
+                            "ClCl",
+                            "v:20",
+                            phrase(21, 22, role="s"),
+                            wg(
+                                "that-VP",
+                                23,
+                                wg(
+                                    "CLaCL",
+                                    wg("V-O", "v:24", phrase(25, 26, role="o")),
+                                    group(
+                                        27,
+                                        wg(
+                                            "ClCl2",
+                                            wg(
+                                                "sub-CL",
+                                                28,
+                                                wg(
+                                                    "V-IO-S",
+                                                    "v:29",
+                                                    "io:30",
+                                                    phrase(31, 32, role="s"),
+                                                ),
+                                                role="adv",
+                                            ),
+                                            "adv:33",
+                                            "v:34",
+                                        ),
+                                    ),
+                                ),
+                                role="o",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+    ],
 }
 
 
@@ -1532,12 +1597,16 @@ def test_a_tree_of_john_that_misleads_is_read_as_by_hand(tmp_path, names):
     }
     text = gospel()
     words = [((chapter, *place), text[chapter, *place]) for place in sorted(wanted)]
-    trees = f"<book><sentence>{tree_xml(TREES_OF_JOHN[names], words)}</sentence></book>"
+    trees = TREES_OF_JOHN[names]
+    trees = trees if isinstance(trees, list) else [trees]
+    parts = [f"<sentence>{tree_xml(tree, words)}</sentence>" for tree in trees]
     lines = [
         f"John {c}:{v}\t{w}\t{code}\t{code}\t0\t{lemma}\t{w}\t"
         for (c, v, _), (w, code, lemma) in words
     ]
-    found = extract(tmp_path, trees, "\n".join([NESTLE_HEADER, *lines, ""]))
+    found = extract(
+        tmp_path, f"<book>{''.join(parts)}</book>", "\n".join([NESTLE_HEADER, *lines, ""])
+    )
     assert found == [[str(chapter), *map(str, place), *wanted[place]] for place in sorted(wanted)]
 
 
