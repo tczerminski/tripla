@@ -1242,6 +1242,7 @@ def test_a_tree_becomes_sentences_and_clauses(tmp_path, name):
     assert found == expected(*sentences)
 
 
+# By the ids of the sentences that one tree holds.
 TREES_OF_JOHN = {
     "2:9:1": wg(
         "Conj-CL",
@@ -1472,26 +1473,72 @@ TREES_OF_JOHN = {
             ),
         ),
     ),
+    "16:17:1 16:17:9 16:17:15": wg(
+        "Conj-CL",
+        2,
+        wg(
+            "ClCl",
+            "v:1",
+            phrase(3, 4, 5, 6, rule="PrepNp", cls="pp", role="s"),
+            phrase(7, 8, rule="PrepNp", cls="pp", role="adv"),
+            wg(
+                "ClCl",
+                "p:9",
+                "vc:10",
+                phrase(
+                    11, nominalized("o:12", "v:13", "io:14", rule="O-V-IO"), rule="NP-CL", role="s"
+                ),
+                wg(
+                    "Conj3CL",
+                    wg("CLaCL", "adv:15", group(16, wg("ADV-V-O", "adv:17", "v:18", "o:19"))),
+                    group(
+                        20,
+                        wg(
+                            "CLaCL",
+                            wg("ADV-ADV", "adv:21", "adv:22"),
+                            group(23, wg("V-O", "v:24", "o:25")),
+                        ),
+                    ),
+                    group(
+                        26,
+                        wg(
+                            "sub-CL",
+                            27,
+                            wg(
+                                "V-ADV",
+                                "v:28",
+                                phrase(29, 30, 31, rule="PrepNp", cls="pp", role="adv"),
+                            ),
+                        ),
+                    ),
+                    role="o",
+                ),
+                role="o",
+            ),
+        ),
+    ),
 }
 
 
 # Upstream's own trees of these sentences, the insides of plain phrases left out. The sense and
 # not the shape decides here: other sentences have a tree of the same shape and are read otherwise.
-@pytest.mark.parametrize("name", TREES_OF_JOHN)
-def test_a_tree_of_john_that_misleads_is_read_as_by_hand(tmp_path, name):
-    chapter = int(name.split(":")[0])
-    wanted = rows(SENTENCES[name])
+@pytest.mark.parametrize("names", TREES_OF_JOHN)
+def test_a_tree_of_john_that_misleads_is_read_as_by_hand(tmp_path, names):
+    chapter = int(names.split(":")[0])
+    wanted = {
+        place: [str(number), *cells]
+        for number, name in enumerate(names.split(" "), 1)
+        for place, cells in rows(SENTENCES[name]).items()
+    }
     text = gospel()
-    words = [((chapter, *place), text[chapter, *place]) for place in wanted]
-    trees = f"<book><sentence>{tree_xml(TREES_OF_JOHN[name], words)}</sentence></book>"
+    words = [((chapter, *place), text[chapter, *place]) for place in sorted(wanted)]
+    trees = f"<book><sentence>{tree_xml(TREES_OF_JOHN[names], words)}</sentence></book>"
     lines = [
         f"John {c}:{v}\t{w}\t{code}\t{code}\t0\t{lemma}\t{w}\t"
         for (c, v, _), (w, code, lemma) in words
     ]
     found = extract(tmp_path, trees, "\n".join([NESTLE_HEADER, *lines, ""]))
-    assert found == [
-        [str(chapter), *map(str, place), "1", *cells] for place, cells in wanted.items()
-    ]
+    assert found == [[str(chapter), *map(str, place), *wanted[place]] for place in sorted(wanted)]
 
 
 @pytest.mark.parametrize("word", SUBORDINATING)
