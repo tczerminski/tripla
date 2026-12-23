@@ -161,6 +161,40 @@ def test_the_same_linking_word_does_not_open_two_sentences_in_a_row(played, sent
             unseen.discard(came[-1])
 
 
+def same_link_in_a_row_when_filled_up(rounds, own):
+    """Where a round that takes the last sentences of a chapter and fills up with others has the
+    same first link twice in a row, though another sentence of that length could have come."""
+    unseen, found, filled = set(own), [], 0
+    for r in rounds:
+        came = news(r)
+        if set(came) <= unseen:
+            unseen = unseen - set(came) or set(own)
+            continue
+        filled += 1
+        for i, (before, after) in enumerate(zip(came, came[1:], strict=False), 1):
+            first = own[before].first_link
+            if first is None or own[after].first_link != first:
+                continue
+            # What is still to come in the round could change places with this one. If this one is
+            # there only to fill the round up, any other sentence could be there instead.
+            could = set(came[i + 1 :]) if after in unseen else set(own) - set(came[: i + 1])
+            others = [own[o] for o in could if own[o].first_link != first]
+            if any(o.long == own[after].long for o in others):
+                found.append(f"{after} after {before}")
+        unseen = set(own) - (set(came) - unseen)
+    return filled, found
+
+
+@pytest.mark.parametrize("chapter", CHAPTERS)
+def test_a_round_that_is_filled_up_mixes_the_linking_words_too(reader, sentences, chapter):
+    own = sentences[chapter]
+    check = Check(reader(script=seeded(1)).open(f"#{chapter}"))
+    filled, found = same_link_in_a_row_when_filled_up(play(check, own, 4 * len(own) // 5 + 1), own)
+    # Only a number of sentences that five divides leaves none over.
+    assert bool(filled) == bool(len(own) % 5)
+    assert found == []
+
+
 @pytest.mark.parametrize("chapter", CHAPTERS)
 def test_the_header_tells_the_verse_and_the_place_in_the_round(played, sentences, chapter):
     own = sentences[chapter]
@@ -780,6 +814,241 @@ def test_every_view_fits_the_window(reader, sentences, width):
             views += [it["verbs"], *it["links"], it["glance"]]
             views += [view["open"] for view in it["links"] if "open" in view]
         assert [fault for view in views for fault in view["faults"]] == []
+
+
+# The line of the result, and where the focus goes
+
+SIZES = [(375, 667), (1440, 900), (1920, 1080), (2560, 1440)]
+# Three views of the exercise in which there is something to answer: long and short sentences.
+ASKED = {
+    "a word, 3:16": (3, "3:16:1", []),
+    "a word, 6:22": (6, "6:22:1", []),
+    "a link, 3:16": (3, "3:16:1", ["ἠγάπησεν"]),
+    "a link, 3:19": (3, "3:19:1", ["ἐστιν", "ἦν"]),
+}
+
+# The answers that can be seen, wherever the view is scrolled to, and what lies over them.
+COVERED = (
+    "async () => {"
+    + LOOK
+    + r"""
+  const answers = all('[lang=grc] button, button').filter(b => b.closest('[lang]').lang === 'grc'
+    || /^[A-Z][a-z]+: .*\?$/.test(text(b)));
+  let scroller = answers[0];
+  while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  const found = new Set(), frame = () => new Promise(requestAnimationFrame);
+  // What lets a click through can still be painted over an answer.
+  const solid = document.createElement('style');
+  solid.textContent = 'dialog * { pointer-events: auto !important }';
+  const opaque = e => !/^rgba\(.*, 0\)$/.test(getComputedStyle(e).backgroundColor);
+  for (let y = 0; ; y += 40) {
+    scroller.scrollTop = y;
+    await frame();
+    const seen = scroller.getBoundingClientRect();
+    const points = [];
+    // A word that is broken over two lines has two boxes.
+    for (const b of answers) for (const r of b.getClientRects()) {
+      const top = Math.max(r.top, seen.top) + 3, bottom = Math.min(r.bottom, seen.bottom) - 3;
+      for (let py = top; py <= bottom; py += 6)
+        for (let px = r.left + 3; px < r.right - 3; px += 6) points.push([b, px, py]);
+    }
+    const tell = (b, over) => {
+      if (over && !b.contains(over)) found.add(`${text(b)} under ${over.outerHTML.slice(0, 60)}`);
+    };
+    for (const [b, px, py] of points) tell(b, document.elementFromPoint(px, py));
+    document.head.append(solid);
+    for (const [b, px, py] of points) {
+      const stack = document.elementsFromPoint(px, py);
+      tell(b, stack.slice(0, stack.indexOf(b)).filter(e => !b.contains(e)).find(opaque));
+    }
+    solid.remove();
+    if (scroller.scrollTop < y) break;
+  }
+  return {answers: answers.length, covered: [...found]};
+}"""
+)
+
+
+def asked_at(reader, sentences, view, size):
+    chapter, sentence, found = ASKED[view]
+    check = at(reader, sentences, chapter, sentence, width=size[0], height=size[1])
+    for word in found:
+        check.button(word).click()
+    return check, sentences[chapter][sentence]
+
+
+def wrong_answers(check, sentence, view):
+    if view.startswith("a word"):
+        return [words(check).nth(i) for i in sentence.reasons]
+    wrong = [kind for kind in KINDS if kind not in sentence.links[0].kinds]
+    return [check.option(f"{kind}: {KINDS[kind]}") for kind in wrong]
+
+
+@pytest.mark.parametrize("size", SIZES, ids=str)
+@pytest.mark.parametrize("view", ASKED)
+def test_nothing_covers_an_answer_while_there_is_no_result(reader, sentences, view, size):
+    check, _ = asked_at(reader, sentences, view, size)
+    seen = check.page.evaluate(COVERED)
+    assert seen["answers"] >= 7
+    assert seen["covered"] == []
+
+
+# Where the answers stand in the view, whatever part of it is scrolled into the window.
+STAND = r"""d => {
+  let place = d.querySelector('[role=status]');
+  while (!/auto|scroll/.test(getComputedStyle(place).overflowY)) place = place.parentElement;
+  return [...d.querySelectorAll('button')].filter(b => place.contains(b)).map(b => {
+    const r = b.getBoundingClientRect();
+    return [r.left, r.top + place.scrollTop];
+  });
+}"""
+
+
+def expect_still(before, after):
+    assert len(before) == len(after)
+    moved = [
+        (a, b)
+        for a, b in zip(before, after, strict=True)
+        if max(abs(x - y) for x, y in zip(a, b, strict=True)) > 0.5
+    ]
+    assert moved == []
+
+
+@pytest.mark.parametrize("size", SIZES, ids=str)
+@pytest.mark.parametrize("view", ASKED)
+def test_the_answers_do_not_move_when_a_result_appears(reader, sentences, view, size):
+    check, sentence = asked_at(reader, sentences, view, size)
+    before = check.dialog.evaluate(STAND)
+    for answer in wrong_answers(check, sentence, view)[:4]:
+        answer.click()
+        expect(check.status).to_contain_text("✗ Incorrect.")
+        expect_still(before, check.dialog.evaluate(STAND))
+
+
+# Every line of text beside a sign: its size, and how far its baseline is from that of the sign.
+BESIDE = r"""d => {
+  const nodes = [], walker = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) nodes.push(walker.currentNode);
+  const measure = n => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;border:0';
+    n.before(probe);
+    const y = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    return {text: n.data.trim(), size: getComputedStyle(n.parentElement).fontSize, y};
+  };
+  return nodes.filter(n => /[✓✗]/.test(n.data)).map(n => {
+    let line = n.parentElement;
+    while (getComputedStyle(line).display.startsWith('inline')) line = line.parentElement;
+    return nodes.filter(m => line.contains(m)).map(measure);
+  });
+}"""
+
+
+def expect_one_line(check, sign, *texts):
+    [line] = check.dialog.evaluate(BESIDE)
+    whole = " ".join(part["text"] for part in line)
+    assert whole.startswith(sign) and all(text in whole for text in texts), whole
+    assert len({part["size"] for part in line}) == 1, line
+    assert max(p["y"] for p in line) - min(p["y"] for p in line) < 0.6, line
+
+
+def test_the_sign_stands_on_the_line_of_its_text(reader, sentences):
+    check, sentence = asked_at(reader, sentences, "a word, 3:16", (1440, 900))
+    words(check).nth(0).click()
+    expect_one_line(check, "✗ Incorrect.", "Not a verb.")
+    check.button("πιστεύων").click()
+    expect_one_line(check, "✗ Incorrect.", "is a participle")
+    check.button("ἠγάπησεν").click()
+    expect_one_line(check, "✓ Correct:", "ἠγάπησεν")
+    check.option("time: when?").click()
+    lines = check.dialog.evaluate(BESIDE)
+    assert len(lines) == 2
+    for line in lines:
+        assert len({part["size"] for part in line}) == 1, line
+        assert max(p["y"] for p in line) - min(p["y"] for p in line) < 0.6, line
+
+
+def test_the_sign_of_one_more_verb_stands_on_its_line(reader, sentences):
+    check = at(reader, sentences, 3, "3:19:1")
+    check.button("ἐστιν").click()
+    expect_one_line(check, "✓ Correct.", "One more.")
+
+
+# The result: whether all its lines are in sight, and the answers that show through it.
+RESULT = r"""d => {
+  const status = d.querySelector('[role=status]'), box = status.getBoundingClientRect();
+  let place = status;
+  while (!/auto|scroll/.test(getComputedStyle(place).overflowY)) place = place.parentElement;
+  const seen = place.getBoundingClientRect(), range = document.createRange(), faults = [];
+  range.selectNodeContents(status);
+  const lines = [...range.getClientRects()];
+  if (lines.some(r => r.top < seen.top - .5 || r.bottom > Math.min(seen.bottom, innerHeight) + .5
+      || r.left < 0 || r.right > innerWidth)) faults.push('out of sight');
+  let solid = 1;
+  for (let e = status; e !== place; e = e.parentElement) solid *= getComputedStyle(e).opacity;
+  const alpha = getComputedStyle(status).backgroundColor.match(/^rgba\(.*, ([\d.]+)\)$/);
+  if (alpha) solid *= alpha[1];
+  for (const r of lines) for (let x = r.left + 2; x < r.right; x += 6)
+    for (let y = r.top + 2; y < r.bottom; y += 4) {
+      const all = document.elementsFromPoint(x, y);
+      if (!status.contains(all[0])) faults.push('covered');
+      if (solid < 1 && all.some(e => e.closest('button'))) faults.push('an answer shows through');
+    }
+  return {tops: new Set(lines.map(r => Math.round(r.bottom / 8))).size, height: box.height,
+    faults: [...new Set(faults)]};
+}"""
+
+
+@pytest.mark.parametrize("view", ASKED)
+def test_a_result_of_two_lines_is_in_sight_on_a_phone(reader, sentences, view):
+    check, sentence = asked_at(reader, sentences, view, (375, 667))
+    lines = set()
+    for answer in wrong_answers(check, sentence, view):
+        answer.click()
+        expect(answer).to_be_disabled()
+        check.r.frames()
+        result = check.dialog.evaluate(RESULT)
+        assert result["faults"] == [], check.status.inner_text()
+        lines.add(result["tops"])
+    assert max(lines) >= 2
+
+
+@pytest.mark.parametrize("view", ["a word, 3:16", "a link, 3:16"])
+def test_the_focus_goes_to_the_next_open_answer(reader, sentences, view):
+    check, sentence = asked_at(reader, sentences, view, (1440, 900))
+    if view.startswith("a word"):
+        # οὕτως γὰρ ἠγάπησεν ὁ Θεὸς τὸν κόσμον, ὥστε
+        answers, order = words(check), [(4, 5), (3, 5), (1, 2), (6, 7), (5, 7)]
+    else:
+        answers = check.dialog.locator("button").filter(has_text=re.compile(r"^[A-Z]\w+: "))
+        # Result is the right one.
+        order = [(3, 4), (2, 4), (0, 1), (4, 5)]
+    for wrong, following in order:
+        answers.nth(wrong).click()
+        expect(answers.nth(wrong)).to_be_disabled()
+        expect(answers.nth(following)).to_be_focused()
+
+
+@pytest.mark.parametrize("view", ["a word, 3:16", "a link, 3:16"])
+def test_after_the_last_answer_the_focus_goes_to_the_first_open_one(reader, sentences, view):
+    check, _ = asked_at(reader, sentences, view, (1440, 900))
+    if view.startswith("a word"):
+        answers = words(check)
+    else:
+        answers = check.dialog.locator("button").filter(has_text=re.compile(r"^[A-Z]\w+: "))
+    answers.first.click()
+    answers.last.click()
+    expect(answers.last).to_be_disabled()
+    expect(answers.nth(1)).to_be_focused()
+
+
+def test_a_verb_that_is_found_is_no_open_answer(reader, sentences):
+    check = at(reader, sentences, 3, "3:19:1")
+    # αὕτη δέ ἐστιν ἡ
+    check.button("ἐστιν").click()
+    check.button("δέ").click()
+    expect(words(check).nth(3)).to_be_focused()
 
 
 # Who made it
