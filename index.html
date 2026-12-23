@@ -1657,9 +1657,40 @@ const refs=vs=>`<span class="refs">${vs.map(v=>`<button class="l" data-b="see" d
 const after=(next,heard='')=>`<div class="b"><button class="main" data-b="next"${heard}>${next}</button><button data-b="x">Back to the text</button></div>`;
 const YES='<span class="yes">✓ Correct.</span>',NO='<span class="bad">✗ Incorrect.</span>';
 const tell=html=>{X.querySelector('[role=status]').innerHTML=html};
+// The sounds of a right and a wrong answer (ADR 0015). A note: when it starts, its pitch, loudness and attack, and its partials as
+// [ratio, share, seconds to fade].
+const SOUND='tripla-sound',WOOD=[[1,1,.28],[3.93,.28,.07],[9.2,.08,.03]],
+  RIGHT=[[0,523.25,.2,.002,WOOD],[.09,783.99,.18,.002,WOOD]],WRONG=[[0,220,.17,.003,[[1,1,.2],[2.4,.12,.05]]]];
+let loud=false,ear,asked=0;
+try{loud=localStorage.getItem(SOUND)==='on'}catch(e){}
+// The context is made for the first sound, so that a reader without sounds never has one. A browser may suspend it at any time.
+// Whatever fails here leaves the page silent and no more: all that a sound says is also seen.
+async function ring(notes){
+  if(!loud)return;
+  const nr=++asked;
+  try{
+    ear||=new AudioContext();await ear.resume();
+    // The browser may have held it back for several answers, which would now sound all at once: only the last one is still of use.
+    if(nr!==asked||!loud)return;
+    for(const[at,pitch,level,attack,partials]of notes)for(const[ratio,share,fade]of partials){
+      const o=ear.createOscillator(),g=ear.createGain(),t=ear.currentTime+.01+at,end=t+attack+fade;
+      o.frequency.value=pitch*ratio;
+      // An exponential fall cannot reach 0.
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level*share,t+attack);g.gain.exponentialRampToValueAtTime(1e-4,end);
+      o.connect(g).connect(ear.destination);o.start(t);o.stop(end+.02);
+    }
+  }catch(e){}
+}
+const soundIs=()=>`Sound: ${loud?'on':'off'}`;
+// Only the words of the switch change: a new view would scroll to the top. Turned on, it lets the reader hear what was chosen.
+// Some browsers, Safari among them, do not move the focus to a clicked button.
+function switchSound(b){
+  loud=!loud;b.textContent=soundIs();b.focus();ring(RIGHT);
+  try{if(loud)localStorage.setItem(SOUND,'on');else localStorage.removeItem(SOUND)}catch(e){}
+}
 // A wrong answer is struck out. Disabled, it would lose the focus, so that goes to the next answer still open, and after the last one to the first.
 function strike(b,why){
-  b.disabled=true;tell(`${NO} ${why}`);
+  ring(WRONG);b.disabled=true;tell(`${NO} ${why}`);
   const open=[...b.parentNode.querySelectorAll(':enabled:not([aria-pressed])')];
   (open.find(o=>b.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)||open[0]).focus();
 }
@@ -1670,8 +1701,9 @@ function home(){
   <button data-b="pairs"><b>Match the pairs</b><span class="s">Six Greek words and their meanings.</span><i><span lang="grc">φῶς</span> — light</i></button>
   <button data-b="drill"><b>Take a word apart</b><span class="s">What part of speech is it? Which case, which tense? One question at a time.</span><i><span lang="grc">φῶς</span> — noun, nominative…</i></button></div></section>${sentences().length?`
   <section class="group"><h3>Sentences from ${john()}</h3><div class="two">
-  <button data-b="backbone"><b>Find the backbone</b><span class="s">The main verb, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`:''}`,
-  {review,pairs:()=>pairs(true),drill:()=>drill(true),backbone:()=>backbone(true)},'h2',['x','Back to the text']);
+  <button data-b="backbone"><b>Find the backbone</b><span class="s">The main verb, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`:''}
+  <p><button class="l" data-b="sound">${soundIs()}</button></p>`,
+  {review,sound:switchSound,pairs:()=>pairs(true),drill:()=>drill(true),backbone:()=>backbone(true)},'h2',['x','Back to the text']);
 }
 const entry=([t,d])=>{const[l,f,m]=d.split('|');return{t:bare(t),l,f,m}},isName=l=>/^\p{Lu}/u.test(l);
 const VERB='participle|infinitive|present|imperfect|future|first|second|aorist|perfect|pluperfect';
@@ -1743,10 +1775,10 @@ function pairs(anew){
     if(a===b)return;
     if(!a||a.dataset.side===b.dataset.side){press(chosen=b,true);return}
     const pair=a.dataset.side==='0'?[a,b]:[b,a],[g,m]=pair.map((c,side)=>sides[side][c.dataset.i]);
-    if(g!==m){if(!missed.has(g))mark('w:'+g.l);missed.add(g);tell(`${NO} ${esc(g.l)} is not “${esc(m.m)}”. Try again.`);return}
+    if(g!==m){ring(WRONG);if(!missed.has(g))mark('w:'+g.l);missed.add(g);tell(`${NO} ${esc(g.l)} is not “${esc(m.m)}”. Try again.`);return}
     // Not disabled, which would take the focus away.
     pair.forEach(c=>c.setAttribute('aria-disabled',true));
-    joined.push(pair);threads();
+    ring(RIGHT);joined.push(pair);threads();
     // The last thread is seen for a moment, unless the reader has left the round by then.
     if(joined.length===six.length)setTimeout(()=>{if(b.isConnected&&X.open)end()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:900);
   }});
@@ -1935,7 +1967,7 @@ function drill(anew,one){
     frame(w,`<p class="trail">${trail}</p>${note}<h3 tabindex="-1"${heard}>${ASK[k][0]}</h3><div class="four">${options(k,answer(lead,k),right).map(a=>`<button data-b="try" data-a="${a}">${a[0].toUpperCase()+a.slice(1)}</button>`).join('')}</div><p role="status"></p>`,{try(b){
       const a=b.dataset.a,also=right.filter(x=>x!==a);
       if(also.length<right.length){
-        if(first)good++;
+        ring(RIGHT);if(first)good++;
         ask(w,left.filter(p=>answer(p,k)===a),[...said,a],k,also.length?`${YES} This form can also be ${also.join(' or ')}.`:'');
         return;
       }
@@ -2057,7 +2089,7 @@ function backbone(anew,one){
     frame(`<h3 tabindex="-1">${n>1?`This sentence has ${count} main verbs. Find ${n>2?`all ${count}`:'both'}.`:'Which is the main verb?'}</h3><p class="g" lang="grc">${line(s.words,w=>`<button data-b="word" data-n="${w}">${esc(textOf(w))}</button>`)}</p><p role="status">Choose a word in the sentence.</p>`,{word(b){
       const w=+b.dataset.n;
       if(!s.main.includes(w)){miss();strike(b,reason(s,w));return}
-      found.add(w);b.setAttribute('aria-pressed',true);
+      ring(RIGHT);found.add(w);b.setAttribute('aria-pressed',true);
       if(found.size<n)tell(`${YES} One more.`);else{settle(0);link(0,right(s.main.map(named).join(', ')))}
     }},'h3');
   }
@@ -2068,7 +2100,7 @@ function backbone(anew,one){
     frame(`${ver}${text}<h3 tabindex="-1"${heard(ver)}>What does ${named(c.link)} bring in?</h3><div class="list">${SAYS.map(([kind,asks])=>`<button data-b="kind" data-k="${kind}">${cap(kind)}: ${asks}</button>`).join('')}</div><p role="status"></p>`,{kind(b){
       const kind=b.dataset.k,others=c.kinds.filter(x=>x!==kind);
       if(!c.kinds.includes(kind)){miss();strike(b,`${cap(kind)} would answer “${SAYS.find(([x])=>x===kind)[1]}”. Try that question on the sentence.`);return}
-      settle(k+1);
+      ring(RIGHT);settle(k+1);
       if(!others.length){link(k+1,right(kind,c.note));return}
       frame(`${right(kind)}${text}<div class="note" id="open"><b>It is an open question</b>You chose ${kind}. Others read it as ${others.join(' or ')}. ${esc(c.note)}</div><div class="b"><button class="main" data-b="go" aria-describedby="ver open">Go on</button></div>`,
         {go:()=>link(k+1,'')},'.main');
@@ -2254,7 +2286,7 @@ function meaning(one){
   show(`<h3 tabindex="-1">What does it mean?</h3><div class="four">${four.map((x,n)=>`<button data-b="try" data-n="${n}">${esc(x.m)}</button>`).join('')}</div><p role="status"></p>`,{try(b){
     const x=four[b.dataset.n];
     if(x!==w){one.wrong();strike(b,`That is ${greek(x.l)}. Try again.`);return}
-    one.right();
+    ring(RIGHT);one.right();
     show(`<p class="ver" id="ver">✓ Correct: ${esc(w.m)}</p><p class="s">${john()}:${w.v+1}</p><div class="b"><button class="main" data-b="next" aria-describedby="ver">Go on</button></div>`,{next:one.next},'.main');
   }},'h3');
 }

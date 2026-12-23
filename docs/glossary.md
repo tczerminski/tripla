@@ -47,6 +47,8 @@ Names as they appear in the data and the code.
 | **open question** | A link with more than one right kind. |
 | **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth, and below them the translation (`said`, ADR 0016). |
 | **round** | One go at an exercise: up to six pairs, up to five words to take apart, or up to five sentences and those that come back. |
+| **sound** | What is heard for a right or a wrong answer (`RIGHT`, `WRONG`, played by `ring`). Off unless the browser keeps `on` under `tripla-sound` (ADR 0015). The function `sound` in the page is about something else: a record without damage. |
+| **partial** | One of the pure tones that make up a note of a sound: its pitch as a ratio to the note, its share of the loudness and the time in which it fades. |
 | **review** | "Today's review" in "Check yourself": what went wrong in an exercise is asked again on later days (`review`, ADR 0012). |
 | **item** | A word, a form or a sentence that has gone wrong and waits for its next review. In the record `tripla-review`: `items`, by an id such as `w:φῶς`, `f:3:16:3` or `s:3:16:1`. |
 | **step** | How many reviews in a row an item has been right in, from 0 to 3. It sets the days to the next review (`GAPS`). |
