@@ -35,4 +35,6 @@ Names as they appear in the data and the code.
 | **deck** | The words that the open exercise has not asked yet in this chapter (`deck`). |
 | **parsing** | In "Take a word apart", the part of a form that is asked about, as words in a fixed order: `noun genitive singular, feminine`. |
 | **reading** | One of the parsings that the letters of a form allow (`readings`): met somewhere in John, or given by a rule (`RULES`). |
+| **near synonyms** | Words whose meanings share no word, but where each fits the meaning of the other (`SYNONYMS`). They never meet in one round. |
+| **words left out** | Words that "Take a word apart" does not ask about, because dictionaries also call them nouns or leave their gender open (`LEFT_OUT`). |
 | **first page** | The page as it was with only 1:1-18. Its forms and meanings are kept for the tests in `tests/john/prologue.tsv`. |

@@ -32,7 +32,9 @@ header nav button{min-width:44px;font:30px/1 Cardo,serif;text-decoration:none;co
 header nav button:hover{color:var(--red)}
 /* Hidden, not removed: a missing arrow keeps its place, so the title does not move. */
 nav button:disabled{visibility:hidden}
-/* With the page's own fonts the four buttons fit beside the title down to about 1240 px; the rest is room for wider fallback fonts. */
+/* With the page's own fonts the four buttons fit beside the title down to about 1240 px. The rest is room for the wider fallback fonts,
+   which below 1440 px need the smaller gaps too. */
+@media(min-width:1341px) and (max-width:1439px){header{column-gap:8px}.do{column-gap:12px}}
 @media(max-width:1340px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
 @media(max-width:480px){.do{gap:0 8px;font-size:15px}}
 </style>
@@ -1495,7 +1497,7 @@ let deck;
 // One screen of the dialog. at: where the reader is. on: what each button does, by its data-b.
 function view(title,at,html,on,focus='h2',back=['home','All exercises']){
   X.innerHTML=`<div class="top"><button class="l" data-b="${back[0]}">${back[1]}</button><h2 id="ext" tabindex="-1">${title}</h2><span class="at">${at}</span></div><div class="mid">${html}</div>`;
-  const does={x:()=>X.close(),home,see:b=>{X.close();const h=`#${C+1}:${b.dataset.v}`;if(location.hash===h)place();else location.hash=h},...on};
+  const does={x:()=>X.close(),home,see:b=>read(b.dataset.v),...on};
   X.onclick=e=>{
     // The second click of a double click would answer the next question, which nobody has read yet.
     const b=e.detail<2&&e.target.closest('button');
@@ -1503,6 +1505,14 @@ function view(title,at,html,on,focus='h2',back=['home','All exercises']){
   };
   if(!X.open)X.showModal();
   X.querySelector(focus).focus({preventScroll:true});
+}
+// Leads to a verse. The keyboard goes on from its first word, but nothing is lit: that is left to the reader. place() is called here
+// too, because the browser reports a new address later, and an address that already names the verse not at all.
+function read(v){
+  X.close();location.hash=`${C+1}:${v}`;place();
+  const was=last;
+  P.querySelector(`.gr .w[data-v="${v-1}"]`).focus({preventScroll:true});
+  last=was;light(lock);
 }
 const john=()=>`John ${C+1}`;
 // Links to verses, from 0.
@@ -1519,6 +1529,26 @@ const VERB='participle|infinitive|present|imperfect|future|first|second|aorist|p
 
 // Match the pairs. m: the meaning without its parentheses, because some hold Greek, which would give the answer away.
 // s: the words of it that tell something. n: how often the word stands in the chapter. vs: its verses.
+// Near synonyms: words of one line count as sharing a word, because each of them fits the meaning of the others.
+const SYNONYMS=[
+  'κόλπος στῆθος',
+  'λυπέω θρηνέω κλαίω',
+  'ἱμάτιον ἱματισμός',
+  'νόσημα ἀσθένεια',
+  'ὄχλος πλῆθος',
+  'ζητέω ἐραυνάω',
+  'κράζω κραυγάζω βοάω φωνέω',
+  'κλέπτης λῃστής',
+  'λύπη θλῖψις',
+  'λόγος ῥῆμα λαλιά',
+  'ἔργον κόπος',
+  'πᾶς ἅπας ὅλος',
+  'μένω ἐπιμένω',
+  'ἀπέρχομαι ἀναχωρέω',
+  'φαίνω φωτίζω',
+  'δοκέω λογίζομαι',
+  'ἐγείρω ἐξυπνίζω',
+  'ἀφίημι ἀπολύω'];
 const SMALL='to the of a an be for in on at up out into with one’s own not one'.split(' ');
 function vocabulary(){
   const all=new Map();
@@ -1526,6 +1556,8 @@ function vocabulary(){
     m=m.replace(/\s*\([^)]*\)/g,'').trim();
     const s=(m.toLowerCase().match(/[a-z’]+/g)||[]).filter(x=>!SMALL.includes(x));
     if(!RegExp(`^(noun|adjective|adverb|${VERB})\\b`).test(f)||isName(l)||!s.length)return;
+    // The line itself is the word that its members share.
+    s.push(...SYNONYMS.filter(g=>g.split(' ').includes(l)));
     if(!all.has(l))all.set(l,{l,m,s,n:0,vs:new Set()});
     all.get(l).n++;all.get(l).vs.add(v);
   }));
@@ -1605,45 +1637,69 @@ function analyse(f){
   if(verb)words.push('verb',/participle|infinitive|subjunctive|imperative/.test(f)?'':'indicative');
   return parsing(words);
 }
-// What makes two words the same form: not the case of letters, grave or acute, punctuation or the mark of elision.
-const letters=t=>bare(t).toLowerCase().normalize('NFD').replace(/\u0300/g,'\u0301').replace(/[’']/g,'');
+// Words that dictionaries also list as nouns, or whose gender or use is in doubt. "What is it?" has no one answer for them.
+const LEFT_OUT='φίλος ἀνθρωποκτόνος διάβολος ἁμαρτωλός ἔρημος ὄψιος πρεσβύτερος συγγενής τετράμηνος λιθόστρωτος ὀρφανός ἐπαυτοφώρῳ πλήρης'.split(' ');
+// Words that lose their accent to the word before them, or keep it: μου and μού.
+const ENCLITICS='ἐστιν εἰμι εἰσιν ἐστε ἐσμεν με μου μοι σε σου σοι τινα τινες τινων'.normalize('NFD').split(' ');
+// What makes two words the same form: not the case of letters, grave or acute, punctuation, the mark of elision, or an accent that
+// comes or goes with an enclitic, as the second one of οὗτός. But τίς, "who?", is not τις.
+function letters(t){
+  t=bare(t).toLowerCase().normalize('NFD').replace(/\u0300/g,'\u0301').replace(/[’']/g,'').replace(/([\u0301\u0342].*)\u0301/,'$1');
+  const plain=t.replace(/[\u0301\u0342]/g,'');
+  return ENCLITICS.includes(plain)&&!/^τι\u0301/.test(t)?plain:t;
+}
 // What else a form can be. Each rule: a parsing that fits the first column and has one of the readings in the second can have the
-// others too. Third column: the form and the dictionary form, "λογον λογος", without accents. Fourth: what these do not show.
+// others too. Third column: the form and the dictionary form, "λογον λογος", without accents. Fourth: the form with its accents.
 // A rule that names a reading in its first column works one way only, from that reading. No teacher has checked the rules yet.
-const NEUTER=['nominative','accusative'],AS_ON=['accusative singular masculine','nominative singular neuter','accusative singular neuter'],
-  AS_TA=['accusative singular masculine','nominative plural neuter','accusative plural neuter'],I_OR_THEY=['1st singular','3rd plural'],
-  AORIST_OR_FUTURE=['subjunctive aorist','indicative future'];
+const NOM_ACC=['nominative','accusative'],MASC_FEM=['masculine','feminine'],I_OR_THEY=['1st singular','3rd plural'],
+  LIKE_ON=['accusative singular masculine','nominative singular neuter','accusative singular neuter'],
+  LIKE_TA=['accusative singular masculine','nominative plural neuter','accusative plural neuter'];
 const RULES=[
   // τέκνα. A neuter has one form for both cases.
-  [/neuter/,NEUTER],
+  [/neuter/,NOM_ACC],
   // τούτου. The reflexives of the 1st and 2nd person have no neuter.
   [/^(?!noun).*(genitive|dative)/,['masculine','neuter'],/ (?!(εμ|σε)αυτου$)/],
-  // ὧν, ἰδίων, ἀνακειμένων. Not πάντων, whose feminine is πασῶν.
+  // ὧν; ἰδίων, μεγάλων; ἀνακειμένων. Not πάντων, whose feminine is πασῶν.
   [/^pronoun genitive plural/,GENDERS],
-  [/^adjective genitive plural/,GENDERS,/ος$/],
+  [/^adjective genitive plural/,GENDERS,/ (\S*ος|μεγας)$/],
   [/participle (?!.*active).*genitive plural/,GENDERS,/μενων /],
-  // καλόν, ἐρχόμενον. The neuter of ἄλλος is ἄλλο; μεῖζον and the active μένον have another masculine: μείζονα, μένοντα.
-  [/^adjective/,AS_ON,/ον (?!αλλος)\S*ος$/],
-  [/participle (?!.*active)/,AS_ON,/μενον /],
-  // ἔχοντα, τίνα.
-  [/participle/,AS_TA,/τα /],
-  [/^pronoun/,AS_TA,/^τινα /],
-  // ἱερεῖς.
-  [/^(noun|adjective) \w+ plural/,NEUTER,/εις /],
-  // ἁμαρτίας, ὀψίας (ὄψιος). An accent on the ending tells the two apart: χαρᾶς, χαράς.
-  [/feminine/,['genitive singular','accusative plural'],/[ριε](α|ος)$/,form=>/ας$/.test(form)],
-  // θυγάτηρ, τεκνία.
+  // αἰώνιος. Adjectives in -ος without a feminine of their own, most of them compounds.
+  [/^adjective/,MASC_FEM,/ (αιωνιος|πολυτιμος|αποσυναγωγος|αναμαρτητος|απιστος|αραφος|επαρατος|επιγειος|επουρανιος)$/],
+  // ἀληθής; μείζων, πλείους, ἐλάσσω; τίς, τις.
+  [/^adjective/,MASC_FEM,/ης$/],
+  [/^adjective/,MASC_FEM,/^(μειζ|πλει|ελασσ|χειρ)/],
+  [/^pronoun/,MASC_FEM,/ τις$/],
+  // καλόν; πορφυροῦν; ὅσον; ἐρχόμενον. The neuter of ἄλλος is ἄλλο; μεῖζον and the active μένον have another masculine: μείζονα, μένοντα.
+  [/^adjective/,LIKE_ON,/ον (?!αλλος)\S*ος$/],
+  [/^adjective/,LIKE_ON,/ουν \S*ους$/],
+  [/^pronoun/,LIKE_ON,/^(οσον|ποιον|τοσουτον) /],
+  [/participle (?!.*active)/,LIKE_ON,/μενον /],
+  // ἔχοντα; πάντα, ἅπαντα; τίνα; ἀληθῆ; μείζω, μείζονα.
+  [/participle/,LIKE_TA,/τα /],
+  [/^adjective/,LIKE_TA,/^(απ|π)αντα /],
+  [/^pronoun/,LIKE_TA,/^τινα /],
+  [/^adjective/,LIKE_TA,/η \S*ης$/],
+  [/^adjective/,LIKE_TA,/^(μειζ|πλει|ελασσ|χειρ)(ω|ονα) /],
+  // πονηρά. Only with the accent there: ἴδια is a neuter, and its feminine is ἰδία.
+  [/^adjective/,['nominative singular feminine','nominative plural neuter','accusative plural neuter'],/[ριε]ος$/,/α\u0301$/],
+  // ἱερεῖς, πλείους.
+  [/^(noun|adjective) \w+ plural/,NOM_ACC,/(εις|πλειους) /],
+  // ἁμαρτίας. An accent on the ending tells the two apart: χαρᾶς, χαράς.
+  [/^noun .*feminine/,['genitive singular','accusative plural'],/[ριε]α$/,/ας$/],
+  // θυγάτηρ; τεκνία.
   [/vocative/,['vocative','nominative'],/^(\S+) \1$/],
   [/vocative .*neuter/,['vocative','nominative']],
   // πιστεύετε. Not ἐστέ, whose imperative is ἔστε.
   [/present.*2nd person plural/,['indicative','imperative'],/ (?!ειμι$)/],
-  // λέγω. Not ὦ from εἰμί.
+  // λέγω, not ὦ from εἰμί; ἐργάζῃ; ἀγαπᾷ.
   [/present.*1st person singular/,['indicative','subjunctive'],/ω \S*ω$/],
-  // ἀγαπᾷ.
+  [/present (?!active).*2nd person singular/,['indicative','subjunctive'],/η /],
   [/present.*person/,['indicative','subjunctive'],/αω$/],
-  // λύσω. From the future only where John has a first aorist of the verb (not ἕξω), and not for θήσω, whose aorist is θῶ.
-  [/subjunctive aorist active 1st person singular/,AORIST_OR_FUTURE,/[σξψ]ω /],
-  [/indicative future active 1st person singular/,AORIST_OR_FUTURE,/[σξψ]ω \S*ω$/,(form,l)=>AORIST.has(l)],
+  // λύσω, ἀπολέσω. From the future only if the verb does not end in -μι: θήσω, but the aorist is θῶ.
+  [/subjunctive aorist active 1st person singular/,['subjunctive aorist','indicative future'],/[σξψ]ω /],
+  [/indicative future active 1st person singular/,['subjunctive aorist','indicative future'],/[σξψ]ω \S*ω$/],
+  // νίψαι, ἆραι: "wash yourself" or "to wash". Not ποιῆσαι, whose imperative is ποίησαι.
+  [/^verb/,['imperative aorist middle 2nd singular','infinitive aorist active'],/^(νιψαι|αραι) /],
   // ἔλεγον, ἔλαβον.
   [/indicative imperfect active/,I_OR_THEY,/(ον|ουν|ων) /],
   [/indicative aorist active/,I_OR_THEY,/ον /],
@@ -1651,20 +1707,23 @@ const RULES=[
   [/(present|future) active/,['indicative 3rd plural','participle dative plural masculine','participle dative plural neuter'],/ουσιν? /],
   // κρίνεται.
   [/ (present|imperfect|perfect|pluperfect) (middle|passive)/,['middle','passive']]];
-// MET: every parsing met in John, by the letters of the form, as "dictionary form|parsing". AORIST: verbs with a first aorist active.
-const MET={},AORIST=new Set();
-J.flat().forEach(verse=>verse.gr.map(entry).forEach(({t,l,f})=>{
-  const p=analyse(f);
-  if(p)(MET[letters(t)]||=new Set()).add(`${l}|${p}`);
-  if(f.includes('first aorist active'))AORIST.add(l);
-}));
+// met: every parsing met in John, by the letters of the form, as "dictionary form|parsing". Made at the first "Take a word apart",
+// because it goes through the whole Gospel, and most visits do not need it.
+let met;
+function meet(){
+  met={};
+  J.flat().forEach(verse=>verse.gr.map(entry).forEach(({t,l,f})=>{
+    const p=analyse(f);
+    if(p)(met[letters(t)]||=new Set()).add(`${l}|${p}`);
+  }));
+}
 // Every parsing that the letters of a form allow: those met in John, and those that the rules give. The set grows while it is
 // gone through, so the rules apply also to what a rule has given.
 function readings(t){
-  const form=letters(t),all=new Set(MET[form]);
+  const form=letters(t),all=new Set(met[form]);
   for(const x of all){
     const[l,p]=x.split('|'),words=p.match(/\w+/g),ends=`${form} ${letters(l)}`.replace(/[\u0300-\u036f]/g,'');
-    for(const[when,same,ending=/$/,more=()=>true]of RULES)if(when.test(p)&&ending.test(ends)&&more(form,l)){
+    for(const[when,same,ending=/$/,accent=/$/]of RULES)if(when.test(p)&&ending.test(ends)&&accent.test(form)){
       const from=same.map(r=>r.split(' ')).find(r=>r.every(w=>words.includes(w)));
       if(from)for(const r of same)all.add(`${l}|${parsing([...words.filter(w=>!from.includes(w)),...r.split(' ')])}`);
     }
@@ -1677,9 +1736,10 @@ function options(k,own,right){
   return all.filter(a=>four.includes(a));
 }
 function drill(anew){
+  if(!met)meet();
   // Every form of the chapter once, in one of the places where it stands.
   if(anew||!deck.length)deck=[...new Map(mix(T.flatMap((verse,v)=>verse.gr.map((g,n)=>({...entry(g),v,n}))))
-    .map(w=>({...w,p:analyse(w.f)})).filter(w=>w.p&&!isName(w.l)).map(w=>[letters(w.t),w])).values()];
+    .map(w=>({...w,p:analyse(w.f)})).filter(w=>w.p&&!isName(w.l)&&!LEFT_OUT.includes(w.l)).map(w=>[letters(w.t),w])).values()];
   // Mixed parts of speech while there are any, then whatever is left, so that a round is short only at the end of the chapter.
   const round=[],missed=new Map();
   for(const kind of[...mix(['verb','verb','noun','noun','adjective','pronoun']),'','','','','']){
@@ -1695,13 +1755,15 @@ function drill(anew){
     const own=left.includes(w.p),lead=own?w.p:left[0],trail=said.join(', ');
     // The number alone is asked only if no answer has named it yet.
     do k++;while(ASK[k]&&(!answer(lead,k)||said.some(a=>a.includes(answer(lead,k)))));
-    if(note)note=`<p class="s">${note}</p>`;
+    // The focus goes to the question or to the button below the note, so the note is their description: otherwise nobody would hear it.
+    const heard=note&&' aria-describedby="also"';
+    if(note)note=`<p class="s" id="also">${note}</p>`;
     if(!ASK[k]){
-      frame(w,`${note}<p class="trail">${own?'':'In this verse: '}${esc(w.f)}</p>${own?'':`<p class="s">Your answer, ${trail}, fits the form too.</p>`}<p class="s">from <span class="from" lang="grc">${esc(w.l)}</span>: ${esc(w.m)}</p><div class="b"><button class="main" data-b="next">${i+1<round.length?'Next word':'See the result'}</button></div>`,{next(){i++;next()}},'.main');
+      frame(w,`${note}<p class="trail">${own?'':'In this verse: '}${esc(w.f)}</p>${own?'':`<p class="s">Your answer, ${trail}, fits the form too.</p>`}<p class="s">from <span class="from" lang="grc">${esc(w.l)}</span>: ${esc(w.m)}</p><div class="b"><button class="main" data-b="next"${heard}>${i+1<round.length?'Next word':'See the result'}</button></div>`,{next(){i++;next()}},'.main');
       return;
     }
     const right=[...new Set(left.map(p=>answer(p,k)))];let first=true;asked++;
-    frame(w,`<p class="trail">${trail}</p>${note}<h3 tabindex="-1">${ASK[k][0]}</h3><div class="four">${options(k,answer(lead,k),right).map(a=>`<button data-b="try" data-a="${a}">${a[0].toUpperCase()+a.slice(1)}</button>`).join('')}</div><p role="status"></p>`,{try(b){
+    frame(w,`<p class="trail">${trail}</p>${note}<h3 tabindex="-1"${heard}>${ASK[k][0]}</h3><div class="four">${options(k,answer(lead,k),right).map(a=>`<button data-b="try" data-a="${a}">${a[0].toUpperCase()+a.slice(1)}</button>`).join('')}</div><p role="status"></p>`,{try(b){
       const a=b.dataset.a,also=right.filter(x=>x!==a);
       if(also.length<right.length){
         if(first)good++;
