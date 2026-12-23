@@ -1,4 +1,4 @@
-# 0010. Sentences and clauses come from the MACULA trees, their meaning from hand-written labels
+# 0010. Sentences and clauses come from the MACULA trees, their meaning from labels written for each place
 
 Status: accepted
 Date: 2026-12-23
@@ -37,7 +37,7 @@ What a link means: taken from a rule for each word, from the trees, or written b
 
 **What the trees have wrong in one place only is corrected by place**, as with the tags (ADR 0004). A correction names its word, and the extract is refused if another word stands there.
 
-**The kind of link is written by hand** in `data/john/backbone/NN.tsv`: purpose, result, reason, content, condition, time or comparison. The word alone does not decide it. Where scholars differ, all the kinds are given with a note, so that a defensible answer need not be called wrong. Every link of a chapter needs its label, and a chapter without a file gets no `sentences`: it is complete or absent, because a gap would look like a sentence without links.
+**The kind of link is written for each place**, not taken from a rule, in `data/john/backbone/NN.tsv`: purpose, result, reason, content, condition, time or comparison. The word alone does not decide it. Where scholars differ, all the kinds are given with a note, so that a defensible answer need not be called wrong. Every link of a chapter needs its label, and a chapter without a file gets no `sentences`: it is complete or absent, because a gap would look like a sentence without links.
 
 **The id of a sentence is the place of its first word**, as `3:16:1`. A reader's record of what to review will point at it. A running number would move with every correction before it, and the record would then speak of another sentence.
 
@@ -48,5 +48,5 @@ What a link means: taken from a rule for each word, from the trees, or written b
 - If a rule or a correction moves the beginning of a sentence, its id changes and a record of it is lost. Changes to the rules therefore need a look at the ids in the diff.
 - The rules are fitted to John. Another book needs its result read through in the same way, and corrections of its own.
 - The edition marks speech only with a capital letter, so where a speech ends is a judgement in some places.
-- The labels are made by a language model, and no teacher has confirmed them. `checked` is `false` for all of them; there is no place to record a check yet.
+- The labels are made by language models: several Claude models read each place independently, and their answers were compared with the words of the BSB and UBG translators. In 61 of 619 places more than one kind is right and all are given. Models of one family can share a mistake, which is why the translators were asked too, but this is no check by a teacher, and none has confirmed them. `checked` is `false` for all of them; there is no place to record a check yet.
 - The rules and the corrections by place were made by a language model too.
