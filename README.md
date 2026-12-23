@@ -11,7 +11,7 @@ The name is Greek τριπλᾶ, "threefold". It follows Origen's Hexapla, which
 - **Ask for a hint.** Many verses have one or more under your own translation: what to notice, and what to watch out for. A hint lights the Greek words it is about and never translates them.
 - **Your translation stays with you.** It is saved only in your browser, and the bar warns you if the browser cannot save it. "Copy my translation" copies the text of the open chapter.
 - **Check yourself.** Two exercises on the words of the open chapter, and one on its sentences. "Match the pairs" sets six Greek words beside eight meanings. "Take a word apart" asks about a form in its verse, one question at a time: part of speech, case, tense and so on. Many Greek forms can be more than one thing, so every answer that the form allows is right, and the page says what else it can be; a rare further parsing can still count as wrong. Nothing is stored.
-- **Find the backbone.** A third exercise in "Check yourself", on whole sentences. First find the verb that carries the sentence, then say what each linking word brings in: a purpose, a result, a reason and so on. A wrong answer gets its own reason, and the sentence comes back later in the round. Where scholars read a link in more than one way, each of these answers is right. At the end the clauses stand under one another, each with what it does.
+- **Find the backbone.** A third exercise in "Check yourself", on whole sentences. First find the main verb, then say what each linking word brings in: a purpose, a result, a reason and so on. A wrong answer gets its own reason, and the sentence comes back later in the round. Where scholars read a link in more than one way, each of these answers is right. At the end the clauses stand under one another, each with what it does.
 - **Keep a copy, or send it.** "My work" saves the translation of all chapters to a file, and shares that file where the browser can. Chrome and Edge on a computer ask where to save it; other browsers put it among your downloads. Opening a file replaces your whole translation, so the page first offers to save the one you have. Published translations stay covered: the file does not say which verses you have opened.
 - **Go to any place.** Choose a chapter at the top, or write it in the address: `index.html#6` opens chapter 6 and `index.html#6:44` scrolls to a verse.
 
@@ -30,7 +30,7 @@ python3 tools/build_data.py
 
 The first script lists the words that have no counterpart in a translation. Those lines are expected.
 
-The data also holds the sentences of each chapter: which verb carries a sentence, which clauses hang on it, and what each linking word (ὅτι, ἵνα, εἰ and others) says, such as purpose or reason. "Find the backbone" asks about them.
+The data also holds the sentences of each chapter: which verb is the main one, which clauses hang on it, and what each linking word (ὅτι, ἵνα, εἰ and others) says, such as purpose or reason. "Find the backbone" asks about them.
 
 The JSON and the data inside `index.html` are generated. Corrections go into the tables beside it: `links-pl/`, `links-en/corrections.tsv`, `hints/`, `backbone/`, `meanings.tsv` and `topics.txt`. See the [glossary](docs/glossary.md), the [gotchas](docs/gotchas.md) and the [decisions](docs/adr).
 

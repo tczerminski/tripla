@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tripla: the Gospel of John in columns</title>
-<meta name="claude:search" content="A reader for the Gospel of John in three columns: the Greek text, a Polish or English translation, and your own translation, with hints on what to notice in a verse. Styled like an old book page: ecru, sepia and rubric red. The chosen word turns red and a thread links it to its counterpart in the translation; its dictionary form and parsing appear below. Exercises on the open chapter: matching meanings, taking forms apart, finding the verb that carries a sentence. An interlinear New Testament in the spirit of the Hexapla.">
+<meta name="claude:search" content="A reader for the Gospel of John in three columns: the Greek text, a Polish or English translation, and your own translation, with hints on what to notice in a verse. Styled like an old book page: ecru, sepia and rubric red. The chosen word turns red and a thread links it to its counterpart in the translation; its dictionary form and parsing appear below. Exercises on the open chapter: matching meanings, taking forms apart, finding the main verb of a sentence. An interlinear New Testament in the spirit of the Hexapla.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{color-scheme:light;--gr:#e9dabb;--a:#f8f0dd;--b:#f2e6cc;--en:#eddfc3;--dock:#dfcda8;--ink:#2f2117;--soft:#6f5942;--line:#bfa67e;--red:#9c2a1b}
@@ -1579,7 +1579,7 @@ function home(){
   <button data-b="pairs"><b>Match the pairs</b><span class="s">Six Greek words and their meanings.</span><i><span lang="grc">φῶς</span> — light</i></button>
   <button data-b="drill"><b>Take a word apart</b><span class="s">What part of speech is it? Which case, which tense? One question at a time.</span><i><span lang="grc">φῶς</span> — noun, nominative…</i></button></div></section>${sentences().length?`
   <section class="group"><h3>Sentences</h3><div class="two">
-  <button data-b="backbone"><b>Find the backbone</b><span class="s">The verb that carries the sentence, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`:''}`,
+  <button data-b="backbone"><b>Find the backbone</b><span class="s">The main verb, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`:''}`,
   {pairs:()=>pairs(true),drill:()=>drill(true),backbone:()=>backbone(true)},'h2',['x','Back to the text']);
 }
 const entry=([t,d])=>{const[l,f,m]=d.split('|');return{t:bare(t),l,f,m}},isName=l=>/^\p{Lu}/u.test(l);
@@ -1866,15 +1866,15 @@ function sentences(){
       words:all.flatMap(c=>c.words).sort((a,b)=>a-b),long:all.length>2};
   }).filter(s=>s.main.length&&(s.verbs.size||s.links.length));
 }
-// Why this word does not carry the sentence.
+// Why this word is not a main verb.
 function reason(s,n){
   const why=s.verbs.get(n),w=named(n);
   return why===undefined?'Not a verb.':[
     // Said of relative clauses and of indirect questions alike.
     `${w} stands in a clause that is only a part of another one.`,
-    `${w} is a participle: it describes, it does not carry the sentence.`,
-    `${w} is an infinitive: it depends on another word, it does not carry the sentence.`,
-    `${w} points (“${letters(textOf(n)).startsWith('δευ')?'come':'look'}!”). It does not carry the sentence.`,
+    `${w} is a participle: it describes, it is not a main verb.`,
+    `${w} is an infinitive: it depends on another word, it is not a main verb.`,
+    `${w} points (“${letters(textOf(n)).startsWith('δευ')?'come':'look'}!”). It is not a main verb.`,
   ][why]||`${w} stands in the clause that ${named(why)} opens.`;
 }
 // The sentence that closed the last round. No round opens with it.
@@ -1919,7 +1919,7 @@ function backbone(anew){
   const heard=ver=>ver&&' aria-describedby="ver"';
   function verbs(){
     const{s}=queue[i],n=s.main.length,found=new Set(),count=['two','three','four','five'][n-2];
-    frame(`<h3 tabindex="-1">${n>1?`${cap(count)} verbs carry this sentence. Find ${n>2?`all ${count}`:'both'}.`:'Which verb carries the sentence?'}</h3><p class="g" lang="grc">${line(s.words,w=>`<button data-b="word" data-n="${w}">${esc(textOf(w))}</button>`)}</p><p role="status">Choose a word in the sentence.</p>`,{word(b){
+    frame(`<h3 tabindex="-1">${n>1?`This sentence has ${count} main verbs. Find ${n>2?`all ${count}`:'both'}.`:'Which is the main verb?'}</h3><p class="g" lang="grc">${line(s.words,w=>`<button data-b="word" data-n="${w}">${esc(textOf(w))}</button>`)}</p><p role="status">Choose a word in the sentence.</p>`,{word(b){
       const w=+b.dataset.n;
       if(!s.main.includes(w)){miss();strike(b,reason(s,w));return}
       found.add(w);b.setAttribute('aria-pressed',true);
@@ -1941,7 +1941,7 @@ function backbone(anew){
   }
   function glance(ver){
     const{s}=queue[i];
-    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: what carries the sentence. Further in: what hangs on another line.</p>${after(i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
+    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: the main verbs. Further in: what hangs on another line.</p>${after(i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
   }
   function result(){
     closed=queue.at(-1).s.id;

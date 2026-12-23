@@ -6,7 +6,7 @@ Reading and checking the files is the work of build.py.
 import re
 
 KINDS = {"purpose", "result", "reason", "content", "condition", "time", "comparison"}
-# Participles and infinitives by the mood in their code: they never carry a sentence.
+# Participles and infinitives by the mood in their code: they are never main verbs.
 NOT_FINITE = {"P": "participle", "N": "infinitive"}
 
 

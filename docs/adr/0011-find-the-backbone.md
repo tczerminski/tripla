@@ -1,11 +1,11 @@
-# 0011. "Find the backbone" asks for the verb that carries a sentence and for what each link says
+# 0011. "Find the backbone" asks for the main verb of a sentence and for what each link says
 
 Status: accepted
 Date: 2026-12-23
 
 ## Context
 
-A reader can know every word of a sentence and still lose its thread: which verb carries it, and what the clauses under ὅτι or ἵνα say about it. The two exercises of ADR 0009 stop at the word. The data now has the sentences, their clauses and the kinds of link (ADR 0010), so the page can ask.
+A reader can know every word of a sentence and still lose its thread: which verb is the main one, and what the clauses under ὅτι or ἵνα say about it. The two exercises of ADR 0009 stop at the word. The data now has the sentences, their clauses and the kinds of link (ADR 0010), so the page can ask.
 
 The aim is that the reader takes a sentence apart alone, later and in another text. An exercise that explains first and asks afterwards feels easier and leaves less behind.
 
@@ -27,11 +27,11 @@ How to show progress: points, streaks and badges, or a plain count.
 
 ## Decision
 
-**The verb first, then up to three links, then the sentence at a glance.** A sentence is asked about if it has a main verb and something beside it to tell it from: another verb form or a link. "He says to him" has nothing to find.
+**The verb first, then up to three links, then the sentence at a glance.** A sentence is asked about if it has a main verb and something beside it to tell it from: another verb form or a link. "He says to him" has nothing to find. The question says "main verb", as the textbooks do. "The verb that carries the sentence" is a picture that would need an explanation of its own.
 
 **Answers before explanations.** No translation, meaning, parsing or structure is in sight until the reader has answered. The structure comes last, as a check of what was found.
 
-**A wrong word gets its own reason**: it is no verb, it is a participle or an infinitive, it only points (ἰδού), or it stands in the clause that a named word opens. The data knows why each verb form does not carry its sentence, so the reason is about this word. A wrong kind of link gets the question that it would answer ("what for?"), because trying that question on the sentence is the method to be learned.
+**A wrong word gets its own reason**: it is no verb, it is a participle or an infinitive, it only points (ἰδού), or it stands in the clause that a named word opens. The data knows why each verb form is not a main verb, so the reason is about this word. A wrong kind of link gets the question that it would answer ("what for?"), because trying that question on the sentence is the method to be learned.
 
 **Where words are left out, the page says so.** A speech can stand inside the sentence that reports it (18:6), and a clause inside another (9:31). The words around the gap would read as neighbours, so "…" stands between them. The words of the gap are not shown, because they belong to another sentence or line.
 

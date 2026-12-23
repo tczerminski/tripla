@@ -24,7 +24,7 @@ Names as they appear in the data and the code.
 | **sentence** | What a reader takes apart at a time: a main clause, or several joined, with all that hangs on them; direct speech is a sentence apart from the words that report it. It may run over verses. In the JSON: `sentences` (ADR 0010). |
 | **clause** | The words around one verb, with the relative clauses, participles and infinitives that belong to it. It is **main**, or **dependent** when it is under a linking word. |
 | **depth** | How many clauses stand above a clause: 0 for a main clause, and for a dependent one that stands alone. |
-| **pointing word** (`pointer`) | ἰδού, ἴδε, δεῦτε or δεῦρο ("look", "come") in a clause that another main verb carries (`POINTING`). |
+| **pointing word** (`pointer`) | ἰδού, ἴδε, δεῦτε or δεῦρο ("look", "come") in a clause with another main verb (`POINTING`). |
 | **linking word** (`link`) | The word that opens a dependent clause, such as ὅτι or ἵνα. Not the same as a **link** to a translation. |
 | **kind** (`kinds`) | What a linking word says: purpose, result, reason, content, condition, time or comparison. More than one where scholars differ, then with a `note`. A hint has a `kind` of its own: notice or watch-out. |
 | **label** | A row of `backbone/NN.tsv`: the kinds and the note of one linking word. |
@@ -39,9 +39,9 @@ Names as they appear in the data and the code.
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
 | **bar** | The strip at the bottom that describes the lit Greek words. Several stand in columns: three in a row, two up to 1120 px, one up to 680 px. |
 | **Check yourself** | The dialog with the exercises on the open chapter: "Match the pairs" and "Take a word apart" on its words (ADR 0009), "Find the backbone" on its sentences (ADR 0011). |
-| **Find the backbone** | The exercise that asks which verb carries a sentence and what its linking words bring in (`backbone`). |
-| **main verb** (`main`) | A verb that carries the sentence. One sentence can have several. |
-| **`why`** | Why a verb form does not carry its sentence: `relative` (in a relative clause or an indirect question), `participle`, `infinitive`, `pointer` (a pointing word), or `link` (under a linking word). Not the **kind** "reason". |
+| **Find the backbone** | The exercise that asks for the main verb of a sentence and what its linking words bring in (`backbone`). |
+| **main verb** (`main`) | The verb without which the sentence falls apart: everything else hangs on it. One sentence can have several. |
+| **`why`** | Why a verb form is not a main verb: `relative` (in a relative clause or an indirect question), `participle`, `infinitive`, `pointer` (a pointing word), or `link` (under a linking word). Not the **kind** "reason". |
 | **open question** | A link with more than one right kind. |
 | **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth. |
 | **round** | One go at an exercise: up to six pairs, up to five words to take apart, or up to five sentences and those that come back. |

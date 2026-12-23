@@ -5,7 +5,7 @@ Date: 2026-12-23
 
 ## Context
 
-A learner who knows every word of a sentence can still fail to read it, because the sentence is not taken apart: which verb carries it, what hangs on what, and what a linking word says about the two clauses. ὅτι is "that" in one place and "because" in another. The data so far had words, forms and links to translations, but nothing above the word.
+A learner who knows every word of a sentence can still fail to read it, because the sentence is not taken apart: which verb is the main one, what hangs on what, and what a linking word says about the two clauses. ὅτι is "that" in one place and "because" in another. The data so far had words, forms and links to translations, but nothing above the word.
 
 ## Options
 
@@ -29,14 +29,14 @@ What a link means: taken from a rule for each word, from the trees, or written b
 - A postpositive (δέ, γάρ, οὖν, μέν) goes with the clause in which it stands. "Ὅτε οὖν ἦλθεν," is one clause.
 - A subject that stands before the linking word belongs to the main clause, though the trees put it in the dependent one: in 16:21 ἡ γυνὴ goes with λύπην ἔχει. Other words before the link, such as δι' ἐμοῦ in 10:9, stay in the dependent clause, whose verb they go with.
 - A question mark or a colon ends a clause even where no verb is written: Τί οὖν; is one (1:21).
-- ἰδού, ἴδε, δεῦτε and δεῦρο do not carry a clause that has another main verb. In "look, your king is coming" (12:15) a reader who looks for the backbone should find "is coming". The role of such a word is `pointer`. Alone in its clause it is the main verb (1:29).
+- ἰδού, ἴδε, δεῦτε and δεῦρο are not the main verb of a clause that has another one. In "look, your king is coming" (12:15) a reader who looks for the backbone should find "is coming". The role of such a word is `pointer`. Alone in its clause it is the main verb (1:29).
 - εἰ, ἐάν, ὡς, καθώς and ἕως without a finite verb of their own open no clause: εἰ μὴ ἕν is "except one", and asking for a condition there would teach something wrong.
 
 **Sentences, not verses.** Verse numbers were added long after the text and often cut a sentence: 13:2-4 is one. A sentence belongs to the chapter of its first word, and a word is named by verse and number, because the sentence may run over verses.
 
 **A full stop always ends a sentence**, also where the trees go on over it, as in 1:43 and 11:41. The reader sees the stop, and a sentence that runs past it would contradict the page. A linking word stays on its side of the stop, and what follows does not hang on it.
 
-**Direct speech is set apart.** The trees make a speech the object of "said". Then "Jesus answered" would carry nearly every sentence, and the sentence that is worth reading would be a dependent clause. So the words that report a speech are one sentence and the speech is another. After ὅτι the speech stays a dependent clause, because the Greek has made it one. What the narrator adds after a speech is a sentence of its own too: "for Jews have no dealings with Samaritans" (4:9), or "that the word might be fulfilled" (18:9). Joined to "he said" across the speech, it would be read as part of a sentence that ended before the speech began.
+**Direct speech is set apart.** The trees make a speech the object of "said". Then "Jesus answered" would be the main clause of nearly every sentence, and the sentence that is worth reading would be a dependent clause. So the words that report a speech are one sentence and the speech is another. After ὅτι the speech stays a dependent clause, because the Greek has made it one. What the narrator adds after a speech is a sentence of its own too: "for Jews have no dealings with Samaritans" (4:9), or "that the word might be fulfilled" (18:9). Joined to "he said" across the speech, it would be read as part of a sentence that ended before the speech began.
 
 **What the trees have wrong in one place only is corrected by place**, as with the tags (ADR 0004). A correction names its word, and the extract is refused if another word stands there. Some of these are readings: in 14:19 "you also will live" is the main clause and "because I live" its reason, as the BSB and the UBG have it, though both could stand under ὅτι. So too in 14:30-31: "so I do" (ποιῶ) is a main verb beside ἔχει, and the clauses with ἵνα and καθώς hang on it.
 

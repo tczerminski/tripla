@@ -38,7 +38,7 @@ PHRASES = {"np", "pp"}
 # The verb after these is not theirs: "except the one who is from God: he has seen", "like the
 # branch, and it withers".
 NOT_LINKS = {(6, 46, 7): "εἰ", (15, 6, 9): "ὡς"}
-# Verbs that carry a clause of their own, though the tree has them in one that stands for a noun.
+# Main verbs of a clause of their own, though the tree has them in one that stands for a noun.
 MAIN = {
     (1, 45, 17): "εὑρήκαμεν",
     # The narrator adds what the servants knew, and at 4:2 who it was that baptised.
