@@ -178,13 +178,13 @@ TAKE_APART = (
           if (question() === q) {
             asked.wrong.push(answer);
             const said = all('[role=status]').map(text).join(' ');
-            if (said !== 'Not this one. Try again.') word.faults.push('said: ' + said);
+            if (said !== '✗ Incorrect. Try again.') word.faults.push('said: ' + said);
           } else asked.right = answer;
           const at = document.activeElement;
           if (!dialog().contains(at) || at === dialog() || at.disabled)
             word.faults.push(`the focus is lost after ${q}`);
         }
-        const also = text(dialog()).match(/Right\. This form can also be ([^.]*)\./);
+        const also = text(dialog()).match(/✓ Correct\. This form can also be ([^.]*)\./);
         asked.also = also ? also[1].split(' or ') : [];
       }
       await until('the end of the word', forward);
@@ -253,6 +253,18 @@ class Check:
           return [...ids.map(id => document.getElementById(id)).filter(Boolean), ...status]
             .map(e => e.textContent).concat(e.ariaDescription || '').join(' ');
         }""")
+
+    def ink(self, sign):
+        """The colours of a sign and of the word beside it."""
+        return self.dialog.evaluate(
+            """(d, sign) => {
+              const walker = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), found = new Set();
+              while (walker.nextNode()) if (RegExp(sign).test(walker.currentNode.data))
+                found.add(getComputedStyle(walker.currentNode.parentElement).color);
+              return [...found];
+            }""",
+            sign,
+        )
 
     def card(self, text):
         """A Greek word or a meaning in "Match the pairs"."""

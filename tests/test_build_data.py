@@ -1,6 +1,7 @@
 """tools/build_data.py: the chapters of data/john, written into index.html."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -167,3 +168,158 @@ def test_the_line_ends_of_the_hand_written_part_are_kept(root):
     page.write_bytes(head + b"\r\n" + body)
     build_page(root)
     assert page.read_bytes() == head + b"\r\n" + body
+
+
+# The sentences, on one line after the verses
+
+
+WHY = ["relative", "participle", "infinitive", "pointer"]
+KINDS = ["purpose", "result", "reason", "content", "condition", "time", "comparison"]
+
+
+def sentences_in(page=PAGE):
+    """The line of the sentences as it stands in the page, and what it holds."""
+    _, _, after = split_page(page)
+    end, line = after.split("\n")[:2]
+    # Nothing but the end of the verses stands between the two.
+    assert end == ";"
+    assert line.startswith("const Z=[") and line.endswith(";"), line[:80]
+    assert len(re.findall("^const Z", after, re.MULTILINE)) == 1
+    text = line.removeprefix("const Z=").removesuffix(";")
+    return text, json.loads(text)
+
+
+def unpacked(chapter, sentence):
+    """A sentence of the page in the form of the JSON files."""
+
+    def place(number):
+        return [number // 100, number % 100]
+
+    def clause(depth, runs, link=None, kinds="", note=""):
+        words = [
+            place(n) for a, b in zip(runs[::2], runs[1::2], strict=True) for n in range(a, b + 1)
+        ]
+        if link is None:
+            return {"words": words, "depth": depth}
+        kinds = [KINDS[int(k)] for k in kinds]
+        return {"words": words, "depth": depth, "link": place(link), "kinds": kinds, "note": note}
+
+    def verb(word, why):
+        if why < len(WHY):
+            return {"word": place(word), "why": WHY[why]}
+        return {"word": place(word), "why": "link", "link": place(why)}
+
+    first, main, clauses, verbs = sentence
+    return {
+        "id": "{}:{}:{}".format(chapter, *place(first)),
+        "main": [place(n) for n in main],
+        "clauses": [clause(*c) for c in clauses],
+        "verbs": [verb(*v) for v in verbs],
+    }
+
+
+def in_the_file(n):
+    """The sentences of a chapter's file, without the mark of a teacher's review: like that of
+    the hints, it is not shown."""
+    data = json.loads((ROOT / JOHN / f"{n:02}.json").read_text(encoding="utf-8"))
+    for clause in (c for s in data["sentences"] for c in s["clauses"]):
+        clause.pop("checked", None)
+    return data["sentences"]
+
+
+def test_the_page_holds_every_sentence_as_its_file_does():
+    _, chapters = sentences_in()
+    assert len(chapters) == 21
+    for n, sentences in enumerate(chapters, 1):
+        assert [unpacked(n, s) for s in sentences] == in_the_file(n), n
+
+
+def test_two_famous_sentences_are_packed_like_this():
+    _, chapters = sentences_in()
+    packed = {s[0]: s for s in chapters[2]}
+    assert packed[1601] == [
+        1601,
+        [1603],
+        [
+            [0, [1601, 1607]],
+            [1, [1608, 1613], 1608, "1"],
+            [2, [1614, 1621], 1614, "0"],
+            [2, [1622, 1625]],
+        ],
+        [[1613, 1608], [1617, 1], [1621, 1614], [1623, 1614]],
+    ]
+    note = "Does ὅτι tell what αὕτη stands for, or does it give a reason?"
+    assert packed[1901][2][1] == [1, [1906, 1912], 1906, "32", note]
+
+
+def test_the_sentences_are_as_short_as_json_allows():
+    text, chapters = sentences_in()
+    short = json.dumps(chapters, ensure_ascii=False, separators=(",", ":"))
+    assert text == short.replace("<", "\\u003c")
+    # Neighbours are one run, an empty note is left out.
+    for clause in (c for sentences in chapters for s in sentences for c in s[2]):
+        runs = clause[1]
+        assert all(b + 1 < a for b, a in zip(runs[1::2], runs[2::2], strict=False)), clause
+        assert clause[-1] != ""
+
+
+def change(root, chapter, edit):
+    path = root / JOHN / f"{chapter:02}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    edit(data)
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def first_link(data):
+    return next(c for s in data["sentences"] for c in s["clauses"] if "link" in c)
+
+
+def test_a_chapter_without_sentences_gives_an_empty_list_and_the_verses_stay(root):
+    page = root / "index.html"
+    verses = page.read_text(encoding="utf-8").split("const Z")[0]
+    change(root, 3, lambda data: data.pop("sentences"))
+    build_page(root)
+    # To the byte: the verses know nothing of the sentences.
+    assert page.read_text(encoding="utf-8").split("const Z")[0] == verses
+    _, sentences = sentences_in(page)
+    _, old = sentences_in()
+    assert sentences == [*old[:2], [], *old[3:]]
+
+
+@pytest.mark.parametrize("why", WHY)
+def test_every_reason_of_a_verb_reaches_the_page(root, why):
+    verb = {"word": [1, 1], "why": why}
+    change(root, 3, lambda data: data["sentences"][0]["verbs"].append(verb))
+    build_page(root)
+    _, chapters = sentences_in(root / "index.html")
+    assert unpacked(3, chapters[2][0])["verbs"][-1] == verb
+
+
+def test_a_note_that_looks_like_code_stays_a_note(root):
+    page = root / "index.html"
+    note = 'A "note" \\1 \\g<0> ];\nconst Z=[];\n</script><!--<script>'
+    change(root, 3, lambda data: first_link(data).update(note=note))
+    build_page(root)
+    text, chapters = sentences_in(page)
+    assert "<" not in text
+    notes = [c[4] for s in chapters[2] for c in s[2] if len(c) > 4]
+    assert note in notes
+    # Nor does it mislead the next build.
+    shutil.copy(ROOT / JOHN / "03.json", root / JOHN)
+    build_page(root)
+    assert page.read_bytes() == PAGE.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda data: data.update(sentences=5),
+        lambda data: data["sentences"][0].pop("main"),
+        lambda data: first_link(data).update(kinds=["cause"]),
+        lambda data: data["sentences"][0]["verbs"].append({"word": [1, 1], "why": "noun"}),
+    ],
+    ids=["no list", "no main verb given", "an unknown kind", "an unknown reason"],
+)
+def test_damaged_sentences_are_refused_by_name(root, edit):
+    change(root, 7, edit)
+    assert_refused(root, r"07\.json")

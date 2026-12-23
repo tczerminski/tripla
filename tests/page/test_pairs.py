@@ -7,6 +7,7 @@ from playwright.sync_api import expect
 
 from exercises import APART, ENTRY, PAIRS, Check, once_per_chapter, seeded
 from grammar import GREEK, SYNONYMS, clash, next_round, words_to_match
+from reader import RED
 from test_forms import page_with, verses_of
 
 CHAPTERS = range(1, 22)
@@ -245,7 +246,8 @@ def test_a_wrong_pair_is_said_cleared_and_can_be_tried_again(start, first):
         pair = [check.card(g), check.card(wrong)]
         for card in pair if first == "Greek" else pair[::-1]:
             card.click()
-        expect(check.status).to_have_text(f"{g} is not “{wrong}”. Try again.")
+        expect(check.status).to_have_text(f"✗ Incorrect. {g} is not “{wrong}”. Try again.")
+        assert check.ink("✗|Incorrect") == [RED]
         assert check.chosen() == []
         expect(check.dialog.locator("svg path")).to_have_count(0)
     check.card(g).click()
