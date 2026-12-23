@@ -186,6 +186,18 @@ def test_the_switch_is_used_and_keeps_the_focus(at_choices, way):
     assert contexts(check) == 1
 
 
+def test_the_switch_takes_the_focus_where_a_click_gives_none(at_choices):
+    """Safari does not focus a button that is clicked; here the page is kept from it as well."""
+    check = at_choices(script="addEventListener('mousedown', e => e.preventDefault(), true);")
+    for name, other in [(OFF, ON), (ON, OFF)]:
+        check.dialog.get_by_role("heading").first.focus()
+        switch(check, name).hover()
+        check.page.mouse.down()
+        expect(check.button(name)).not_to_be_focused()
+        check.page.mouse.up()
+        expect(check.button(other)).to_be_focused()
+
+
 def test_the_switch_stays_under_the_finger(at_choices):
     """On a low screen the choices scroll, and using the switch must not scroll them back."""
     check = at_choices(width=375, height=500)
@@ -239,6 +251,33 @@ def test_the_choice_outlasts_the_page(at_choices, john):
     check.open()
     switch(check, OFF)
     assert wrong_then_right(check, john) == ("", "")
+    # What an earlier visit wanted makes nothing in this one.
+    assert contexts(check) == 0
+
+
+def test_every_tab_keeps_its_own_choice_until_it_is_loaded_again(at_choices, john):
+    told = (
+        "addEventListener('storage', e => { if (e.key === 'tripla-sound') window.told = true; });"
+    )
+    first = at_choices(script=told)
+    tab = first.r.tab()
+    tab.page.add_init_script(RECORD + told + seeded(1))
+    second = Check(tab.open("#6")).open()
+    one, other = first, second
+    for on in (True, False):
+        turn(one, on)
+        # The other page has heard of the change before it is looked at.
+        other.page.wait_for_function("window.told")
+        for check, sounds in ((one, on), (other, not on)):
+            switch(check, ON if sounds else OFF)
+            heard_there = wrong_then_right(check, john)
+            assert heard_there == (("wrong", "right") if sounds else ("", ""))
+            check.button("All exercises").click()
+            switch(check, ON if sounds else OFF)
+        other.r.open("#6")
+        other.open()
+        switch(other, ON if on else OFF)
+        one, other = other, one
 
 
 @pytest.mark.parametrize(
@@ -577,6 +616,115 @@ def test_the_exercises_go_on_without_a_sound(at_choices, john, kept, failure):
     assert check.page.evaluate("window.unhandled") == []
     if "AudioContext" not in failure:
         assert check.page.evaluate("window.met") >= 1
+
+
+@pytest.mark.parametrize("first", [True, False], ids=["the first sound", "a later one"])
+def test_a_refusal_does_not_silence_the_next_sound(at_choices, john, first):
+    check = at_choices(
+        script="""window.refusals = 0;
+        const works = AudioContext.prototype.resume;
+        AudioContext.prototype.resume = function () {
+          if (!window.refusals) return works.call(this);
+          window.refusals--;
+          return Promise.reject(new DOMException('not now', 'NotAllowedError'));
+        };"""
+    )
+    heard(check)
+    if first:
+        check.page.evaluate("window.refusals = 1")
+    turn(check)
+    assert heard(check) == [(OFF, "" if first else "right")]
+    if not first:
+        check.page.evaluate("window.refusals = 1")
+    assert wrong_then_right(check, john) == ("wrong" if first else "", "right")
+    assert check.page.evaluate("[window.refusals, window.unhandled]") == [0, []]
+
+
+# A context that waits, as in a browser that lets no sound through yet. While window.waits is true
+# resume() has no answer; letThrough() gives it to all who wait, in the order of asking, and what
+# sounds then stands beside "let through" in the list of clicks.
+WAITS = """window.waits = false;
+const waiting = [], goesOn = AudioContext.prototype.resume;
+Object.defineProperty(AudioContext.prototype, 'state', {
+  get() { return window.waits ? 'suspended' : 'running'; },
+});
+AudioContext.prototype.resume = function () {
+  const done = goesOn.call(this);
+  return window.waits ? new Promise(resolve => waiting.push(resolve)) : done;
+};
+window.letThrough = async () => {
+  window.waits = false;
+  window.clicks.push({on: 'let through', pitches: [], resumed: window.contexts[0]});
+  const asked = waiting.splice(0);
+  asked.forEach(resolve => resolve());
+  await new Promise(r => setTimeout(r));
+  return asked.length;
+};"""
+
+
+@pytest.mark.parametrize(
+    ("answers", "then", "sound"),
+    [
+        (["wrong"], None, "wrong"),
+        (["wrong", "wrong", "right"], None, "right"),
+        (["wrong", "right", "wrong"], None, "wrong"),
+        (["wrong", "right"], "off", ""),
+        # Turned on again, it lets the reader hear the sound of a right answer.
+        (["right", "wrong"], "off and on", "right"),
+    ],
+)
+def test_only_the_last_sound_is_left_of_those_that_waited(at_choices, john, answers, then, sound):
+    check = at_choices(script=WAITS)
+    check.page.evaluate("window.waits = true")
+    turn(check)
+    meanings = {w.lemma: w.meaning for w in words_to_match(john[6])}
+    check.choice(PAIRS).click()
+    greek, shown = check.cards()
+    # A meaning that is left over at the end, so it is never joined.
+    spare = next(m for m in shown if m not in {meanings[g] for g in greek})
+    for word, answer in zip(greek, answers, strict=False):
+        own = meanings[word]
+        check.card(word).click()
+        check.card(own if answer == "right" else spare).click()
+        if answer == "right":
+            expect(check.card(own)).to_have_attribute("aria-disabled", "true")
+        else:
+            expect(check.status).to_contain_text("✗ Incorrect.")
+    if then:
+        check.button("All exercises").click()
+        turn(check, on=False)
+    if then == "off and on":
+        turn(check)
+    # Nothing sounded so far, and something did wait.
+    assert {made for _, made in heard(check)} == {""}
+    assert check.page.evaluate("window.letThrough()") >= 1
+    check.r.frames()
+    assert heard(check) == [("let through", sound)]
+    # From now on every answer has its own sound again.
+    if not then:
+        check.button("All exercises").click()
+    elif then == "off":
+        turn(check)
+    assert wrong_then_right(check, john) == ("wrong", "right")
+    assert contexts(check) == 1
+
+
+def test_quick_answers_have_a_sound_each_while_the_context_runs(at_choices, john):
+    """As fast as a browser can hand over clicks: one after another, with nothing between."""
+    check = turn(at_choices(script=WAITS))
+    word, own, other = first_pair(john, check)
+    heard(check)
+    check.page.evaluate(
+        """async names => {
+          const cards = [...document.querySelectorAll('dialog button[aria-pressed]')];
+          for (const name of names) {
+            cards.find(b => b.textContent === name).click();
+            await new Promise(r => setTimeout(r));
+          }
+        }""",
+        [word, other, word, other, word, own],
+    )
+    assert [sound for _, sound in heard(check)] == ["", "wrong", "", "wrong", "", "right"]
 
 
 def test_the_browser_as_it_is(reader, john):
