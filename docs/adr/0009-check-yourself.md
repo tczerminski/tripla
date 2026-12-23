@@ -1,6 +1,6 @@
 # 0009. Two exercises on the words of a chapter
 
-Status: accepted
+Status: accepted; "Nothing is stored" is superseded by [0012](0012-review-on-later-days.md)
 Date: 2026-12-23
 
 ## Context

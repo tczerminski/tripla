@@ -97,6 +97,14 @@ def close(r):
     expect(r.dialog).to_have_count(0)
 
 
+def was_opened(r):
+    """What came of an opening. Which write was refused does not tell: without the note of the day
+    of the last copy, which is a write too, the work is still opened."""
+    title = r.dialog.get_by_role("heading")
+    expect(title).to_have_text(re.compile("^(The file could not be opened|Opened)"))
+    return title.text_content().startswith("Opened")
+
+
 def cannot_store(r):
     r.expect_dialog(
         "The file could not be opened", "This browser cannot store it. Nothing was changed."
@@ -265,7 +273,7 @@ def test_the_file_holds_every_chapter_with_text_and_nothing_else(reader, zone, n
     r.expect_dialog("My work", name)
     file = json.loads(text)
     chapters = file.pop("chapters")
-    assert file == {"format": "tripla", "version": 1, "saved": now}
+    assert file == {"format": "tripla", "version": 1, "saved": now, "review": {"items": {}}}
     assert list(chapters) == ["1", "6", "10"]
     assert all(set(chapter) == {"mine"} for chapter in chapters.values())
     assert contents(chapters) == {n: content(HERE[key(n)]) for n in (1, 6, 10)}
@@ -596,10 +604,7 @@ def test_a_write_refused_at_any_moment_leaves_everything_as_it_was(reader):
         r.expect_dialog("Save your current work first?")
         fail_at(r, "setItem", nth)
         r.in_dialog("Open without saving").click()
-        expect(r.dialog.get_by_role("heading")).to_have_text(
-            re.compile("^(The file could not be opened|Opened)")
-        )
-        if r.page.evaluate("calls.setItem") < nth:
+        if was_opened(r):
             break
         cannot_store(r)
         close(r)
@@ -662,10 +667,7 @@ def test_work_that_cannot_be_put_back_stays_in_memory_as_unsaved(reader, removal
         fail_at(r, "setItem", nth, and_after=True)
         r.page.evaluate("window.removes = false")
         r.in_dialog("Open without saving").click()
-        expect(r.dialog.get_by_role("heading")).to_have_text(
-            re.compile("^(The file could not be opened|Opened)")
-        )
-        if r.page.evaluate("calls.setItem") < nth:
+        if was_opened(r):
             break
         r.expect_dialog("The file could not be opened", "This browser cannot store it.")
         close(r)

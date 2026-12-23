@@ -1,8 +1,10 @@
 import pytest
 from playwright.sync_api import Error, sync_playwright
 
+from exercises import KEY, seeded
 from pages import gospel
 from reader import Reader
+from review import TODAY, ZONE, Lesson, Review
 
 
 @pytest.fixture(scope="session")
@@ -42,3 +44,36 @@ def reader(browser):
 @pytest.fixture(scope="session")
 def john():
     return gospel()
+
+
+@pytest.fixture(scope="session")
+def lesson(john):
+    return Lesson(john)
+
+
+@pytest.fixture
+def review(reader, lesson):
+    """Opens the page on a day, with these items and this count of the day in its record, and
+    with other records beside it."""
+
+    def new(
+        items=None,
+        today=None,
+        address="#6",
+        day=TODAY,
+        hour=12,
+        zone=ZONE,
+        beside=None,
+        **options,
+    ):
+        r = reader(**{"script": seeded(1), "zone": zone, **options})
+        check = Review(r, lesson, zone).set_time(day, hour)
+        records = dict(beside or {})
+        if items is not None:
+            records[KEY] = {"items": items, "today": today or [day.isoformat(), 0]}
+        if records:
+            r.seed(records)
+        r.open(address)
+        return check
+
+    return new

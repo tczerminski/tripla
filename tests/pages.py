@@ -3,6 +3,7 @@
 import ast
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,3 +51,14 @@ def written(translation):
     return "/".join(
         f"{s['text']}={','.join(map(str, s['greek']))}" for s in translation["words"]
     )
+
+
+def page_of(commit, folder):
+    """The page as it was at a commit, as a file in this folder."""
+    page = Path(folder) / f"{commit}.html"
+    shown = subprocess.run(
+        ["git", "show", f"{commit}:{PAGE.name}"], cwd=ROOT, capture_output=True, check=False
+    )
+    assert shown.returncode == 0, f"the history has no {commit}: {shown.stderr.decode()}"
+    page.write_bytes(shown.stdout)
+    return page

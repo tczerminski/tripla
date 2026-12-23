@@ -26,7 +26,7 @@ from backbone_player import (
     sentences_of,
     wrong_kind,
 )
-from exercises import APART, PAIRS, Check, once_per_chapter, seeded
+from exercises import APART, KEY, PAIRS, Check, once_per_chapter, seeded
 from pages import build_page, split_page
 from reader import RED
 from test_layout import copy_of_the_page
@@ -75,9 +75,10 @@ def test_the_choices_are_in_two_groups_in_every_chapter(reader):
         check.r.go(f"#{chapter}")
         check.open()
         heads = check.dialog.get_by_role("heading").all_inner_texts()
-        assert heads == ["Check yourself", "Words", "Sentences"]
+        words, sentences = f"Words from John {chapter}", f"Sentences from John {chapter}"
+        assert heads == ["Check yourself", "Today", words, sentences]
         pairs, apart, backbone = (check.choice(name) for name in (PAIRS, APART, BACKBONE))
-        order = [check.heading("Words"), pairs, apart, check.heading("Sentences"), backbone]
+        order = [check.heading(words), pairs, apart, check.heading(sentences), backbone]
         ends = [check.r.box(e)["y"] for e in order]
         assert ends[0] < ends[1] <= ends[2] < ends[3] < ends[4]
         # The way back, and nothing else.
@@ -572,12 +573,13 @@ def test_a_chapter_with_nothing_to_find_does_not_offer_the_exercise(reader, tmp_
     page, own = page_with_sentences(tmp_path, lambda s: s is None)
     assert own == {}
     check = Check(reader().open("#2", page=page))
-    for chapter, heads in [(2, ["Words"]), (3, ["Words", "Sentences"]), (2, ["Words"])]:
+    for chapter, kinds in [(2, ["Words"]), (3, ["Words", "Sentences"]), (2, ["Words"])]:
         check.r.go(f"#{chapter}")
         check.open()
         shown = check.dialog.get_by_role("heading").all_inner_texts()
-        assert shown == ["Check yourself", *heads]
-        expect(check.choice(BACKBONE)).to_have_count(len(heads) - 1)
+        heads = [f"{kind} from John {chapter}" for kind in kinds]
+        assert shown == ["Check yourself", "Today", *heads]
+        expect(check.choice(BACKBONE)).to_have_count(len(kinds) - 1)
         check.button("Back to the text").click()
 
 
@@ -687,7 +689,8 @@ def test_leaving_anywhere_and_coming_back_starts_afresh(reader, tmp_path):
                 expect(r.greek(19, 1)).to_be_focused()
             else:
                 expect(check.entry).to_be_focused()
-    assert r.writes() == []
+    # The mistakes on the way, and nothing else.
+    assert {write[1] for write in r.writes()} == {KEY}
 
 
 # Chance
@@ -931,14 +934,14 @@ def test_a_new_start_forgets_the_old_round(reader, sentences):
     assert r["end"]["head"] == "5 of 5 right the first time"
 
 
-def test_the_exercise_stores_nothing(reader, sentences):
+def test_the_exercise_stores_only_what_went_wrong(reader, sentences):
     records = {"tripla-john-3": {"open": [1], "mine": ["Był człowiek"]}, "tripla-lang": "en"}
     check = Check(reader(script=seeded(1)).seed(records).open("#3"))
     stored = check.r.storage()
     play(check, sentences[3], 2, words="one", kinds="one")
     check.button("Back to the text").click()
-    assert check.r.writes() == []
-    assert check.r.storage() == stored
+    assert {write[1] for write in check.r.writes()} == {KEY}
+    assert {k: v for k, v in check.r.storage().items() if k != KEY} == stored
     assert check.page.evaluate("Object.keys(sessionStorage).length") == 0
 
 

@@ -25,6 +25,8 @@ from reader import Reader
 ENTRY = "Check yourself"
 PAIRS = "Match the pairs"
 APART = "Take a word apart"
+# The only record that the exercises write: what went wrong, for the daily review.
+KEY = "tripla-review"
 
 # Every shuffle and every choice of words of the page, the same in each run.
 SEEDED = """seed => { let s = seed; Math.random = () => {
@@ -71,7 +73,7 @@ const faults = () => {
 const open = async name => {
   named('All exercises')?.click();
   if (!dialog()) [...document.querySelectorAll('header button')]
-    .find(b => text(b) === 'Check yourself').click();
+    .find(b => text(b).startsWith('Check yourself')).click();
   const choice = () => all('button').find(b => text(b).startsWith(name));
   await until(name, choice);
   choice().click();
@@ -317,7 +319,7 @@ def once_per_chapter(browser, play):
         r = Reader(browser, width=375, height=800, script=seeded(chapter))
         try:
             log = play(Check(r.open(f"#{chapter}")), chapter)
-            assert r.errors == [] and r.writes() == []
+            assert r.errors == [] and {write[1] for write in r.writes()} <= {KEY}
             return log
         except (AssertionError, Error) as error:
             return error

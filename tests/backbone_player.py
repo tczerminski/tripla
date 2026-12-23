@@ -237,7 +237,8 @@ const boxes = e => {
 const allFaults = () => {
   const found = faults();
   const title = all('h2')[0], beside = [all('button')[0],
-    all('*').find(e => !e.children.length && /^John \d+(:\d+ · .*)?$/.test(text(e)))];
+    all('*').find(e => !e.children.length
+    && /^(John \d+(:\d+ · .*)?|\d+ of \d+|again)$/.test(text(e)))].filter(Boolean);
   for (const a of boxes(title)) for (const b of beside.flatMap(boxes))
     if (a.top < b.bottom && b.top < a.bottom && a.left < b.right + 4 && b.left < a.right + 4)
       found.push('the title touches its neighbour: ' + place());

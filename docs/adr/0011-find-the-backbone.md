@@ -1,6 +1,6 @@
 # 0011. "Find the backbone" asks for the main verb of a sentence and for what each link says
 
-Status: accepted
+Status: accepted; "Nothing is stored yet" is superseded by [0012](0012-review-on-later-days.md)
 Date: 2026-12-23
 
 ## Context

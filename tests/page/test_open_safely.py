@@ -24,7 +24,9 @@ from test_files import (
     records,
     refused,
     unreadable,
+    was_opened,
 )
+from test_last_copy import NOTHING_READ
 from test_saved import BLOCKED, faulty
 
 QUESTION = "Save your current work first?"
@@ -216,10 +218,7 @@ def test_no_text_of_a_file_that_was_not_opened_stays_in_another_tab(reader):
         r.expect_dialog(QUESTION)
         fail_at(r, "setItem", nth)
         r.in_dialog("Open without saving").click()
-        expect(r.dialog.get_by_role("heading")).to_have_text(
-            re.compile("^(The file could not be opened|Opened)")
-        )
-        if r.page.evaluate("calls.setItem") < nth:
+        if was_opened(r):
             break
         close(r)
         # The events come in order, so after this one the tabs have heard of everything.
@@ -325,10 +324,7 @@ def test_a_file_does_nothing_after_the_dialog_was_closed(reader, here, file, aga
 
 @pytest.mark.parametrize("reason", ["no storage", "no reading"])
 def test_when_nothing_could_be_read_that_is_what_is_said(reader, reason):
-    told = (
-        "Nothing that this browser may have kept earlier could be read. "
-        "The file holds only what was written since this page was opened."
-    )
+    told = NOTHING_READ
     r = reader(script=BLOCKED[reason]).open("#6")
     r.field(1).fill("Potem")
     r.my_work().expect_dialog("My work", "1 chapter, 1 verse", told)
