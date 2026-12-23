@@ -386,6 +386,14 @@ SYNTAX_REFUSALS = {
     # Clause 2 is there in the sentence before, but not in this one.
     "a parent in another sentence": (lambda rows_: with_cell(rows_, 12, PARENT, "2"), "5:5"),
     "a parent numbered 0": (lambda rows_: with_cell(rows_, 12, PARENT, "0"), "5:5"),
+    # The verb of a dependent clause is explained by a link: its own, or one to go on under.
+    "a dependent verb in a main clause": (lambda rows_: with_cell(rows_, 1, ROLE, "verb"), "5:3"),
+    "a dependent verb with no link beside it": (
+        lambda rows_: with_cell(
+            with_cell(with_cell(rows_, 9, PARENT, "3"), 10, PARENT, "3"), 11, PARENT, "3"
+        ),
+        "5:4",
+    ),
 }
 
 
