@@ -44,6 +44,7 @@ LEXICON = {
     "γεγραμμένα": ("V-RPP-NPN", "γράφω"),
     "δὲ": ("CONJ", "δέ"),
     "δεκάτη": ("A-NSF", "δέκατος"),
+    "διδάσκαλε": ("N-VSM", "διδάσκαλος"),
     "δός": ("V-2AAM-2S", "δίδωμι"),
     "δώσει": ("V-FAI-3S", "δίδωμι"),
     "ἐὰν": ("COND", "ἐάν"),
@@ -73,15 +74,18 @@ LEXICON = {
     "ἠρώτησαν": ("V-AAI-3P", "ἐρωτάω"),
     "θέλητε": ("V-PAS-2P", "θέλω"),
     "θεός": ("N-NSM", "θεός"),
+    "θεὸς": ("N-NSM", "θεός"),
     "ἰδὼν": ("V-2AAP-NSM", "ὁράω"),
     "ἰησοῦς": ("N-NSM", "Ἰησοῦς"),
     "ἵνα": ("CONJ", "ἵνα"),
     "καὶ": ("CONJ", "καί"),
     "καίτοιγε": ("CONJ", "καίτοιγε"),
+    "κἀγὼ": ("P-1NS-K", "κἀγώ"),
     "κλέψῃ": ("V-AAS-3S", "κλέπτω"),
     "κρίνῃ": ("V-PAS-3S", "κρίνω"),
     "κρίσις": ("N-NSF", "κρίσις"),
     "λέγει": ("V-PAI-3S", "λέγω"),
+    "λέγεται": ("V-PPI-3S", "λέγω"),
     "λέγοντες": ("V-PAP-NPM", "λέγω"),
     "λέγω": ("V-PAI-1S", "λέγω"),
     "μέντοι": ("CONJ", "μέντοι"),
@@ -103,6 +107,7 @@ LEXICON = {
     "οὐκ": ("PRT-N", "οὐ"),
     "οὖν": ("CONJ", "οὖν"),
     "οὗτος": ("D-NSM", "οὗτος"),
+    "πάτερ": ("N-VSM", "πατήρ"),
     "πατὴρ": ("N-NSM", "πατήρ"),
     "πατρὶ": ("N-DSM", "πατήρ"),
     "πεῖν": ("V-2AAN", "πίνω"),
@@ -112,7 +117,10 @@ LEXICON = {
     "πόθεν": ("ADV-I", "πόθεν"),
     "ποιήσας": ("V-AAP-NSM", "ποιέω"),
     "ποῦ": ("ADV-I", "ποῦ"),
+    "ῥαββουνεί": ("ARAM", "Ῥαββουνεί"),
     "σημεῖα": ("N-APN", "σημεῖον"),
+    "σοί": ("P-2DS", "σύ"),
+    "σύ": ("P-2NS", "σύ"),
     "σωθῇ": ("V-APS-3S", "σῴζω"),
     "τι": ("X-ASN", "τὶς"),
     "τίς": ("I-NSM", "τίς"),
@@ -544,6 +552,33 @@ CASES = {
             [("1:5-7", None, "Ὁ ἐρχόμενος+ γέγονεν,*"), ("1:8-9", 1, ">ὅτι ἦν.^")],
         ],
     ),
+    # The tree has the first words of the speech as a phrase beside the verb, not as its object.
+    "speech that opens with a subject": (
+        "Οὗτος ἦν ὃν εἶπον Ὁ Θεὸς ἔρχεται.",
+        wg(
+            "S-VC-P",
+            "s:1",
+            "vc:2",
+            wg("ClCl", nominalized("o:3", "v:4", role="adv"), phrase(5, 6, role="s"), "v:7"),
+        ),
+        [
+            [("1:1-4", None, "Οὗτος ἦν* ὃν εἶπον~")],
+            [("1:5-7", None, "Ὁ Θεὸς ἔρχεται.*")],
+        ],
+    ),
+    "speech of a phrase": (
+        "Λέγει αὐτῷ Ῥαββουνεί ὃ λέγεται Διδάσκαλε.",
+        wg(
+            "ClCl",
+            "v:1",
+            "io:2",
+            phrase(3, nominalized("s:4", "vc:5", "aux:6"), rule="NP-CL", role="aux"),
+        ),
+        [
+            [("1:1-2", None, "Λέγει* αὐτῷ")],
+            [("1:3-6", None, "Ῥαββουνεί ὃ λέγεται~ Διδάσκαλε.")],
+        ],
+    ),
     "speech inside speech": (
         "Ὃς δὲ ἀπεκρίθη αὐτῷ Ὁ ποιήσας ἐκεῖνός μοι εἶπεν Δός μοι.",
         wg(
@@ -563,6 +598,33 @@ CASES = {
             [("1:1-4", None, "Ὃς δὲ ἀπεκρίθη* αὐτῷ")],
             [("1:5-9", None, "Ὁ ποιήσας+ ἐκεῖνός μοι εἶπεν*")],
             [("1:10-11", None, "Δός* μοι.")],
+        ],
+    ),
+    "an address before a dependent clause": (
+        "Τίς ἦλθεν, Πάτερ, ἵνα σωθῇ;",
+        wg("ClCl", "s:1", "v:2", "aux:3", wg("sub-CL", 4, wg("V", "v:5"), role="adv")),
+        [[("1:1-3", None, "Τίς ἦλθεν,* Πάτερ,"), ("1:4-5", 1, ">ἵνα σωθῇ;^")]],
+    ),
+    # "Having seen him" belongs to what stands before it: καί and γάρ open the next clause.
+    "a participle before the next clause": (
+        "Ἦλθεν ὁ Ἰησοῦς, ἰδὼν αὐτόν· καὶ οὗτος γὰρ εἶδεν.",
+        wg(
+            "ClCl",
+            "v:1",
+            phrase(2, 3, role="s"),
+            wg("V-O", "v:4", "o:5", role="adv"),
+            wg(
+                "sub-CL",
+                "/conj:8",
+                wg("S-V", phrase("/adv:6", 7, rule="AdvpNp", role="s"), "v:9"),
+                role="adv",
+            ),
+        ),
+        [
+            [
+                ("1:1-5", None, "Ἦλθεν* ὁ Ἰησοῦς, ἰδὼν+ αὐτόν·"),
+                ("1:6-9", None, "καὶ οὗτος γὰρ εἶδεν.*"),
+            ]
         ],
     ),
     "a copula left out": (
@@ -612,6 +674,38 @@ CASES = {
         "Ἦλθεν καθὼς ἡμεῖς.",
         wg("V-ADV", "v:1", wg("sub-CL", 2, wg("S", "s:3"), role="adv")),
         [[("1:1-3", None, "Ἦλθεν* καθὼς ἡμεῖς.")]],
+    ),
+    "as you in me and I in you": (
+        "Ἔδωκεν ἵνα σωθῇ, καθὼς σύ ἐν ἐμοί κἀγὼ ἐν σοί.",
+        wg(
+            "ClCl",
+            "v:1",
+            wg(
+                "sub-CL",
+                2,
+                wg(
+                    "ClCl",
+                    "v:3",
+                    wg(
+                        "sub-CL",
+                        4,
+                        wg(
+                            "ClCl2",
+                            wg("S-P", "s:5", phrase(6, 7, rule="PrepNp", cls="pp", role="p")),
+                            wg("S-P", "s:8", phrase(9, 10, rule="PrepNp", cls="pp", role="p")),
+                        ),
+                        role="adv",
+                    ),
+                ),
+                role="adv",
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Ἔδωκεν*"),
+                ("1:2-10", 1, ">ἵνα σωθῇ,^ καθὼς σύ ἐν ἐμοί κἀγὼ ἐν σοί."),
+            ]
+        ],
     ),
     # The verb belongs to ἵνα, not to εἰ, so only ἵνα opens a clause.
     "except in order to": (
@@ -1057,6 +1151,11 @@ OPENED_BY_A_NOUN |= {(20, 21, 7), (20, 26, 28), (21, 15, 10), (21, 16, 5), (21, 
 OPENED_BY_A_NOUN |= {(8, 11, 4)}
 
 
+# A comma stands between the verb of saying and the speech, or there is no such verb: a voice from
+# heaven, and Scripture after "that it might be fulfilled".
+OTHER_SPEECHES = {(7, 51, 1), (12, 28, 12), (13, 18, 15), (19, 24, 18)}
+
+
 def speeches(words):
     """Where a speech begins after a verb of saying, by the capital letter of the edition.
 
@@ -1091,7 +1190,7 @@ def test_every_speech_of_john_is_a_sentence_of_its_own():
     after_a_mark = {(8, 4, 3), (8, 7, 10), (8, 10, 13), (8, 11, 11), (18, 36, 3), (20, 16, 10)}
     assert after_a_mark <= set(found)
     assert all(words[place][0][0].isupper() for place in OPENED_BY_A_NOUN)
-    found = sorted({*found, *OPENED_BY_A_NOUN})
+    found = sorted({*found, *OPENED_BY_A_NOUN, *OTHER_SPEECHES})
     firsts, seen = set(), set()
     for place, row in committed().items():
         if row[0] not in seen:
@@ -1142,6 +1241,43 @@ def test_a_sentence_of_john_has_a_main_verb_where_the_text_has_one():
             carried.add(sentence)
     without = {name for sentence, name in names.items() if sentence not in carried}
     assert without - set(WITHOUT_A_MAIN_VERB.split()) == set()
+
+
+# Read one by one, where the tree puts the verb under another one or beside it.
+MAIN_VERBS = {
+    # The relative clause comes first: "him of whom Moses wrote we have found", "all that the
+    # Father has is mine", "of him whom the Father made holy do you say".
+    *{(1, 45, 17), (5, 36, 25), (10, 36, 11), (16, 15, 7)},
+    # "I have food to eat" and what he is, before a relative clause.
+    *{(4, 32, 7), (8, 26, 13)},
+    # He, who is from God, has seen the Father.
+    (6, 46, 15),
+    # Questions that are asked, not reported: "how do we know the way?", "whom do you seek?"
+    *{(14, 5, 10), (20, 15, 8)},
+    *{(13, 23, 1), (14, 16, 8), (21, 14, 4)},
+}
+RELATIVE_VERBS = {
+    # Who, what, as much as, whatever, where.
+    *{(1, 33, 18), (3, 26, 11), (3, 26, 19), (5, 4, 26), (6, 11, 18), (8, 38, 3), (11, 22, 7)},
+    *{(12, 26, 9), (13, 23, 14), (14, 17, 9), (15, 7, 14), (16, 13, 22), (19, 20, 17)},
+    # Indirect questions: where he stays, how he sees, who opened, how he loved, what to say.
+    *{(1, 39, 11), (9, 21, 4), (9, 21, 9), (11, 36, 7), (12, 49, 17), (12, 49, 20), (13, 28, 9)},
+}
+VERBS = dict.fromkeys(MAIN_VERBS, "main") | dict.fromkeys(RELATIVE_VERBS, "relative")
+# That the love may be in them; "with which you loved me" is the relative clause.
+VERBS[17, 26, 17] = "verb"
+
+
+@pytest.mark.parametrize("place", sorted(VERBS))
+def test_a_verb_of_john_has_the_role_that_the_sense_gives_it(place):
+    assert committed()[place][3] == VERBS[place]
+
+
+def test_you_in_me_and_i_in_you_is_no_clause_of_its_own():
+    # John 17:21: no verb of its own, so all of it stands with "that they may all be one".
+    rows = [row for place, row in committed().items() if (17, 21, 1) <= place <= (17, 21, 12)]
+    assert len({row[:2] for row in rows}) == 1
+    assert [row[3] for row in rows] == ["link", "", "", "verb", *[""] * 8]
 
 
 JOINING = {"καί", "ἀλλά", "δέ", "οὐδέ", "μηδέ"}
