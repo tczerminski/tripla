@@ -122,6 +122,7 @@ LEXICON = {
     "ῥαββουνεί": ("ARAM", "Ῥαββουνεί"),
     "σημεῖα": ("N-APN", "σημεῖον"),
     "σοί": ("P-2DS", "σύ"),
+    "σοι": ("P-2DS", "σύ"),
     "σύ": ("P-2NS", "σύ"),
     "σωθῇ": ("V-APS-3S", "σῴζω"),
     "τι": ("X-ASN", "τὶς"),
@@ -138,6 +139,32 @@ LEXICON = {
     "πρὶν": ("ADV", "πρίν"),
     "ὅπως": ("ADV", "ὅπως"),
     "κἂν": ("COND-K", "κἄν"),
+    "αὐτὸς": ("P-NSM", "αὐτός"),
+    "γράφηται": ("V-PPS-3S", "γράφω"),
+    "δεῦρο": ("V-PAM-2S", "δεῦρο"),
+    "δεῦτε": ("V-PAM-2P", "δεῦτε"),
+    "θεόν": ("N-ASM", "θεός"),
+    "θεὸν": ("N-ASM", "θεός"),
+    "κἀκεῖνος": ("D-NSM-K", "κἀκεῖνος"),
+    "λέγων": ("V-PAP-NSM", "λέγω"),
+    "με": ("P-1AS", "ἐγώ"),
+    "μηδὲ": ("CONJ-N", "μηδέ"),
+    "ναί": ("PRT", "ναί"),
+    "οὔτε": ("CONJ-N", "οὔτε"),
+    "πατέρα": ("N-ASM", "πατήρ"),
+    "ποιήσατε": ("V-AAM-2P", "ποιέω"),
+    "τὸν": ("T-ASM", "ὁ"),
+    "υἱόν": ("N-ASM", "υἱός"),
+    "ἅτινα": ("R-NPN", "ὅστις"),
+    "ἐλθόντες": ("V-2AAP-NPM", "ἔρχομαι"),
+    "ἔλεγεν": ("V-IAI-3S", "λέγω"),
+    "ἔρχου": ("V-PNM-2S", "ἔρχομαι"),
+    "ἠγάπησέν": ("V-AAI-3S", "ἀγαπάω"),
+    "ἰδοὺ": ("V-2AMM-2S", "ὁράω"),
+    "ἴδε": ("V-2AAM-2S", "ὁράω"),
+    "ἴδετε": ("V-2AAM-2P", "ὁράω"),
+    "ὑπάγω": ("V-PAI-1S", "ὑπάγω"),
+    "ὢν": ("V-PAP-NSM", "εἰμί"),
 }
 SUBORDINATING = [
     "ὅτι", "ἵνα", "ὥστε", "ἐὰν", "εἰ", "ὅτε", "ὅταν", "καθὼς", "ὡς", "ἕως", "ὥσπερ", "ἐπεὶ",
@@ -855,6 +882,356 @@ CASES = {
         wg("ClCl", wg("V", "v:1", role="o"), "/adv:2", wg("V", "v:3")),
         [[("1:1-1", None, "Ἔδωκεν*"), ("1:2-3", 1, ">ἵνα σωθῇ.^")]],
     ),
+    # A full stop of the edition ends a sentence, whatever the tree joins over it.
+    "a full stop inside a tree": (
+        "Ἦλθεν ὁ Ἰησοῦς. οὗτος ἔδωκεν ζωήν.",
+        group(
+            wg("V-S", "v:1", phrase(2, 3, role="s")),
+            wg("S-V-O", "s:4", "v:5", "o:6"),
+            rule="ClCl",
+        ),
+        [
+            [("1:1-3", None, "Ἦλθεν* ὁ Ἰησοῦς.")],
+            [("1:4-6", None, "οὗτος ἔδωκεν* ζωήν.")],
+        ],
+    ),
+    "a dependent clause and its main one after a full stop": (
+        "Δώσει. ἐὰν δὲ θέλητε, αἰτήσασθε.",
+        wg(
+            "ClCl",
+            "v:1",
+            wg("Conj-CL", 3, wg("ClCl2", wg("sub-CL", 2, wg("V", "v:4"), role="adv"), "v:5")),
+        ),
+        [
+            [("1:1-1", None, "Δώσει.*")],
+            [("1:2-4", 2, ">ἐὰν δὲ θέλητε,^"), ("1:5-5", None, "αἰτήσασθε.*")],
+        ],
+    ),
+    # What it hung on stands in another sentence, so it is at the top, as in 18:9.
+    "only a dependent clause after a full stop": (
+        "Ἦλθεν. ἵνα σωθῇ.",
+        wg("ClCl", "v:1", wg("sub-CL", 2, wg("V", "v:3"), role="adv")),
+        [[("1:1-1", None, "Ἦλθεν.*")], [("1:2-3", None, ">ἵνα σωθῇ.^")]],
+    ),
+    # The link stands in the other sentence, so the second clause does not go on under it.
+    "a clause joined by and after a full stop": (
+        "Οἶδα ὅτι ἦλθεν. καὶ ὑπάγει.",
+        wg(
+            "V-O",
+            "v:1",
+            wg("that-VP", 2, wg("CLaCL", wg("V", "v:3"), group(4, wg("V", "v:5"))), role="o"),
+        ),
+        [
+            [("1:1-1", None, "Οἶδα*"), ("1:2-3", 1, ">ὅτι ἦλθεν.^")],
+            [("1:4-5", None, "καὶ ὑπάγει.*")],
+        ],
+    ),
+    "a speech that ends with a full stop": (
+        "Εἶπεν Δός μοι. καὶ ἦλθεν.",
+        wg("CLaCL", wg("V-O", "v:1", wg("V-IO", "v:2", "io:3", role="o")), group(4, "v:5")),
+        [
+            [("1:1-1", None, "Εἶπεν*")],
+            [("1:2-3", None, "Δός* μοι.")],
+            [("1:4-5", None, "καὶ ἦλθεν.*")],
+        ],
+    ),
+    # "Look" and "come" only point where another verb carries the clause.
+    "look before a verb": (
+        "Ἴδε ὁ Ἰησοῦς ἔρχεται.",
+        wg("ClCl", "aux:1", wg("S-V", phrase(2, 3, role="s"), "v:4")),
+        [[("1:1-4", None, "Ἴδε! ὁ Ἰησοῦς ἔρχεται.*")]],
+    ),
+    "behold before a verb": (
+        "Ἦλθεν καὶ ἰδοὺ ἔρχεται ὁ Ἰησοῦς.",
+        wg("CLaCL", "v:1", group(2, wg("ClCl", "aux:3", wg("V-S", "v:4", phrase(5, 6, role="s"))))),
+        [
+            [
+                ("1:1-1", None, "Ἦλθεν*"),
+                ("1:2-6", None, "καὶ ἰδοὺ! ἔρχεται* ὁ Ἰησοῦς."),
+            ]
+        ],
+    ),
+    # ἴδετε is what they are to do.
+    "come before see": (
+        "Δεῦτε ἴδετε αὐτόν.",
+        wg("ClCl2", "v:1", wg("V-O", "v:2", "o:3")),
+        [[("1:1-3", None, "Δεῦτε! ἴδετε* αὐτόν.")]],
+    ),
+    "come before a request": (
+        "Δεῦρο δός μοι.",
+        wg("ClCl2", "v:1", wg("V-IO", "v:2", "io:3")),
+        [[("1:1-3", None, "Δεῦρο! δός* μοι.")]],
+    ),
+    "look without another verb": (
+        "Ἴδε ὁ Ἰησοῦς ἐρχόμενος.",
+        wg("V-P", "v:1", phrase(2, phrase(3, nominalized("v:4", rule="V")), role="p")),
+        [[("1:1-4", None, "Ἴδε* ὁ Ἰησοῦς ἐρχόμενος.+")]],
+    ),
+    # The verbs of the other clauses do not carry this one.
+    "look before a relative clause": (
+        "Ἴδε ἄνθρωπος ὃς ἦλθεν.",
+        wg("V-P", "v:1", phrase(2, nominalized("s:3", "v:4"), rule="NpRel", role="p")),
+        [[("1:1-4", None, "Ἴδε* ἄνθρωπος ὃς ἦλθεν.~")]],
+    ),
+    "look before a dependent clause": (
+        "Ἴδε ὅτι ἔρχεται.",
+        wg("V-O", "v:1", wg("that-VP", 2, wg("V", "v:3"), role="o")),
+        [[("1:1-1", None, "Ἴδε*"), ("1:2-3", 1, ">ὅτι ἔρχεται.^")]],
+    ),
+    "come and look": (
+        "Ἔρχου καὶ ἴδε.",
+        wg("CLaCL", "v:1", group(2, "v:3")),
+        [[("1:1-1", None, "Ἔρχου*"), ("1:2-3", None, "καὶ ἴδε.*")]],
+    ),
+    "neither and nor": (
+        "Οὔτε ἦλθεν οὔτε ἀπέστειλεν.",
+        wg("aCLaCL", group(1, wg("V", "v:2")), group(3, wg("V", "v:4"))),
+        [[("1:1-2", None, "Οὔτε ἦλθεν*"), ("1:3-4", None, "οὔτε ἀπέστειλεν.*")]],
+    ),
+    "a second clause with nor under the same link": (
+        "Ἦλθεν ἵνα μὴ κρίνῃ μηδὲ κλέψῃ.",
+        wg(
+            "ClCl",
+            "v:1",
+            wg(
+                "sub-CL",
+                2,
+                wg("CLaCL", wg("ADV-V", "adv:3", "v:4"), group(5, wg("V", "v:6"))),
+                role="adv",
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Ἦλθεν*"),
+                ("1:2-4", 1, ">ἵνα μὴ κρίνῃ^"),
+                ("1:5-6", 1, "μηδὲ κλέψῃ.^"),
+            ]
+        ],
+    ),
+    # "And he" and "and I" are one word each, and open a clause as "and" does.
+    "a clause that opens with and he": (
+        "Ἠγάπησεν αὐτόν κἀκεῖνος ἐπίστευσεν.",
+        group(wg("V-O", "v:1", "o:2"), wg("S-V", "s:3", "v:4"), rule="ClCl"),
+        [[("1:1-2", None, "Ἠγάπησεν* αὐτόν"), ("1:3-4", None, "κἀκεῖνος ἐπίστευσεν.*")]],
+    ),
+    # The tree has the second clause as an object of the first.
+    "a clause that opens with and I": (
+        "Ἠγάπησέν με ὁ Πατὴρ κἀγὼ οἶδα αὐτόν.",
+        wg(
+            "ClCl",
+            "v:1",
+            "o:2",
+            phrase(3, 4, role="s"),
+            wg("S-V-O", "s:5", "v:6", "o:7", role="o"),
+        ),
+        [
+            [
+                ("1:1-4", None, "Ἠγάπησέν* με ὁ Πατὴρ"),
+                ("1:5-7", None, "κἀγὼ οἶδα* αὐτόν."),
+            ]
+        ],
+    ),
+    # He called God his Father. The noun has its capital everywhere, so no speech begins there.
+    "a noun with a capital after a verb of saying": (
+        "Πατέρα ἔλεγεν τὸν Θεόν.",
+        wg("O2-V-O", "o2:1", "v:2", phrase(3, 4, role="o")),
+        [[("1:1-4", None, "Πατέρα ἔλεγεν* τὸν Θεόν.")]],
+    ),
+    # And so has a name. After the comma nothing is waited for that he might have said.
+    "a name after a comma": (
+        "Ἀπεκρίθη αὐτῷ, Ἰησοῦς δὲ ὑπάγει.",
+        wg("ClCl", wg("V-IO", "v:1", "io:2"), wg("Conj-CL", 4, wg("S-V", "s:3", "v:5"))),
+        [[("1:1-2", None, "Ἀπεκρίθη* αὐτῷ,"), ("1:3-5", None, "Ἰησοῦς δὲ ὑπάγει.*")]],
+    ),
+    # The tree gives the last two clauses together the role of an object.
+    "two clauses with one role": (
+        "Ἦλθεν καὶ εἶδεν, ἠγάπησεν δὲ αὐτόν.",
+        wg(
+            "CLaCL",
+            "v:1",
+            group(
+                2,
+                group(
+                    wg("V", "v:3"),
+                    wg("Conj-CL", 5, wg("V-O", "v:4", "o:6")),
+                    rule="ClCl",
+                    role="o",
+                ),
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Ἦλθεν*"),
+                ("1:2-3", None, "καὶ εἶδεν,*"),
+                ("1:4-6", None, "ἠγάπησεν* δὲ αὐτόν."),
+            ]
+        ],
+    ),
+    "a verb of two words": (
+        "Ὁ Ἰησοῦς ἦν ἐρχόμενος.",
+        wg("S-V", phrase(1, 2, role="s"), wg("BeVerb", 3, 4, role="v", cls="vp")),
+        [[("1:1-4", None, "Ὁ Ἰησοῦς ἦν* ἐρχόμενος.+")]],
+    ),
+    # "And saying" goes with "he came": neither the verb of the speech nor the mark at its end
+    # makes a clause of it.
+    "a speech after and saying": (
+        "Ἦλθεν ἰδὼν καὶ λέγων Κἀγὼ οἶδα.",
+        wg(
+            "CLaCL",
+            wg("V-ADV", "v:1", wg("V", "v:2", role="adv")),
+            group(3, wg("ClCl", "v:4", wg("S-V", "s:5", "v:6", role="o"))),
+        ),
+        [
+            [("1:1-4", None, "Ἦλθεν* ἰδὼν+ καὶ λέγων+")],
+            [("1:5-6", None, "Κἀγὼ οἶδα.*")],
+        ],
+    ),
+    "a question after and saying": (
+        "Ἦλθεν ἰδὼν καὶ λέγων Τίς ἔρχεται;",
+        wg(
+            "CLaCL",
+            wg("V-ADV", "v:1", wg("V", "v:2", role="adv")),
+            group(3, wg("ClCl", "v:4", wg("S-V", "s:5", "v:6", role="o"))),
+        ),
+        [
+            [("1:1-4", None, "Ἦλθεν* ἰδὼν+ καὶ λέγων+")],
+            [("1:5-6", None, "Τίς ἔρχεται;*")],
+        ],
+    ),
+    "an indirect question after a comma": (
+        "Οὐκ οἶδα, πόθεν ἔρχεται.",
+        wg("ADV-V-O", "adv:1", "v:2", wg("ADV-V", "adv:3", "v:4", role="o")),
+        [[("1:1-4", None, "Οὐκ οἶδα,* πόθεν ἔρχεται.~")]],
+    ),
+    # The copula is there, as a participle, so this is no clause that has left it out.
+    "a copula that is a participle": (
+        "Ἦλθεν ὁ Ἰησοῦς, αὐτὸς ὢν ἄνθρωπος.",
+        wg("ClCl", "v:1", phrase(2, 3, role="s"), wg("S-VC-P", "s:4", "vc:5", "p:6")),
+        [[("1:1-6", None, "Ἦλθεν* ὁ Ἰησοῦς, αὐτὸς ὢν+ ἄνθρωπος.")]],
+    ),
+    "an answer before a colon": (
+        "Ναί, Πάτερ· ἐγὼ οἶδα.",
+        wg("ClCl2", wg("ClCl", "aux:1", "aux:2"), wg("S-V", "s:3", "v:4")),
+        [[("1:1-2", None, "Ναί, Πάτερ·"), ("1:3-4", None, "ἐγὼ οἶδα.*")]],
+    ),
+    "speech after I say to you, one person": (
+        "Ἀμὴν ἀμὴν λέγω σοι, οὐκ ἔρχεται.",
+        wg(
+            "ClCl",
+            wg("AdvpAdvp", 1, 2, role="adv", cls="advp"),
+            "v:3",
+            "io:4",
+            wg("ADV-V", "adv:5", "v:6", role="o"),
+        ),
+        [
+            [("1:1-4", None, "Ἀμὴν ἀμὴν λέγω* σοι,")],
+            [("1:5-6", None, "οὐκ ἔρχεται.*")],
+        ],
+    ),
+    # "To you" brings in speech after "I say" only.
+    "what he says to you": (
+        "Ὃ λέγει ὑμῖν, ποιήσατε.",
+        wg("O-V", nominalized("o:1", "v:2", "io:3", role="o"), "v:4"),
+        [[("1:1-4", None, "Ὃ λέγει~ ὑμῖν, ποιήσατε.*")]],
+    ),
+    # Two things that he says, joined by "and": the second capital opens no new speech.
+    "a second quotation after and": (
+        "Λέγει ὅτι Ἦλθεν καὶ Ὅτι ὑπάγει.",
+        wg(
+            "V-O",
+            "v:1",
+            wg(
+                "CLaCL",
+                wg("that-VP", 2, wg("V", "v:3")),
+                group(4, wg("that-VP", 5, wg("V", "v:6"))),
+                role="o",
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Λέγει*"),
+                ("1:2-3", 1, ">ὅτι Ἦλθεν^"),
+                ("1:4-6", 1, "καὶ >Ὅτι ὑπάγει.^"),
+            ]
+        ],
+    ),
+    # It is the subject of the dependent verb alone.
+    "a relative word before the link": (
+        "Ἅτινα ἐὰν γράφηται, οἶδα.",
+        wg("ClCl2", wg("sub-CL", 2, wg("S-V", "s:1", "v:3"), role="adv"), "v:4"),
+        [[("1:1-3", 2, "Ἅτινα >ἐὰν γράφηται,^"), ("1:4-4", None, "οἶδα.*")]],
+    ),
+    "a subject after the link": (
+        "Οἶδα ὅτι ὁ Ἰησοῦς ἔρχεται.",
+        wg("V-O", "v:1", wg("that-VP", 2, wg("S-V", phrase(3, 4, role="s"), "v:5"), role="o")),
+        [[("1:1-1", None, "Οἶδα*"), ("1:2-5", 1, ">ὅτι ὁ Ἰησοῦς ἔρχεται.^")]],
+    ),
+    # γάρ in second place shows where the next clause begins.
+    "a participle before a clause with for": (
+        "Ἦλθεν ὁ Ἰησοῦς, ἰδὼν αὐτόν· οὗτος γὰρ εἶδεν.",
+        wg(
+            "ClCl",
+            "v:1",
+            phrase(2, 3, role="s"),
+            wg("V-O", "v:4", "o:5", role="adv"),
+            wg("sub-CL", "/conj:7", wg("S-V", "s:6", "v:8"), role="adv"),
+        ),
+        [
+            [
+                ("1:1-5", None, "Ἦλθεν* ὁ Ἰησοῦς, ἰδὼν+ αὐτόν·"),
+                ("1:6-8", None, "οὗτος γὰρ εἶδεν.*"),
+            ]
+        ],
+    ),
+    # The tree joins "also" to both clauses at once. It goes with the one where it stands.
+    "a word that the tree joins to two clauses": (
+        "Ἄρτι καὶ ὁ Ἰησοῦς ἔρχεται, ἐγὼ δὲ ὑπάγω.",
+        wg(
+            "Conj-CL",
+            2,
+            wg(
+                "ClCl",
+                wg("ADV-S-V", "adv:1", phrase(3, 4, role="s"), "v:5"),
+                group(7, wg("S-V", "s:6", "v:8")),
+            ),
+        ),
+        [
+            [
+                ("1:1-5", None, "Ἄρτι καὶ ὁ Ἰησοῦς ἔρχεται,*"),
+                ("1:6-8", None, "ἐγὼ δὲ ὑπάγω.*"),
+            ]
+        ],
+    ),
+    # He sent him, the Son: the words after the dependent clause go with the main verb.
+    "an apposition after a dependent clause": (
+        "Ἀπέστειλεν αὐτόν ἵνα κρίνῃ, τὸν Υἱόν.",
+        wg(
+            "ClCl",
+            wg("ClCl", "v:1", "o:2", wg("sub-CL", 3, wg("V", "v:4"), role="adv")),
+            phrase(5, 6),
+        ),
+        [
+            [
+                ("1:1-2,1:5-6", None, "Ἀπέστειλεν* αὐτόν τὸν Υἱόν."),
+                ("1:3-4", 1, ">ἵνα κρίνῃ,^"),
+            ]
+        ],
+    ),
+    # They had come to draw water: that is no part of what they asked.
+    "a participle after the speech": (
+        "Ἠρώτησαν αὐτόν λέγοντες Τίς ἔρχεται; ἐλθόντες ἀντλῆσαι.",
+        wg(
+            "V-O-ADV-ADV",
+            "v:1",
+            "o:2",
+            wg("ClCl", "v:3", wg("S-V", "s:4", "v:5", role="o"), role="adv"),
+            wg("V-ADV", "v:6", wg("V", "v:7", role="adv"), role="adv"),
+        ),
+        [
+            [("1:1-3,1:6-7", None, "Ἠρώτησαν* αὐτόν λέγοντες+ ἐλθόντες+ ἀντλῆσαι.=")],
+            [("1:4-5", None, "Τίς ἔρχεται;*")],
+        ],
+    ),
 }
 
 
@@ -863,6 +1240,258 @@ def test_a_tree_becomes_sentences_and_clauses(tmp_path, name):
     text, tree, sentences = CASES[name]
     found = extract(tmp_path, book_xml(([((1, 1), 1, text)], tree)), nestle(((1, 1), text)))
     assert found == expected(*sentences)
+
+
+TREES_OF_JOHN = {
+    "2:9:1": wg(
+        "Conj-CL",
+        2,
+        wg(
+            "ClCl2",
+            wg(
+                "sub-CL",
+                1,
+                wg(
+                    "CLaCL",
+                    wg(
+                        "V-S-O",
+                        "v:3",
+                        phrase(4, 5, role="s"),
+                        phrase(
+                            phrase(6, 7),
+                            nominalized("p:8", "vc:9", rule="P-VC"),
+                            rule="Np-Appos",
+                            role="o",
+                        ),
+                    ),
+                    group(
+                        10,
+                        wg(
+                            "CLaCL",
+                            wg("ClCl", "adv:11", "v:12", wg("P-VC", "p:13", "vc:14", role="o")),
+                            group(
+                                16,
+                                wg(
+                                    "V-S",
+                                    "v:18",
+                                    phrase(
+                                        phrase(15, 17),
+                                        wg(
+                                            "DetCL",
+                                            19,
+                                            nominalized(
+                                                "v:20", phrase(21, 22, role="o"), rule="V-O"
+                                            ),
+                                        ),
+                                        rule="Np-Appos",
+                                        role="s",
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            wg("V-O-S", "v:23", phrase(24, 25, role="o"), phrase(26, 27, role="s")),
+            group(28, wg("ClCl", "v:29", "io:30")),
+        ),
+    ),
+    "4:1:1": wg(
+        "Conj-CL",
+        2,
+        wg(
+            "ClCl2",
+            wg(
+                "sub-CL",
+                1,
+                wg(
+                    "ClCl",
+                    "v:3",
+                    phrase(4, 5, role="s"),
+                    wg(
+                        "that-VP",
+                        6,
+                        wg(
+                            "ClCl",
+                            "v:7",
+                            phrase(8, 9, role="s"),
+                            wg(
+                                "that-VP",
+                                10,
+                                wg(
+                                    "ClCl",
+                                    wg(
+                                        "S-O-V",
+                                        "s:11",
+                                        phrase(12, 13, role="o"),
+                                        wg("Conj2VP", 14, group(15, 16), cls="vp", role="v"),
+                                    ),
+                                    group(17, "s:18"),
+                                    wg(
+                                        "sub-CL",
+                                        19,
+                                        wg(
+                                            "CLaCL",
+                                            wg(
+                                                "S-ADV-V",
+                                                phrase(20, 21, role="s"),
+                                                "adv:22",
+                                                "v:23",
+                                            ),
+                                            group(24, phrase(25, 26, 27, role="s")),
+                                        ),
+                                    ),
+                                ),
+                                role="o",
+                            ),
+                        ),
+                        role="o",
+                    ),
+                ),
+            ),
+            wg("V-O", "v:28", phrase(29, 30, role="o")),
+            group(
+                31,
+                wg(
+                    "V-ADV-ADV",
+                    "v:32",
+                    "adv:33",
+                    phrase(34, 35, 36, rule="PrepNp", cls="pp", role="adv"),
+                ),
+            ),
+        ),
+    ),
+    "6:46:1": wg(
+        "AdvpCL",
+        1,
+        wg(
+            "that-VP",
+            2,
+            wg(
+                "ClCl",
+                phrase(3, 4, role="o"),
+                "v:5",
+                "s:6",
+                wg(
+                    "sub-CL",
+                    7,
+                    wg(
+                        "PtclCL",
+                        8,
+                        wg(
+                            "ClCl2",
+                            wg(
+                                "DetCL",
+                                9,
+                                nominalized(
+                                    "vc:10",
+                                    phrase(11, 12, 13, rule="PrepNp", cls="pp", role="p"),
+                                    rule="VC-P",
+                                ),
+                                role="aux",
+                            ),
+                            "s:14",
+                            "v:15",
+                            phrase(16, 17, role="o"),
+                        ),
+                    ),
+                    role="adv",
+                ),
+            ),
+        ),
+    ),
+    "7:29:1": group(
+        wg(
+            "ClCl",
+            "s:1",
+            "v:2",
+            "o:3",
+            wg(
+                "sub-CL",
+                4,
+                wg("P-VC", phrase(5, 6, rule="PrepNp", cls="pp", role="p"), "vc:7"),
+                role="adv",
+            ),
+        ),
+        wg("S-O-V", "s:8", "o:9", "v:10"),
+        rule="ClCl",
+    ),
+    "9:31:1": wg(
+        "CLaCL",
+        wg(
+            "ClCl",
+            "v:1",
+            wg(
+                "that-VP",
+                2,
+                wg("S-O-ADV-V", phrase(3, 4, role="s"), "o:5", "adv:6", "v:7"),
+                role="o",
+            ),
+        ),
+        group(
+            8,
+            wg(
+                "ClCl2",
+                wg(
+                    "sub-CL",
+                    9,
+                    wg(
+                        "CLaCL",
+                        wg("S-P-VC", "s:10", "p:11", "vc:12"),
+                        group(13, wg("O-V", phrase(14, 15, 16, role="o"), "v:17")),
+                    ),
+                    role="adv",
+                ),
+                "o:18",
+                "v:19",
+            ),
+        ),
+    ),
+    "14:19:1": wg(
+        "Conj-CL",
+        3,
+        wg(
+            "ClCl",
+            wg(
+                "ADV-S-O-ADV-V",
+                phrase(1, 2, cls="advp", role="adv"),
+                phrase(4, 5, role="s"),
+                "o:6",
+                "adv:7",
+                "v:8",
+            ),
+            group(10, wg("S-V-O", "s:9", "v:11", "o:12")),
+            wg(
+                "sub-CL",
+                13,
+                group(
+                    wg("S-V", "s:14", "v:15"),
+                    wg("S-V", phrase(16, 17, role="s"), "v:18"),
+                    rule="ClCl",
+                ),
+            ),
+        ),
+    ),
+}
+
+
+# Upstream's own trees of these sentences, the insides of plain phrases left out. The sense and
+# not the shape decides here: other sentences have a tree of the same shape and are read otherwise.
+@pytest.mark.parametrize("name", TREES_OF_JOHN)
+def test_a_tree_of_john_that_misleads_is_read_as_by_hand(tmp_path, name):
+    chapter = int(name.split(":")[0])
+    wanted = rows(SENTENCES[name])
+    text = gospel()
+    words = [((chapter, *place), text[chapter, *place]) for place in wanted]
+    trees = f"<book><sentence>{tree_xml(TREES_OF_JOHN[name], words)}</sentence></book>"
+    lines = [
+        f"John {c}:{v}\t{w}\t{code}\t{code}\t0\t{lemma}\t{w}\t"
+        for (c, v, _), (w, code, lemma) in words
+    ]
+    found = extract(tmp_path, trees, "\n".join([NESTLE_HEADER, *lines, ""]))
+    assert found == [
+        [str(chapter), *map(str, place), "1", *cells] for place, cells in wanted.items()
+    ]
 
 
 @pytest.mark.parametrize("word", SUBORDINATING)
@@ -948,6 +1577,11 @@ def without(text, pattern):
 
 REFUSALS = {
     "another word": (SMALL["trees"].replace("αὐτόν", "αὐτήν"), SMALL["words"], "1:2"),
+    "a word without its text": (
+        SMALL["trees"].replace(">αὐτόν</w>", "></w>"),
+        SMALL["words"],
+        "1:2",
+    ),
     "a word less in the trees": (
         without(SMALL["trees"], r'<w [^>]*ref="JHN 1:1!3".*?</w>'),
         SMALL["words"],
@@ -1061,8 +1695,8 @@ def assert_consistent(found, words):
         sentences.setdefault(int(sentence), {}).setdefault(int(clause), []).append((place, role))
         # A clause hangs on one clause only, whichever of its words is asked.
         assert clauses.setdefault((int(sentence), int(clause)), parent) == parent, place
-        assert role in ("main", "verb", "link", "relative", ""), place
-        assert finite(words[place]) == (role in ("main", "verb", "relative")), place
+        assert role in ("main", "verb", "link", "relative", "pointer", ""), place
+        assert finite(words[place]) == (role in ("main", "verb", "relative", "pointer")), place
     # Both numbers count from 1 in the order of first words.
     assert list(sentences) == list(range(1, len(sentences) + 1))
     for number, inside in sentences.items():
@@ -1075,7 +1709,10 @@ def assert_consistent(found, words):
             assert len(links) <= 1, held_words
             # A clause is dependent when it hangs on another one or opens with a link.
             unlike = "main" if parents[n] or links else "verb"
-            assert unlike not in [role for _, role in held_words], held_words
+            roles = [role for _, role in held_words]
+            assert unlike not in roles, held_words
+            # A word points only beside a verb that carries the clause.
+            assert "pointer" not in roles or "main" in roles, held_words
             if links:
                 linked.add(parents[n])
             elif parents[n]:
@@ -1155,6 +1792,8 @@ def test_any_trees_are_read_faithfully_or_refused(fuzzed, trees):
         return
     # Every word is there once, and the clauses hold together, whatever the tree says.
     assert_consistent(found, SMALL_WORDS)
+    # σωθῇ. and Εἶδεν: a full stop stands between them.
+    assert found[4][3] != found[5][3]
 
 
 # The committed extract, against the Greek text alone
@@ -1222,6 +1861,55 @@ def test_a_postpositive_of_john_stays_in_the_clause_where_it_stands():
         and rows[before][:2] != rows[place][:2]
     ]
     assert apart == []
+
+
+def test_a_full_stop_of_john_ends_a_sentence():
+    words, held_words = gospel(), {}
+    for place, row in committed().items():
+        held_words.setdefault(row[0], []).append(place)
+    inside = [
+        place for places_ in held_words.values() for place in places_[:-1] if "." in words[place][0]
+    ]
+    assert inside == []
+
+
+def test_what_follows_a_full_stop_of_john_is_a_new_sentence():
+    # Also where the stop ends a speech: "We have seen the Lord." and then "But he said to them".
+    words, rows_ = gospel(), committed()
+    order, seen, wrong = list(words), set(), []
+    for before, place in zip(order, order[1:]):
+        seen.add(rows_[before][0])
+        if "." in words[before][0] and rows_[place][0] in seen:
+            wrong.append(place)
+    assert wrong == []
+
+
+POINTING = {"ιδου", "ιδε", "δευτε", "δευρο"}
+# "Look, he speaks openly": read one by one, beside a verb that carries the clause.
+POINTERS = {(3, 26, 20), (4, 29, 1), (4, 35, 12), (5, 14, 13), (7, 26, 2), (11, 3, 9), (12, 15, 5)}
+POINTERS |= {(12, 19, 12), (16, 29, 5), (16, 32, 1), (18, 21, 10), (19, 4, 10), (21, 12, 5)}
+# "Look, the Lamb of God", "go and look", "Lazarus, come out": nothing else carries the clause.
+NOT_POINTERS = {(1, 29, 11), (1, 36, 7), (1, 46, 17), (1, 47, 12), (7, 52, 14), (11, 34, 11)}
+NOT_POINTERS |= {(11, 36, 5), (11, 43, 8), (19, 5, 17), (19, 14, 14), (19, 26, 16), (19, 27, 5)}
+NOT_POINTERS |= {(20, 27, 11)}
+
+
+def letters(text):
+    plain = unicodedata.normalize("NFD", text)
+    return "".join(c for c in plain if c.isalpha()).casefold()
+
+
+def test_a_pointing_word_of_john_carries_a_clause_only_alone():
+    rows_ = committed()
+    pointing = {place for place, word in gospel().items() if letters(word[0]) in POINTING}
+    assert pointing == POINTERS | NOT_POINTERS
+    assert {place for place, row in rows_.items() if row[3] == "pointer"} == POINTERS
+    assert {rows_[place][3] for place in NOT_POINTERS} == {"main"}
+    # And the rule itself, from the other verbs of the clause.
+    carried = {
+        row[:2] for place, row in rows_.items() if row[3] == "main" and place not in pointing
+    }
+    assert {place for place in pointing if rows_[place][:2] in carried} == POINTERS
 
 
 SAYING = {"λέγω", "ἀποκρίνομαι", "ἐρωτάω", "ἐπερωτάω", "κράζω", "κραυγάζω", "φημί"}
@@ -1356,6 +2044,8 @@ RELATIVE_VERBS = {
 VERBS = dict.fromkeys(MAIN_VERBS, "main") | dict.fromkeys(RELATIVE_VERBS, "relative")
 # That the love may be in them; "with which you loved me" is the relative clause.
 VERBS[17, 26, 17] = "verb"
+# "And Scripture cannot be broken" goes on with "if he called them gods".
+VERBS[10, 35, 14] = "verb"
 
 
 @pytest.mark.parametrize("place", sorted(VERBS))
@@ -1398,7 +2088,7 @@ def test_the_hand_written_sentences_are_text_of_john():
             for place, text, mark in marked(clause):
                 assert words[chapter, *place][0] == text, (name, place)
                 code = words[chapter, *place][1]
-                assert finite(code) == (mark in tuple("*^~")), (name, place)
+                assert finite(code) == (mark in tuple("*^~!")), (name, place)
                 assert (re.match(r"V-2?[A-Z]{2}P", code) is not None) == (mark == "+")
                 assert (re.match(r"V-2?[A-Z]{2}N", code) is not None) == (mark == "=")
 

@@ -250,6 +250,19 @@ def test_a_dependent_clause_that_stands_alone_is_at_the_top(root):
     }
 
 
+def test_a_word_that_points_does_not_carry_the_sentence(root):
+    write_syntax(root, SYNTAX | {(6, 1): ["4 1 - -", "4 1 - pointer", "4 1 - main"]})
+    write_labels(root, 6, [])
+    assert build(root, 6)["sentences"] == [
+        {
+            "id": "6:1:1",
+            "main": [[1, 3]],
+            "clauses": [{"words": [[1, 1], [1, 2], [1, 3]], "depth": 0}],
+            "verbs": [{"word": [1, 2], "why": "pointer"}],
+        }
+    ]
+
+
 KINDS = ["purpose", "result", "reason", "content", "condition", "time", "comparison"]
 
 
@@ -340,6 +353,85 @@ def test_a_link_without_a_label_is_refused(root, missing, place):
 def test_labels_without_their_header_are_refused(root, lines):
     write(root / JOHN / "backbone" / "05.tsv", lines)
     assert_refused(root, r"05\.tsv")
+
+
+# The rows of syntax.tsv for chapter 5: what is changed, and the verse that the message names.
+def without_row(rows_, at):
+    return rows_[:at] + rows_[at + 1 :]
+
+
+def with_cell(rows_, at, column, value):
+    cells = rows_[at].split("\t")
+    cells[column] = value
+    return edited(rows_, at, "\t".join(cells))
+
+
+VERSE, WORD, PARENT, ROLE = 1, 2, 5, 6
+SYNTAX_REFUSALS = {
+    "a word missing": (lambda rows_: without_row(rows_, 1), "5:3"),
+    "the last word of a verse missing": (lambda rows_: without_row(rows_, 11), "5:4"),
+    "the last word of the chapter missing": (lambda rows_: rows_[:-1], "5:5"),
+    "a verse missing": (lambda rows_: rows_[:4] + rows_[12:], "5:4"),
+    "a word twice": (lambda rows_: [rows_[0], *rows_], "5:3"),
+    "a word beyond the verse": (lambda rows_: [*rows_, "5\t5\t8\t3\t1\t\t"], "5:5"),
+    "a verse that the text lacks": (lambda rows_: [*rows_, "5\t6\t1\t3\t1\t\t"], "5:6"),
+    "two words in the wrong order": (
+        lambda rows_: [*rows_[:12], rows_[13], rows_[12], *rows_[14:]],
+        "5:5",
+    ),
+    "an unknown role": (lambda rows_: with_cell(rows_, 1, ROLE, "subject"), "5:3"),
+    "a role in capitals": (lambda rows_: with_cell(rows_, 1, ROLE, "Main"), "5:3"),
+    "a space beside a role": (lambda rows_: with_cell(rows_, 1, ROLE, "main "), "5:3"),
+    "a parent that is no clause": (lambda rows_: with_cell(rows_, 12, PARENT, "9"), "5:5"),
+    # Clause 2 is there in the sentence before, but not in this one.
+    "a parent in another sentence": (lambda rows_: with_cell(rows_, 12, PARENT, "2"), "5:5"),
+    "a parent numbered 0": (lambda rows_: with_cell(rows_, 12, PARENT, "0"), "5:5"),
+}
+
+
+def syntax_rows(root):
+    path = root / JOHN / "sources" / "syntax.tsv"
+    header, *rows_ = path.read_text(encoding="utf-8").splitlines()
+    return path, header, rows_
+
+
+def write_changed_syntax(root, change):
+    path, header, rows_ = syntax_rows(root)
+    in_5 = [row for row in rows_ if row.startswith("5\t")]
+    others = [row for row in rows_ if not row.startswith("5\t")]
+    changed = change(in_5)
+    assert changed != in_5
+    write(path, [header, *changed, *others])
+
+
+@pytest.mark.parametrize("reason", SYNTAX_REFUSALS)
+def test_syntax_that_does_not_fit_the_text_is_refused(root, reason):
+    change, place = SYNTAX_REFUSALS[reason]
+    write_changed_syntax(root, change)
+    before = syntax_rows(root)
+    assert_refused(root, names(place))
+    assert syntax_rows(root) == before
+
+
+def test_syntax_without_a_chapter_that_has_labels_is_refused(root):
+    write_changed_syntax(root, lambda rows_: [])
+    assert_refused(root, r"John 5\b")
+
+
+# Clause 1 is the main one, 2 hangs on it, and 3 and 4 hang on 2.
+@pytest.mark.parametrize(
+    "parents", [{"1": "1"}, {"1": "2"}, {"1": "3"}, {"2": "2"}, {"2": "3"}, {"4": "4"}]
+)
+def test_clauses_that_hang_on_themselves_are_refused(root, parents):
+    def change(rows_):
+        for at, row in enumerate(rows_):
+            sentence, clause = row.split("\t")[3:5]
+            if sentence == "1" and clause in parents:
+                rows_ = with_cell(rows_, at, PARENT, parents[clause])
+        return rows_
+
+    write_changed_syntax(root, change)
+    assert_refused(root, r"John 5:[34]\b")
 
 
 @pytest.mark.parametrize("name", ["1.tsv", "005.tsv", "22.tsv", "05 copy.tsv", "05.txt", "notes"])
@@ -524,7 +616,8 @@ def test_every_verb_of_john_is_explained_once(gospel):
             assert re.match(r"V-2?..[ISMO]", codes[chapter, *word]), sentence["id"]
         for verb in sentence["verbs"]:
             mood = re.match(r"V-2?..(.)", codes[chapter, *verb["word"]])[1]
-            wanted = {"P": {"participle"}, "N": {"infinitive"}}.get(mood, {"link", "relative"})
+            finite = {"link", "relative", "pointer"}
+            wanted = {"P": {"participle"}, "N": {"infinitive"}}.get(mood, finite)
             assert verb["why"] in wanted, sentence["id"]
             assert ("link" in verb) == (verb["why"] == "link"), sentence["id"]
             assert verb.get("link", links and links[0]) in [*links, []], sentence["id"]
