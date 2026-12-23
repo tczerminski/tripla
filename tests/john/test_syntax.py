@@ -103,6 +103,7 @@ LEXICON = {
     "ὅπου": ("ADV", "ὅπου"),
     "ὅτε": ("ADV", "ὅτε"),
     "ὅτι": ("CONJ", "ὅτι"),
+    "οὐ": ("PRT-N", "οὐ"),
     "οὔ": ("PRT-N", "οὐ"),
     "οὐκ": ("PRT-N", "οὐ"),
     "οὖν": ("CONJ", "οὖν"),
@@ -393,6 +394,31 @@ CASES = {
         wg("Conj-CL", 2, wg("ADV-V", wg("sub-CL", 1, wg("V", "v:3"), role="adv"), "v:4")),
         [[("1:1-3", 2, ">Ὅτε οὖν ἦλθεν,^"), ("1:4-4", None, "εἶδεν.*")]],
     ),
+    # The tree has these words in the dependent clause. A subject goes with the main verb as well;
+    # what is said of the dependent verb alone stays with it.
+    "a subject before the link": (
+        "Ὁ Ἰησοῦς ὅτε ἦλθεν εἶδεν.",
+        wg(
+            "ClCl2",
+            wg("sub-CL", "/conj:3", wg("S-V", phrase(1, 2, role="s"), "v:4"), role="adv"),
+            "v:5",
+        ),
+        [[("1:1-2,1:5-5", None, "Ὁ Ἰησοῦς εἶδεν.*"), ("1:3-4", 1, ">ὅτε ἦλθεν^")]],
+    ),
+    "a phrase before the link": (
+        "Ἐν ἐμοί ἐὰν σωθῇ, δώσει.",
+        wg(
+            "ClCl2",
+            wg(
+                "sub-CL",
+                "/conj:3",
+                wg("ADV-V", phrase(1, 2, rule="PrepNp", cls="pp", role="adv"), "v:4"),
+                role="adv",
+            ),
+            "v:5",
+        ),
+        [[("1:1-4", 2, "Ἐν ἐμοί >ἐὰν σωθῇ,^"), ("1:5-5", None, "δώσει.*")]],
+    ),
     "a dependent clause inside the main one": (
         "Ὁ Ἰησοῦς ὅτε ἦλθεν εἶδεν.",
         wg("S-ADV-V", phrase(1, 2, role="s"), wg("sub-CL", 3, wg("V", "v:4"), role="adv"), "v:5"),
@@ -598,6 +624,40 @@ CASES = {
             [("1:1-4", None, "Ὃς δὲ ἀπεκρίθη* αὐτῷ")],
             [("1:5-9", None, "Ὁ ποιήσας+ ἐκεῖνός μοι εἶπεν*")],
             [("1:10-11", None, "Δός* μοι.")],
+        ],
+    ),
+    "a question without a verb before the next clause": (
+        "Λέγει αὐτῷ Τίς ὑμῖν; οὗτος ἔρχεται.",
+        wg(
+            "ClCl",
+            "v:1",
+            "io:2",
+            group(
+                wg("S-IO", "s:3", "io:4", predication="elided"),
+                wg("S-V", "s:5", "v:6"),
+                rule="ClCl",
+                role="o2",
+            ),
+        ),
+        [
+            [("1:1-2", None, "Λέγει* αὐτῷ")],
+            [("1:3-4", None, "Τίς ὑμῖν;"), ("1:5-6", None, "οὗτος ἔρχεται.*")],
+        ],
+    ),
+    # The narrator explains, and does not go on with "he says to him".
+    "a remark after the speech": (
+        "Λέγει αὐτῷ Τίς ἦλθεν; οὐ γὰρ εἶδεν.",
+        wg(
+            "ClCl",
+            "v:1",
+            "io:2",
+            wg("S-V", "s:3", "v:4", role="o"),
+            wg("sub-CL", "/conj:6", wg("ADV-V", "adv:5", "v:7"), role="adv"),
+        ),
+        [
+            [("1:1-2", None, "Λέγει* αὐτῷ")],
+            [("1:3-4", None, "Τίς ἦλθεν;*")],
+            [("1:5-7", None, "οὐ γὰρ εἶδεν.*")],
         ],
     ),
     "an address before a dependent clause": (
@@ -1229,7 +1289,8 @@ def test_no_sentence_of_john_begins_in_the_middle_of_a_clause():
 # an answer or a greeting of a word or two, a dependent clause that stands alone.
 WITHOUT_A_MAIN_VERB = """
 1:16:1 1:21:4 1:21:19 1:23:2 6:46:1 6:62:1 8:11:4 12:13:13 13:9:5 13:18:10 15:4:7 15:25:1 16:9:1
-18:5:3 18:7:10 18:32:1 18:40:5 20:16:4 20:16:10 20:19:34 20:26:28 20:28:6 21:5:12 21:21:9
+18:5:3 18:7:10 18:9:1 18:32:1 18:40:5 20:16:4 20:16:10 20:19:34 20:26:28 20:28:6 21:5:12 21:21:9
+21:23:25
 """
 
 
