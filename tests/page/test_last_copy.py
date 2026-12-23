@@ -7,11 +7,13 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+from hypothesis import event, given, settings
+from hypothesis import strategies as st
 from playwright.sync_api import expect
 
-from exercises import ENTRY, PAIRS, SEE, seeded
-from reader import SAVED
-from review import REVIEW, TODAY, after
+from exercises import ENTRY, KEY, PAIRS, SEE, seeded
+from reader import PLACE, SAVED, Reader
+from review import REVIEW, TODAY, ZONE, Review, after
 from test_files import FAILED, HERE, OTHER, SHARE, cannot_store, close, refused, unreadable
 from test_review_files import DENIED, MINE, MISSING, answer, expect_said, items
 from test_review_record import play_blind, slip_in_pairs
@@ -82,6 +84,68 @@ def test_a_day_that_is_none_means_never(review, junk):
     close(check.r)
     check.start().play()
     expect(check.dialog).to_contain_text(REMINDER + "never.")
+
+
+@pytest.mark.fuzz
+def test_no_value_of_the_notes_or_the_record_disturbs_the_opening(browser, lesson, john):
+    """Damage in the two notes and in the record of the reviews, all at once: the page opens, says
+    what is sound in them, and writes nothing."""
+    number = st.integers(-1, 23) | st.sampled_from([44, 71, 72, 99, "06", "", "6.0", "٦", " 6"])
+    places = st.tuples(st.integers(1, 21), st.integers(1, 30)).map(lambda p: f"{p[0]}:{p[1]}")
+    places |= st.tuples(number, number).map(lambda p: f"{p[0]}:{p[1]}")
+    days = st.integers(-400, 30).map(after)
+    junk = st.sampled_from([*JUNK, "{", "[]", "{}", "undefined", "__proto__", "\0", "9" * 400])
+    junk |= st.text(st.characters(exclude_categories=["Cs"]), max_size=8)
+    values = st.recursive(
+        st.none() | st.booleans() | st.integers(-1, 9) | days | st.just("w:φῶς"),
+        lambda inner: (
+            st.lists(inner, max_size=3)
+            | st.dictionaries(st.sampled_from(["items", "today", "w:φῶς", "__proto__"]), inner)
+        ),
+        max_leaves=8,
+    )
+    reviews = st.dictionaries(
+        st.sampled_from([*lesson.some(3, 2, 1), "x", "f:3:16", "w:", "s:0:0:0"]),
+        st.tuples(st.integers(0, 3), days).map(list) | values,
+    ).map(lambda all_of_it: json.dumps({"items": all_of_it, "today": [after(0), 1]}))
+    r = Reader(browser, script=seeded(1), zone=ZONE)
+    check = Review(r, lesson).set_time()
+
+    @settings(max_examples=30, deadline=None)
+    @given(
+        place=st.none() | places | places | junk,
+        saved=st.none() | days | days | junk,
+        record=st.none() | reviews | reviews | values.map(json.dumps) | junk,
+    )
+    def opens(place, saved, record):
+        r.errors.clear()
+        notes = {PLACE: place, SAVED: saved, KEY: record}
+        notes = {k: text for k, text in notes.items() if text is not None}
+        r.seed(HERE | notes).open()
+        found = re.fullmatch(r"([1-9]\d?):([1-9]\d?)", place or "", re.ASCII)
+        chapter, verse = map(int, found.groups()) if found else (0, 0)
+        sound = chapter in john and verse <= len(john[chapter])
+        event(f"a place: {sound}")
+        r.expect_chapter(chapter if sound else 1)
+        assert check.disc() == lesson.disc(record, TODAY)
+        r.my_work()
+        told = "never"
+        if re.fullmatch(r"\d{4}-\d\d-\d\d", saved or "", re.ASCII):
+            try:
+                told = said(date.fromisoformat(saved))
+            except ValueError:
+                pass
+        event(f"a day: {told != 'never'}")
+        expect_said(r, f"Last saved to a file: {told}.")
+        close(r)
+        assert r.writes() == r.notes(PLACE) == r.notes(SAVED) == []
+        assert {k: r.note(k) for k in notes} == notes
+        assert r.errors == []
+
+    try:
+        opens()
+    finally:
+        r.context.close()
 
 
 @pytest.mark.parametrize("stage", STAGES)

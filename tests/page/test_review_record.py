@@ -14,7 +14,7 @@ from playwright.sync_api import expect
 from backbone_player import BACKBONE, play
 from exercises import APART, ENTRY, KEY, PAIRS, seeded
 from grammar import letters, words_to_match
-from reader import Reader
+from reader import PLACE, SAVED, Reader
 from review import (
     GAPS,
     NEXT_ROUND,
@@ -32,7 +32,7 @@ from review import (
     reviewed,
     slipped,
 )
-from test_saved import expect_notice, faulty, set_fault
+from test_saved import expect_notice, faulty, key, set_fault
 
 FRESH = [0, after(1)]
 FORM = "f:3:16:3"
@@ -503,6 +503,44 @@ def test_no_fault_at_any_moment_loses_an_answer(review, lesson, method, on):
         if calls[0] < calls[1]:
             break
     assert 3 < nth < 59
+
+
+def test_a_read_refused_while_the_page_opens_loses_nothing(review, lesson):
+    """The first, the second... read of a session fails, from the opening of the page on."""
+    kept = due(lesson.some(2), step=1)
+    chapters = {key(n): {"open": [], "mine": [f"dawny {n}"]} for n in (1, 6)}
+    beside = chapters | {PLACE: "6:44", SAVED: after(-3)}
+    for nth in range(1, 60):
+        script = faulty(nth=("getItem", nth)) + seeded(1)
+        check = review(kept, beside=beside, address="", script=script)
+        r = check.r
+        calls = r.page.evaluate("calls.getItem")
+        # Without the place that was kept, the page opens as it does the first time.
+        chapter = 6 if r.page.title() == "Tripla: John 6" else 1
+        r.expect_chapter(chapter)
+        r.field(2).fill("nowy")
+        assert r.fields()[1] == "nowy"
+        # An unread record is not known to hold anything to review.
+        if check.disc() != ENTRY:
+            check.start()
+            play_blind(check, list(kept))
+        else:
+            check.open()
+        check.page.keyboard.press("Escape")
+        r.page.evaluate("window.failing = []")
+        r.field(3).fill("trzeci")
+        for n in (1, 6):
+            mine = r.record(n)["mine"]
+            assert mine[0] == f"dawny {n}", (nth, n)
+            assert n != chapter or mine[1:3] == ["nowy", "trzeci"], nth
+        done = {i: [2, after(7)] for i in kept}
+        assert check.content() in ((kept, 0), (done, 2)), nth
+        assert r.errors == [], nth
+        r.context.close()
+        if calls < nth:
+            break
+    assert 3 < nth < 59
+    assert (chapter, check.day) == (6, TODAY)
 
 
 # Two tabs
