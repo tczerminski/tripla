@@ -1527,9 +1527,7 @@ function home(){
 const entry=([t,d])=>{const[l,f,m]=d.split('|');return{t:bare(t),l,f,m}},isName=l=>/^\p{Lu}/u.test(l);
 const VERB='participle|infinitive|present|imperfect|future|first|second|aorist|perfect|pluperfect';
 
-// Match the pairs. m: the meaning without its parentheses, because some hold Greek, which would give the answer away.
-// s: the words of it that tell something. n: how often the word stands in the chapter. vs: its verses.
-// Near synonyms: words of one line count as sharing a word, because each of them fits the meaning of the others.
+// Match the pairs. Near synonyms: words of one line count as sharing a word, because each of them fits the meaning of the others.
 const SYNONYMS=[
   'κόλπος στῆθος',
   'λυπέω θρηνέω κλαίω',
@@ -1543,12 +1541,17 @@ const SYNONYMS=[
   'λόγος ῥῆμα λαλιά',
   'ἔργον κόπος',
   'πᾶς ἅπας ὅλος',
-  'μένω ἐπιμένω',
+  'μένω ἐπιμένω σκηνόω',
   'ἀπέρχομαι ἀναχωρέω',
   'φαίνω φωτίζω',
   'δοκέω λογίζομαι',
   'ἐγείρω ἐξυπνίζω',
-  'ἀφίημι ἀπολύω'];
+  'ἀφίημι ἀπολύω',
+  'ἐμβλέπω θεάομαι θεωρέω',
+  'κίνησις ταραχή',
+  'ὀσμή μύρον'];
+// m: the meaning without its parentheses, because some hold Greek, which would give the answer away.
+// s: the words of it that tell something. n: how often the word stands in the chapter. vs: its verses.
 const SMALL='to the of a an be for in on at up out into with one’s own not one'.split(' ');
 function vocabulary(){
   const all=new Map();
@@ -1695,6 +1698,8 @@ const RULES=[
   [/present.*1st person singular/,['indicative','subjunctive'],/ω \S*ω$/],
   [/present (?!active).*2nd person singular/,['indicative','subjunctive'],/η /],
   [/present.*person/,['indicative','subjunctive'],/αω$/],
+  // ἀποκρίνῃ. The stem of this verb is the same in the present and in the aorist.
+  [/subjunctive/,['present','aorist'],/^αποκρινη /],
   // λύσω, ἀπολέσω. From the future only if the verb does not end in -μι: θήσω, but the aorist is θῶ.
   [/subjunctive aorist active 1st person singular/,['subjunctive aorist','indicative future'],/[σξψ]ω /],
   [/indicative future active 1st person singular/,['subjunctive aorist','indicative future'],/[σξψ]ω \S*ω$/],
