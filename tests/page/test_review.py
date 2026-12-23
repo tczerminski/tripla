@@ -417,6 +417,27 @@ def test_a_sentence_is_asked_as_in_find_the_backbone(review, lesson):
     assert log["end"]["heads"][1] == "0 of 1 right the first time"
 
 
+def test_a_sentence_is_answered_before_its_open_question_is_explained(review):
+    # What is said after the last right answer asks nothing, so leaving there loses nothing.
+    item = "s:3:19:1"
+    check = review(due([item], step=1)).start()
+    before = check.stored()
+    for name in ("ἐστιν", "ἦν"):
+        check.button(name).click()
+    check.question("What does ὅτι bring in?")
+    assert check.stored() == before
+    check.button("Reason: why?").click()
+    expect(check.dialog).to_contain_text("It is an open question")
+    answered = check.stored()
+    assert check.content() == ({item: [2, after(7)]}, 1)
+    assert check.disc() == ENTRY
+    check.button(GO_ON).click()
+    expect(check.heading("The sentence at a glance")).to_be_visible()
+    check.button(GO_ON).click()
+    expect(check.heading("1 of 1 right the first time")).to_be_visible()
+    assert check.stored() == answered
+
+
 # The end
 
 
