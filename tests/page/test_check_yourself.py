@@ -7,7 +7,7 @@ import pytest
 from playwright.sync_api import expect
 
 from backbone_player import BACKBONE
-from exercises import APART, ENTRY, PAIRS, SEE, Check, seeded
+from exercises import APART, ENTRY, KEY, PAIRS, SEE, Check, seeded
 from grammar import forms_to_ask, letters, next_round, words_to_match
 from pages import build_page
 from test_layout import copy_of_the_page
@@ -189,7 +189,7 @@ def test_the_result_leads_back_to_the_text(reader, john, exercise):
 # What the exercises leave alone
 
 
-def test_the_exercises_store_nothing_and_change_nothing(reader, john):
+def test_the_exercises_store_only_what_went_wrong_and_change_nothing(reader, john):
     mine = [""] * 71
     mine[1] = "za Nim szedł tłum"
     records = {
@@ -215,8 +215,8 @@ def test_the_exercises_store_nothing_and_change_nothing(reader, john):
     check.button("All exercises").click()
     check.button("Back to the text").click()
 
-    assert r.writes() == written
-    assert r.storage() == stored
+    assert written == [] and {write[1] for write in r.writes()} == {KEY}
+    assert {k: v for k, v in r.storage().items() if k != KEY} == stored
     after = r.page.evaluate(page), r.bar.inner_html(), r.fields(), r.shown_verses(), r.lit()
     assert after == before
     assert r.page.evaluate("Object.keys(sessionStorage).length") == 0
