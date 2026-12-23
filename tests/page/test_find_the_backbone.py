@@ -26,6 +26,7 @@ from backbone_player import (
     sentences_of,
     wrong_kind,
 )
+from backbone_said import expect_said, given_away, translations
 from exercises import APART, KEY, PAIRS, Check, once_per_chapter, seeded
 from pages import build_page, split_page
 from reader import RED
@@ -33,6 +34,7 @@ from test_layout import copy_of_the_page
 
 CHAPTERS = range(1, 22)
 WIDTHS = [375, 1440, 1920, 2560]
+LANGUAGE = "tripla-lang"
 CREDIT = "Structure from the syntax trees of MACULA Greek (CC BY 4.0)."
 
 
@@ -43,17 +45,19 @@ def sentences():
 
 @pytest.fixture(scope="module")
 def played(browser, sentences):
-    """A chapter played in one visit: every sentence without a mistake and a round more, then
-    every sentence with every mistake that can be made in it."""
+    """A chapter played in one visit: every sentence without a mistake and a round more, then,
+    with the English translation, every sentence with every mistake that can be made in it."""
 
     def run(check, chapter):
         own = sentences[chapter]
         rounds = -(-len(own) // 5)
         clean = play(check, own, rounds + 1, layout=True)
+        check.button("Back to the text").click()
+        check.r.button("English").click()
         wrong = play(check, own, rounds, words="all", kinds="all", last=True)
         return {"clean": clean, "wrong": wrong}
 
-    return once_per_chapter(browser, run)
+    return once_per_chapter(browser, run, chosen=[LANGUAGE])
 
 
 def all_came(played, chapter):
@@ -331,6 +335,32 @@ def test_the_glance_shows_every_clause_in_its_place(played, sentences, chapter):
         assert all(b - a >= 12 for a, b in zip(steps, steps[1:], strict=False))
         assert CREDIT in it["glance"]["text"]
         assert "In red: the main verbs." in it["glance"]["text"]
+
+
+@pytest.mark.parametrize("chapter", CHAPTERS)
+@pytest.mark.parametrize(("visit", "lang"), [("clean", "pl"), ("wrong", "en")])
+def test_the_glance_shows_the_translation_of_the_sentence(played, chapter, visit, lang):
+    said = translations(chapter_file(chapter), lang)
+    for it in (it for r in played(chapter)[visit] for it in r["came"]):
+        expect_said(it["glance"]["translation"], said[it["id"]])
+
+
+@pytest.mark.parametrize("chapter", CHAPTERS)
+@pytest.mark.parametrize(("visit", "lang"), [("clean", "pl"), ("wrong", "en")])
+def test_no_view_before_the_glance_shows_the_translation(played, sentences, chapter, visit, lang):
+    """It would give the next answer away."""
+    said = translations(chapter_file(chapter), lang)
+    for it in (it for r in played(chapter)[visit] for it in r["came"]):
+        assert it["glance"]["translation"]["pieces"] or not said[it["id"]].verses
+        views = [it["verbs"], *it["missed"]]
+        for link in it["links"]:
+            views += [link, *link["missed"], *([link["open"]] if "open" in link else [])]
+        for view in views:
+            # A note on a link may use the same English words, and it is there without this.
+            left = view["text"]
+            for link in sentences[chapter][it["id"]].links:
+                left = left.replace(link.note, "")
+            assert given_away(left, said[it["id"]]) == [], it["id"]
 
 
 @pytest.mark.parametrize("chapter", CHAPTERS)

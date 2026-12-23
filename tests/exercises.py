@@ -309,17 +309,17 @@ class Check:
         return self.page.evaluate(TAKE_APART, {**fixed, **options})
 
 
-def once_per_chapter(browser, play):
+def once_per_chapter(browser, play, chosen=()):
     """Plays a chapter once and keeps what happened for all tests that ask, a failure too:
     otherwise each of them would wait for the same thing in vain. The screen is a narrow phone,
-    where a word has the least room."""
+    where a word has the least room. chosen: what else the player itself changes in the storage."""
     kept = {}
 
     def run(chapter):
         r = Reader(browser, width=375, height=800, script=seeded(chapter))
         try:
             log = play(Check(r.open(f"#{chapter}")), chapter)
-            assert r.errors == [] and {write[1] for write in r.writes()} <= {KEY}
+            assert r.errors == [] and {write[1] for write in r.writes()} <= {KEY, *chosen}
             return log
         except (AssertionError, Error) as error:
             return error
