@@ -6,7 +6,7 @@ from playwright.sync_api import expect
 from exercises import KEY
 from pages import PAGE
 from reader import PLACE
-from review import after
+from review import TODAY, after
 from test_chapters import NOWHERE, assert_in_sight
 from test_files import close
 from test_saved import expect_notice, faulty, key, set_fault
@@ -145,6 +145,17 @@ def test_reading_back_up_is_followed_too(reader):
     expect_place(r, "6:1")
 
 
+@pytest.mark.parametrize("width", WIDTHS)
+@pytest.mark.parametrize("chapter", [1, 6])
+def test_a_place_at_the_first_verse_opens_at_the_very_top(reader, width, chapter):
+    # The first verse begins below the header, and a page that hides its header at every opening
+    # would look as if it had been scrolled.
+    r = reader(width=width).seed({PLACE: f"{chapter}:1"}).open()
+    r.expect_chapter(chapter)
+    r.frames()
+    assert r.scrolled() == 0
+
+
 # When there is another place, or none
 
 
@@ -245,6 +256,62 @@ def test_a_scroll_is_written_when_it_stops_and_not_all_the_way(reader):
     r.page.wait_for_function("scrollY > 3000")
     r.page.wait_for_function("key => localStorage.getItem(key)", arg=PLACE)
     assert 1 <= len(r.notes(PLACE)) <= steps / 4
+
+
+def stop_the_clock(r):
+    """From now on the timers of the page go only when the test lets time pass."""
+    r.page.clock.install(time=TODAY.isoformat())
+    r.page.clock.pause_at(TODAY.isoformat() + "T12:00:00")
+
+
+def scroll_to(r, y):
+    """Scrolls and waits until the page has heard of it: its own listener was there first."""
+    r.page.evaluate(
+        """y => new Promise(heard => {
+          addEventListener('scroll', heard, {once: true});
+          scrollTo(0, y);
+        })""",
+        y,
+    )
+
+
+@pytest.mark.parametrize(
+    ("kept", "address"),
+    [(None, ""), (None, "#6:44"), (None, "#6"), ("6:44", ""), ("6:1", ""), ("6:44", "#3:16")],
+)
+def test_opening_writes_nothing_however_long_the_page_stays_open(reader, kept, address):
+    r = reader()
+    r.seed({PLACE: kept} if kept else {})
+    stop_the_clock(r)
+    r.open(address)
+    r.page.clock.run_for(60_000)
+    assert r.notes(PLACE) == []
+    assert r.note(PLACE) == kept
+    assert r.writes() == []
+
+
+def test_the_place_is_written_once_a_moment_after_the_last_scroll(reader):
+    r = reader()
+    stop_the_clock(r)
+    r.open("#6")
+    places = {v: top_of(r, v) for v in (20, 30, 40, 50)}
+    step, waited = 20, 0
+    scroll_to(r, places[20])
+    while not r.notes(PLACE):
+        assert waited < 1000, "a page closed a second after the scroll would lose it"
+        r.page.clock.run_for(step)
+        waited += step
+    assert waited > step, "it is written at once, so all the way of a scroll"
+    assert r.notes(PLACE) == ["6:20"]
+    # Every scroll within that time begins it anew.
+    for verse in (30, 40, 50):
+        scroll_to(r, places[verse])
+        r.page.clock.run_for(waited - step)
+        assert r.notes(PLACE) == ["6:20"]
+    r.page.clock.run_for(step)
+    assert r.notes(PLACE) == ["6:20", "6:50"]
+    r.page.clock.run_for(60_000)
+    assert r.notes(PLACE) == ["6:20", "6:50"]
 
 
 def test_only_the_place_is_written_while_reading(reader):

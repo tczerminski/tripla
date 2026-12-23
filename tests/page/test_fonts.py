@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from pages import PAGE
 from reader import PLACE, Reader
-from test_place import top_of
+from test_place import expect_place, stop_at, top_of
 
 # A font made for this test, so without a licence: α, ι and ο as gaps nine tenths of the size wide,
 # and nothing else. A line then holds fewer words, and the text grows by more than a verse. Made
@@ -198,3 +198,60 @@ def test_a_reader_who_has_scrolled_is_not_taken_back_when_the_fonts_arrive(
         assert r.errors == []
     finally:
         r.context.close()
+
+
+def test_a_scroll_right_after_going_to_a_place_is_the_reader_s(late):
+    fonts = late(KEPT).open("#6")
+    # Back at once to where the page was opened: seen from there, nothing has been scrolled.
+    fonts.page.evaluate("""() => new Promise(done => {
+      addEventListener('hashchange', () => { scrollTo(0, 0); done() }, {once: true});
+      location.hash = '#6:20';
+    })""")
+    fonts.arrive()
+    assert fonts.r.scrolled() == 0
+
+
+# Loaded again, back and forward
+
+
+@pytest.mark.parametrize("when", ["before the fonts", "after the fonts"])
+def test_a_page_loaded_again_stays_where_it_was_read(late, when):
+    # Its address still names the verse it was opened at, long after the reader has gone on.
+    fonts = late().open("#6:44")
+    if when == "after the fonts":
+        fonts.arrive()
+    stop_at(fonts.r, 20)
+    expect_place(fonts.r, "6:20")
+    fonts.held, fonts.here = [], False
+    with fonts.page.expect_request(lambda request: "wide.woff" in request.url):
+        fonts.page.reload(wait_until="domcontentloaded")
+    fonts.arrive()
+    # The browser goes back to a height, and the text is higher or lower by now.
+    assert abs(fonts.verse_at_the_top() - 20) <= 4
+    assert fonts.r.note(PLACE) == "6:20"
+
+
+def test_back_and_forward_lead_to_their_chapters_around_the_fonts(late):
+    fonts = late("11:11").open("#6:44")
+    r = fonts.r
+    r.go("#8:16")
+    r.expect_chapter(8)
+    # The page is not loaded without its fonts, so that is not waited for.
+    r.page.go_back(wait_until="commit")
+    r.expect_chapter(6)
+    expect_place(r, KEPT)
+    r.page.go_forward(wait_until="commit")
+    r.expect_chapter(8)
+    expect_place(r, "8:16")
+    fonts.arrive()
+    r.expect_chapter(8)
+    assert r.note(PLACE).startswith("8:")
+    r.page.go_back()
+    r.expect_chapter(6)
+    r.frames()
+    assert fonts.verse_at_the_top() == 44
+    r.page.go_forward()
+    r.expect_chapter(8)
+    r.frames()
+    fonts.settle()
+    assert r.note(PLACE) == "8:16"
