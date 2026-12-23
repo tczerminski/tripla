@@ -80,6 +80,8 @@ Behaviour that is correct but surprising.
 - **The place of a sentence is the verse where it begins**, and its end can be verses away (13:2-4).
 - **A status that is there from the start is not read out by a screen reader.** So "✓ Correct", which opens a new view, is the description of whatever has the focus there.
 - **`#ex [role=status]` has a `min-height`, so in the flex column it may shrink below its text.** Where it sticks to the lower edge it needs `flex-shrink:0`, or the second line stands on the answers behind it.
+- **"Sound: on" can be silent.** Where the browser cannot or will not play, nothing is said about it (ADR 0015).
+- **The switch for the sound can differ between two tabs.** Each reads the choice only when it is loaded.
 
 - **Three other sentences can be due and not come up in a review that has room.** A portion never holds more than three, and only words and forms fill it up.
 - **An item can be due before the day in its record.** A day further ahead than the gap of its step comes from a clock that was wrong.
