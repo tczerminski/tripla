@@ -6,7 +6,7 @@ import unicodedata
 import pytest
 from playwright.sync_api import expect
 
-from backbone import GREEN
+from backbone_player import GREEN
 from exercises import APART, Check, once_per_chapter, seeded
 from grammar import QUESTIONS, Gospel, bare, forms_to_ask, letters, parsing, words_to_match
 from reader import RED

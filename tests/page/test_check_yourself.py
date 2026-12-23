@@ -6,7 +6,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from backbone import BACKBONE
+from backbone_player import BACKBONE
 from exercises import APART, ENTRY, PAIRS, SEE, Check, seeded
 from grammar import forms_to_ask, letters, next_round, words_to_match
 from pages import build_page
