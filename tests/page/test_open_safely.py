@@ -24,6 +24,7 @@ from test_files import (
     records,
     refused,
     unreadable,
+    was_opened,
 )
 from test_saved import BLOCKED, faulty
 
@@ -216,10 +217,7 @@ def test_no_text_of_a_file_that_was_not_opened_stays_in_another_tab(reader):
         r.expect_dialog(QUESTION)
         fail_at(r, "setItem", nth)
         r.in_dialog("Open without saving").click()
-        expect(r.dialog.get_by_role("heading")).to_have_text(
-            re.compile("^(The file could not be opened|Opened)")
-        )
-        if r.page.evaluate("calls.setItem") < nth:
+        if was_opened(r):
             break
         close(r)
         # The events come in order, so after this one the tabs have heard of everything.

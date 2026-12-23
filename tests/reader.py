@@ -47,6 +47,9 @@ SPY = """for (const name of ['setItem', 'removeItem', 'clear']) {
 # its window. So it is taken away, and saving is a download, as in Safari, Firefox and on phones.
 # A test of that window puts its own in this place.
 NO_SAVE_WINDOW = "delete window.showSaveFilePicker;"
+# Two notes that the page keeps beside the work: the day of the last copy in a file, and where the
+# reader stopped. They change with every saving and every scroll, and losing one loses no work.
+SAVED, PLACE = "tripla-saved", "tripla-place"
 
 
 def plain(text):
@@ -262,7 +265,15 @@ class Reader:
     # Storage
 
     def storage(self):
-        return self.page.evaluate("Object.fromEntries(Object.entries(localStorage))")
+        """Everything stored but the two notes."""
+        all_of_it = self.page.evaluate("Object.fromEntries(Object.entries(localStorage))")
+        return {k: text for k, text in all_of_it.items() if k not in (SAVED, PLACE)}
+
+    def note(self, key):
+        """One of the two notes, or None."""
+        return self.page.evaluate(
+            "key => Object.fromEntries(Object.entries(localStorage))[key]", key
+        )
 
     def record(self, chapter):
         return json.loads(self.storage()[f"tripla-john-{chapter}"])
@@ -278,5 +289,9 @@ class Reader:
         return self
 
     def writes(self):
-        """What the page has written since it was loaded."""
-        return self.page.evaluate("window.writes")
+        """What the page has written since it was loaded, but for the two notes."""
+        return [w for w in self.page.evaluate("window.writes") if w[1:2] not in ([SAVED], [PLACE])]
+
+    def notes(self, key):
+        """What the page has written into one of the two notes since it was loaded."""
+        return [w[2] for w in self.page.evaluate("window.writes") if w[:2] == ["setItem", key]]
