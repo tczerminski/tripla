@@ -6,7 +6,7 @@ import pytest
 from playwright.sync_api import expect
 
 from exercises import APART, Check, once_per_chapter, seeded
-from grammar import OPEN, QUESTIONS, Gospel, forms_to_ask, letters, parsing
+from grammar import QUESTIONS, Gospel, forms_to_ask, letters, parsing
 
 CHAPTERS = range(1, 22)
 CASE = "Which case?"
@@ -59,6 +59,7 @@ Adjectives in -ος, form in -ον, and participles in -μενον
   ἐρχόμενον 1: verb; participle; present; accusative + nominative; singular, masculine + singular, neuter
   κείμενον 20: verb; participle; present; accusative + nominative; singular, neuter + singular, masculine
   γεγραμμένον 6: verb; participle; perfect; passive + middle; nominative + accusative; singular, neuter
+  μένον 1: verb; participle; present; active; accusative + nominative; singular, neuter
   μεῖζόν 10: adjective; nominative + accusative; singular, neuter
   πλέον 21: adjective; accusative + nominative; singular, neuter
 Participles in -τα, τίνα and τινα
@@ -214,8 +215,8 @@ def test_whatever_the_form_allows_is_right_and_nothing_else(john, grammar, playe
     for w in (w for r in played(chapter) for w in r["words"]):
         greek, _ = entry(john[chapter], w)
         own = parsing(greek["form"])
-        # What the answers so far leave: for certain, and with what is left open.
-        sure, possible = grammar.sure_and_possible(greek["text"])
+        # What the answers so far leave.
+        possible = grammar.parsings(greek["text"])
         after = 0
         for asked in w["questions"]:
             q, where = asked["q"], (chapter, greek["text"], asked)
@@ -223,19 +224,16 @@ def test_whatever_the_form_allows_is_right_and_nothing_else(john, grammar, playe
             expected = {next(x for x in order[after:] if x in p.answers()) for p in here}
             assert q in expected, where
             after = order.index(q) + 1
-            must = {p.answers()[q] for p in sure}
-            may = {p.answers()[q] for p in possible}
             right = {asked["right"], *asked["also"]}
-            assert must <= right <= may, where
+            assert right == {p.answers()[q] for p in possible}, where
             assert len(right) == 1 + len(asked["also"]), where
             assert not right & set(asked["wrong"]), where
             # Up to four options, in the order of the tables; this verse's answer among them.
             offered, table = asked["shown"], QUESTIONS[q]
             assert offered == [a for a in table if a in offered], where
             assert len(offered) == min(4, len(set(table) - {"vocative"} | set(offered))), where
-            assert "vocative" not in offered or "vocative" in may, where
+            assert "vocative" not in offered or "vocative" in right, where
             assert own not in possible or own.answers()[q] in offered, where
-            sure = {p for p in sure if p.answers()[q] == asked["right"]}
             possible = {p for p in possible if p.answers()[q] == asked["right"]}
         assert all(not set(order[after:]) & set(p.answers()) for p in possible), (chapter, w)
 
@@ -287,12 +285,6 @@ def test_a_rule_and_its_counterexample(played, form, chapter, steps):
     ]
     assert [q["right"] for q in asked] == [right for right, *_ in steps]
     assert [sorted(q["also"]) for q in asked] == [sorted(also) for _, *also in steps]
-
-
-def test_the_forms_left_open_are_in_john(john):
-    """A form that is not there would leave nothing open, and nobody would notice."""
-    asked = {form for verses in john.values() for form in forms_to_ask(verses)}
-    assert set(OPEN) <= asked
 
 
 # One word, step by step

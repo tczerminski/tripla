@@ -1,9 +1,6 @@
 """What the two exercises of "Check yourself" may ask and must accept, worked out from data/john.
 
 This is code of the tests' own. The page has to come to the same answers by itself.
-
-A form can be left open here (OPEN), when a rule would give it a parsing that Greek does not have.
-The tests take either answer for that parsing.
 """
 
 import re
@@ -181,7 +178,8 @@ def by_rules(form, lemma, p, stems):
     # 5 Participles in -τα, and τίνα and τινα.
     many = participle and end.endswith("τα") or p.kind == "pronoun" and end == "τινα"
     one = p.kind == "adjective" and head.endswith("ος") and end.endswith("ον") and lemma != "ἄλλος"
-    one = one or participle and end.endswith("μενον")
+    # Not the active μένον, from μένω: its masculine is μένοντα.
+    one = one or participle and p.voice != "active" and end.endswith("μενον")
     if one or many:
         neuter = "plural" if many else "singular"
         if (case, number, gender) == ("accusative", "singular", "masculine"):
@@ -239,14 +237,6 @@ def by_rules(form, lemma, p, stems):
         yield p._replace(voice="middle" if p.voice == "passive" else "passive")
 
 
-# Left open, by the letters of the form and what is in doubt about it.
-OPEN = {
-    # Rule 4 speaks of participles in -μενον, and this one only looks like them: it is the active
-    # participle of μένω, whose accusative masculine is μένοντα.
-    letters("μένον"): lambda p: p.gender == "masculine",
-}
-
-
 class Gospel:
     """What the letters of a form can be, by all of John and by the rules."""
 
@@ -270,11 +260,6 @@ class Gospel:
                     found[lemma, q] = None
                     waiting.append((lemma, q))
         return {p for _, p in found}
-
-    def sure_and_possible(self, form):
-        """The parsings that must be right, and with them those that are left open."""
-        possible, doubt = self.parsings(form), OPEN.get(letters(form), lambda p: False)
-        return {p for p in possible if not doubt(p)}, possible
 
 
 def forms_to_ask(verses):
