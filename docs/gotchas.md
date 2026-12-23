@@ -13,13 +13,15 @@ Behaviour that is correct but surprising.
 - **"He said to them" is a sentence of its own**, and the speech after it is another. After ὅτι the speech is a clause of "said" (ADR 0010).
 - **A sentence can be interrupted by another one**, when a speech stands inside the words that report it: 18:6 "When he said to them, 'I am he', they drew back". Its words are then not in one piece.
 - **A sentence may have no main verb.** The copula is left out (20:19 Εἰρήνη ὑμῖν), or the sentence is only a dependent clause (1:16, 6:62, 18:9). Such a clause has depth 0 and still a link.
-- **A sentence may have several main verbs**, joined by καί, or two in one clause: 4:29 Δεῦτε ἴδετε.
+- **A sentence may have several main verbs**, joined by καί, or two in one clause: 4:16 Ὕπαγε φώνησον.
+- **"Look" and "come" are main verbs only where they stand alone.** In 4:29 Δεῦτε ἴδετε the main verb is ἴδετε, and δεῦτε gets the reason `pointer`; in 1:29 Ἴδε ὁ Ἀμνὸς τοῦ Θεοῦ nothing else carries the clause.
+- **A full stop always ends a sentence**, also inside a bracket that goes on: 5:3 opens one that 5:4 closes.
 - **Words after ἀλλά without a verb go to the clause just before them**, and `syntax.py` does not look at their case. That is right everywhere in John (6:38), but not in Greek in general: in "he came, that she might be saved, but not Peter", with Peter in the nominative, the last words may go with "he came".
 - **εἰ μή is a link only where it has a verb.** In 3:13 it means "except", and there is nothing to ask about it.
 - **ὃ ἐάν and ὃς ἄν are "whatever" and "whoever"**, so their ἐάν and ἄν are not links. ἄν at the head of a clause is one, because it stands for ἐάν (20:23).
 
 ## Building
-- **`checked` is set in the hand-written files**, never in the JSON, which the next build overwrites.
+- **`checked` is set in the hand-written files**, never in the JSON, which the next build overwrites. The labels in `backbone/` have no such column, so for every link it is `false`.
 - **A chapter with hints but no links is refused.** With neither file it is skipped, and an older JSON of that chapter stays where it is.
 - **A chapter without labels gets no `sentences`.** With labels it needs one for every linking word: one that is missing stops the build.
 - **A linking word can come or go when the rules in `syntax.py` change**, and the build then refuses the labels of that chapter until they are set right.

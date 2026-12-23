@@ -38,6 +38,8 @@ def _clause(number, clauses, labels):
 def _verb(word, clause, role, code, clauses):
     if role == "verb":
         return {"word": word, "why": "link", "link": _link(clause, clauses)}
+    if role == "pointer":
+        return {"word": word, "why": "pointer"}
     mood = re.match("V-2?..([PN])", code)
     return {"word": word, "why": NOT_FINITE[mood[1]] if mood else "relative"}
 

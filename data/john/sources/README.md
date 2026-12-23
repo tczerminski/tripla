@@ -27,7 +27,7 @@ The parsing codes are read from `func_morph`, not `form_morph`: the former separ
 | `sentence` | number of the sentence within John |
 | `clause` | number of the clause within the sentence, in the order of first words |
 | `parent` | the clause it hangs on, empty for one that hangs on none |
-| `role` | `main`: the finite verb of a main clause; `verb`: of a dependent clause; `relative`: of a relative clause or another one that stands for a noun; `link`: the word that opens a dependent clause; else empty |
+| `role` | `main`: the finite verb of a main clause; `verb`: of a dependent clause; `relative`: of a relative clause or another one that stands for a noun; `pointer`: "look" or "come" beside the main verb of its clause; `link`: the word that opens a dependent clause; else empty |
 
 The rules are in `tools/john/syntax.py` and the reasons in [ADR 0010](../../../docs/adr/0010-sentences-from-syntax-trees.md). The extract is refused if the trees have other words than `nestle1904.tsv`.
 

@@ -9,6 +9,7 @@ import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import cache
 from xml.etree import ElementTree
 
 HEADER = "chapter\tverse\tword\tsentence\tclause\tparent\trole\n"
@@ -24,6 +25,9 @@ COORDINATING |= {"κἀγώ", "κἀκεῖνος", "κἀκεῖ"}
 # tree joins them to the whole sentence: Ὅτε οὖν ἦλθεν is one clause.
 POSTPOSITIVES = {"δέ", "γάρ", "οὖν", "μέν", "μέντοι"}
 SAYING = {"λέγω", "ἀποκρίνομαι", "ἐρωτάω", "ἐπερωτάω", "κράζω", "κραυγάζω", "φημί"}
+# "Look", "behold" and "come", without accents: they point at what the next verb says. ἴδετε is
+# not one of them, because it is what the others are to do (δεῦτε ἴδετε).
+POINTING = {"ιδου", "ιδε", "δευτε", "δευρο"}
 CLOSING = tuple(",.·;)—")
 PHRASES = {"np", "pp"}
 
@@ -37,6 +41,9 @@ NOT_LINKS = {(6, 46, 7): "εἰ", (15, 6, 9): "ὡς"}
 # Verbs that carry a clause of their own, though the tree has them in one that stands for a noun.
 MAIN = {
     (1, 45, 17): "εὑρήκαμεν",
+    # The narrator adds what the servants knew, and at 4:2 who it was that baptised.
+    (2, 9, 18): "ᾔδεισαν",
+    (4, 2, 5): "ἐβάπτιζεν",
     (5, 36, 25): "μαρτυρεῖ",
     # εἰ μὴ ὁ ὢν παρὰ τοῦ Θεοῦ, οὗτος ἑώρακεν.
     (6, 46, 15): "ἑώρακεν",
@@ -49,6 +56,8 @@ MAIN = {
     (9, 19, 18): "βλέπει",
     (14, 5, 10): "οἴδαμεν",
     (14, 16, 8): "δώσει",
+    # "Because I live, you also will live", as the BSB and the UBG have it.
+    (14, 19, 18): "ζήσετε",
     (16, 15, 7): "ἐστιν",
     # The verb of ἵνα, after ἣν ἠγάπησάς με.
     (17, 26, 17): "ᾖ",
@@ -79,22 +88,23 @@ INNER = {
 }
 # Scripture quoted after "that it might be fulfilled", with a noun first: its capital alone
 # does not tell it from a name.
-SPEECHES = {
-    (19, 36, 8): "Ὀστοῦν",
-    # What he said instead, after "not that he does not die, but".
-    (21, 23, 25): "Ἐὰν",
-}
-# "What is this that he says to us, 'A little while ...', and 'Because I go to the Father'?"
-# The tree joins the second quotation to the first; it goes with the question. The value here
-# is the place of the verb that the clause hangs on.
+SPEECHES = {(19, 36, 8): "Ὀστοῦν"}
+# Clauses that hang on another one than in the tree: a word of the clause, and one of the clause
+# that it hangs on.
 HANGS_ON = {
-    (16, 17, 27): (16, 17, 10),
+    # "We know that he does not hear sinners, but hears the one who does his will", and the same
+    # at 7:29: what is known, or the reason, has two parts.
+    ((7, 29, 10), "ἀπέστειλεν"): ((7, 29, 2), "οἶδα"),
+    ((9, 31, 19), "ἀκούει"): ((9, 31, 1), "οἴδαμεν"),
     # "He was a thief and took what was put in": both are the reason why he said it.
-    (12, 6, 21): (12, 6, 1),
+    ((12, 6, 21), "ἐβάσταζεν"): ((12, 6, 1), "εἶπεν"),
+    ((14, 19, 13), "ὅτι"): ((14, 19, 18), "ζήσετε"),
+    # "What is this that he says to us, 'A little while ...', and 'Because I go to the Father'?"
+    # The tree joins the second quotation to the first; it goes with the question.
+    ((16, 17, 27), "Ὅτι"): ((16, 17, 10), "ἐστιν"),
 }
 CORRECTED = NOT_LINKS | MAIN | INNER | SPEECHES
-CORRECTED |= {(16, 17, 27): "Ὅτι", (16, 17, 10): "ἐστιν"}
-CORRECTED |= {(12, 6, 21): "ἐβάσταζεν", (12, 6, 1): "εἶπεν"}
+CORRECTED |= dict(HANGS_ON.keys()) | dict(HANGS_ON.values())
 
 
 @dataclass
@@ -160,7 +170,7 @@ def _place(element):
 
 def _check(book, words):
     """Refuses the trees of another text: their clauses would be given to the wrong words."""
-    found = Counter((_place(w), _letters(w.text)) for w in book.iterfind("sentence//w"))
+    found = Counter((_place(w), _letters(w.text or "")) for w in book.iterfind("sentence//w"))
     found.subtract((word.place, _letters(word.text)) for word in words)
     wrong = [place for (place, _), count in found.items() if count]
     for word in words:
@@ -208,6 +218,12 @@ class _Book:
         self.inner = set()
         for sentence in book.iter("sentence"):
             self._split(self._children(sentence), Clause(), False)
+        for (place, _), (host, _) in HANGS_ON.items():
+            one = self.clause.get(index.get(place))
+            above = self.clause.get(index.get(host))
+            # Other trees may have both words in one clause, and it cannot hang on itself.
+            if one is not above:
+                one.parent, one.sentence = above, above.sentence
 
     def _children(self, group):
         """The words and groups directly in a group, in the order of the text.
@@ -314,7 +330,7 @@ class _Book:
         to_you = before.text in ("ὑμῖν,", "σοι,") and self.words[i - 2].text == "λέγω"
         if to_you or word.place in SPEECHES:
             return True
-        if not word.any_capital or before.lemma in ("ὅτι", "καί", "ἀλλά"):
+        if not word.any_capital or before.lemma in ("ὅτι", "καί"):
             return False
         role = child.get("role", "")
         if child.tag == "wg" and child.get("class") not in PHRASES:
@@ -323,7 +339,7 @@ class _Book:
                 or (word.capital and not before.closes)
                 or self.after_saying[i]
             )
-        return self.after_saying[i] and (word.capital or role in ("o", "o2", "aux"))
+        return self.after_saying[i] and (word.capital or role in ("o", "aux"))
 
     def _subject_before(self, link, others):
         """The subject, if it stands before the linking word: ἡ γυνὴ ὅταν τίκτῃ λύπην ἔχει.
@@ -339,10 +355,6 @@ class _Book:
             and self.first[part] < self.first[link]
             and not self._word(part).code.startswith("R-")
         ]
-
-    def _host(self, place, clause):
-        """The clause that the one with this word hangs on, if not on the usual one."""
-        return self.clause.get(self.index.get(HANGS_ON.get(place)), clause)
 
     def _is_main_as_object(self, child, others):
         """Whether the tree calls the main clause the object of what follows it.
@@ -397,7 +409,7 @@ class _Book:
                 self._split(rest, Clause(), False)
                 return clause
             elif self._is_link(child, children):
-                dependent = self._host(self._word(child).place, clause).dependent(self._word(child))
+                dependent = clause.dependent(self._word(child))
                 if all(map(self._joins, waiting)):
                     self._give(waiting, dependent, inner)
                 else:
@@ -464,9 +476,8 @@ class _Book:
     def _next(self, clause, child):
         """The clause beside this one: under the same link, or a main clause after γάρ."""
         near = [self._word(w).lemma for w in [child, *self._children(child)] if w.tag == "w"]
-        verb = self._verb(child)
-        parent = None if "γάρ" in near or verb in MAIN else clause.parent
-        return Clause(self._host(verb, parent), None, clause.sentence)
+        parent = None if "γάρ" in near or self._verb(child) in MAIN else clause.parent
+        return Clause(parent, None, clause.sentence)
 
     def _give(self, children, clause, inner, full=False):
         last = clause
@@ -479,6 +490,24 @@ class _Book:
                 deeper = inner or self._stands_for_a_noun(child)
                 last = self._split(self._children(child), clause, deeper, full)
         return last
+
+
+def _cut(words, clause):
+    """Ends every sentence at a full stop, also where the tree goes on over it.
+
+    A clause with words on both sides becomes two. Its linking word stays where it stands.
+    """
+    part, parts = 0, {}
+    for word in words:
+        parts[word.place] = part
+        part += "." in word.text
+
+    @cache
+    def piece(one, part):
+        link = one.link if one.link and parts[one.link.place] == part else None
+        return Clause(one.parent and piece(one.parent, part), link, (one.sentence, part))
+
+    return {i: piece(one, parts[words[i].place]) for i, one in clause.items()}
 
 
 def _tidy(words, clause, inner):
@@ -514,7 +543,7 @@ def syntax(trees, nestle):
     book = ElementTree.fromstring(trees)
     _check(book, words)
     reader = _Book(book, words)
-    clause = reader.clause
+    clause = _cut(words, reader.clause)
     _tidy(words, clause, reader.inner)
 
     sentences, numbers = {}, {}
@@ -522,6 +551,13 @@ def syntax(trees, nestle):
         inside = sentences.setdefault(clause[i].sentence, {})
         numbers.setdefault(clause[i], inside.setdefault(clause[i], len(inside) + 1))
     order = {sentence: n for n, sentence in enumerate(sentences, 1)}
+
+    points = [_letters(word.text) in POINTING for word in words]
+    carried = {
+        clause[i]
+        for i, word in enumerate(words)
+        if word.finite and i not in reader.inner and not points[i]
+    }
 
     lines = [HEADER]
     for i, word in enumerate(words):
@@ -532,8 +568,10 @@ def syntax(trees, nestle):
             role = ""
         elif i in reader.inner:
             role = "relative"
+        elif one.parent or one.link:
+            role = "verb"
         else:
-            role = "verb" if one.parent or one.link else "main"
+            role = "pointer" if points[i] and one in carried else "main"
         cells = [*word.place, order[one.sentence], numbers[one], numbers.get(one.parent, ""), role]
         lines.append("\t".join(map(str, cells)) + "\n")
     return "".join(lines)

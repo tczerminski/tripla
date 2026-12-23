@@ -29,13 +29,16 @@ What a link means: taken from a rule for each word, from the trees, or written b
 - A postpositive (δέ, γάρ, οὖν, μέν) goes with the clause in which it stands. "Ὅτε οὖν ἦλθεν," is one clause.
 - A subject that stands before the linking word belongs to the main clause, though the trees put it in the dependent one: in 16:21 ἡ γυνὴ goes with λύπην ἔχει. Other words before the link, such as δι' ἐμοῦ in 10:9, stay in the dependent clause, whose verb they go with.
 - A question mark or a colon ends a clause even where no verb is written: Τί οὖν; is one (1:21).
+- ἰδού, ἴδε, δεῦτε and δεῦρο do not carry a clause that has another main verb. In "look, your king is coming" (12:15) a reader who looks for the backbone should find "is coming". The role of such a word is `pointer`. Alone in its clause it is the main verb (1:29).
 - εἰ, ἐάν, ὡς, καθώς and ἕως without a finite verb of their own open no clause: εἰ μὴ ἕν is "except one", and asking for a condition there would teach something wrong.
 
 **Sentences, not verses.** Verse numbers were added long after the text and often cut a sentence: 13:2-4 is one. A sentence belongs to the chapter of its first word, and a word is named by verse and number, because the sentence may run over verses.
 
+**A full stop always ends a sentence**, also where the trees go on over it, as in 1:43 and 11:41. The reader sees the stop, and a sentence that runs past it would contradict the page. A linking word stays on its side of the stop, and what follows does not hang on it.
+
 **Direct speech is set apart.** The trees make a speech the object of "said". Then "Jesus answered" would carry nearly every sentence, and the sentence that is worth reading would be a dependent clause. So the words that report a speech are one sentence and the speech is another. After ὅτι the speech stays a dependent clause, because the Greek has made it one. What the narrator adds after a speech is a sentence of its own too: "for Jews have no dealings with Samaritans" (4:9), or "that the word might be fulfilled" (18:9). Joined to "he said" across the speech, it would be read as part of a sentence that ended before the speech began.
 
-**What the trees have wrong in one place only is corrected by place**, as with the tags (ADR 0004). A correction names its word, and the extract is refused if another word stands there.
+**What the trees have wrong in one place only is corrected by place**, as with the tags (ADR 0004). A correction names its word, and the extract is refused if another word stands there. Some of these are readings: in 14:19 "you also will live" is the main clause and "because I live" its reason, as the BSB and the UBG have it, though both could stand under ὅτι.
 
 **The kind of link is written for each place**, not taken from a rule, in `data/john/backbone/NN.tsv`: purpose, result, reason, content, condition, time or comparison. The word alone does not decide it. Where scholars differ, all the kinds are given with a note, so that a defensible answer need not be called wrong. Every link of a chapter needs its label, and a chapter without a file gets no `sentences`: it is complete or absent, because a gap would look like a sentence without links.
 
@@ -43,7 +46,7 @@ What a link means: taken from a rule for each word, from the trees, or written b
 
 ## Consequences
 
-- John has 1,444 sentences and 619 links. Many sentences are short ("he says to him"), which the page has to take into account.
+- John has 1,458 sentences and 619 links. In 13 places a word only points. Many sentences are short ("he says to him"), which the page has to take into account.
 - The 11 MB file of trees is not committed. `sources/syntax.tsv` holds one row for each word, and anyone can make it again with `extract.py`.
 - If a rule or a correction moves the beginning of a sentence, its id changes and a record of it is lost. Changes to the rules therefore need a look at the ids in the diff.
 - The rules are fitted to John. Another book needs its result read through in the same way, and corrections of its own.
