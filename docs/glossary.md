@@ -30,4 +30,9 @@ Names as they appear in the data and the code.
 | **copy** | The work file saved before another file is opened. The page is sure of it only after the "Save as" window. |
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
 | **bar** | The strip at the bottom that describes the lit Greek words. Several stand in columns: three in a row, two up to 1120 px, one up to 680 px. |
+| **Check yourself** | The dialog with two exercises on the words of the open chapter: "Match the pairs" and "Take a word apart" (ADR 0009). |
+| **round** | One go at an exercise: up to six pairs, or up to five words to take apart. |
+| **deck** | The words that the open exercise has not asked yet in this chapter (`deck`). |
+| **parsing** | In "Take a word apart", the part of a form that is asked about, as words in a fixed order: `noun genitive singular, feminine`. |
+| **reading** | One of the parsings that the letters of a form allow (`readings`): met somewhere in John, or given by a rule (`RULES`). |
 | **first page** | The page as it was with only 1:1-18. Its forms and meanings are kept for the tests in `tests/john/prologue.tsv`. |

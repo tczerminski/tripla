@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tripla: the Gospel of John in columns</title>
-<meta name="claude:search" content="A reader for the Gospel of John in three columns: the Greek text, a Polish or English translation, and your own translation, with hints on what to notice in a verse. Styled like an old book page: ecru, sepia and rubric red. The chosen word turns red and a thread links it to its counterpart in the translation; its dictionary form and parsing appear below. An interlinear New Testament in the spirit of the Hexapla.">
+<meta name="claude:search" content="A reader for the Gospel of John in three columns: the Greek text, a Polish or English translation, and your own translation, with hints on what to notice in a verse. Styled like an old book page: ecru, sepia and rubric red. The chosen word turns red and a thread links it to its counterpart in the translation; its dictionary form and parsing appear below. Two exercises on the words of the open chapter, matching meanings and taking forms apart. An interlinear New Testament in the spirit of the Hexapla.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{color-scheme:light;--gr:#e9dabb;--a:#f8f0dd;--b:#f2e6cc;--en:#eddfc3;--dock:#dfcda8;--ink:#2f2117;--soft:#6f5942;--line:#bfa67e;--red:#9c2a1b}
@@ -32,11 +32,11 @@ header nav button{min-width:44px;font:30px/1 Cardo,serif;text-decoration:none;co
 header nav button:hover{color:var(--red)}
 /* Hidden, not removed: a missing arrow keeps its place, so the title does not move. */
 nav button:disabled{visibility:hidden}
-/* With the page's own fonts the three buttons fit beside the title a little below this width, with the fallback fonts only a little above it. */
-@media(max-width:1120px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
+/* With the page's own fonts the four buttons fit beside the title down to about 1240 px; the rest is room for wider fallback fonts. */
+@media(max-width:1340px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
 @media(max-width:480px){.do{gap:0 8px;font-size:15px}}
 </style>
-<header><nav aria-label="Chapters"><button id="prev" aria-label="Previous chapter" title="Previous chapter">‹</button><h1 id="head" tabindex="-1">John <select id="ch" aria-label="Chapter"></select></h1><button id="next" aria-label="Next chapter" title="Next chapter">›</button></nav><div class="do"><button id="all"></button><button id="work">My work</button><button id="copy">Copy my translation</button></div></header>
+<header><nav aria-label="Chapters"><button id="prev" aria-label="Previous chapter" title="Previous chapter">‹</button><h1 id="head" tabindex="-1">John <select id="ch" aria-label="Chapter"></select></h1><button id="next" aria-label="Next chapter" title="Next chapter">›</button></nav><div class="do"><button id="all"></button><button id="check">Check yourself</button><button id="work">My work</button><button id="copy">Copy my translation</button></div></header>
 <style>
 #page{position:relative;min-height:calc(100vh - 64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
 .k{padding:14px clamp(18px,2.6vw,44px);background:var(--b)}
@@ -145,8 +145,56 @@ dialog .b button{min-height:44px;padding:0 18px;border:1px solid #7d6343;border-
 dialog .b button:hover{border-color:var(--red)}
 dialog .b .main{background:var(--red);border-color:var(--red);color:#fbf4e3}
 dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+/* "Check yourself" fills the window, and only its middle scrolls. */
+#ex{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--b)}
+#ex[open]{display:flex;flex-direction:column}
+#ex .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 14px;padding:10px clamp(16px,2.6vw,40px);border-bottom:4px double var(--line)}
+#ex h2{margin:0;font-size:32px;line-height:1.4;text-align:center}
+#ex h3{margin:0;font:400 25px/1.3 Cardo,serif;text-align:center}
+/* They take the focus so that a screen reader starts there; nobody can press them. */
+#ex :is(h2,h3):focus{outline:none}
+#ex p{margin:0;text-align:center}
+#ex .l{justify-self:start;border:0;background:none;min-height:44px;padding:0 2px;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+#ex .l:hover{text-decoration-color:var(--red)}
+#ex .at{justify-self:end;color:var(--soft)}
+#ex .mid{flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:20px;padding:24px 16px}
+#ex .b{justify-content:center;gap:12px}
+#ex .b button{min-height:48px;padding:0 24px;border-radius:24px}
+/* Empty until something is said, but never without its line: the buttons above must not move. */
+#ex [role=status],#ex .trail{min-height:1.45em}
+#ex .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;width:min(860px,100%)}
+#ex :is(.two,.col,.four) button{background:var(--a);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+#ex :is(.two,.col,.four) button:hover:enabled{border-color:var(--red)}
+#ex .two button{text-align:start;border-radius:6px;padding:26px 28px}
+#ex .two :is(b,i){display:block;font:400 28px/1.3 Cardo,serif}
+#ex .two b{margin-bottom:6px}
+#ex .two i{font-size:22px;line-height:1.4;color:var(--red);margin-top:14px}
+#ex .pairs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 clamp(34px,9vw,130px);width:min(860px,100%)}
+#ex .col{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+#ex .col button{min-height:48px;padding:6px 14px;text-align:start;line-height:1.25}
+#ex .col[lang] button{font:25px/1.25 Cardo,serif;text-align:end;overflow-wrap:anywhere}
+#ex .col [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fbf4e3}
+#ex .col [aria-disabled]{border-color:var(--red);background:none;cursor:default}
+#ex svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ex path{fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round}
+#ex .verse{font:400 clamp(21px,2.1vw,27px)/1.6 Cardo,serif;max-width:44ch;text-wrap:pretty}
+#ex .verse b{background:var(--red);color:#fbf4e3;font-weight:400;border-radius:3px;padding:0 .14em}
+/* The longest form of the Gospel, μεθερμηνευόμενον, has to fit a phone. */
+#ex .big{font:400 clamp(36px,7vw,62px)/1.2 Cardo,serif;color:var(--red);max-width:100%;overflow-wrap:anywhere}
+#ex .trail{font:italic 20px/1.4 Cardo,serif}
+#ex .from{font:21px Cardo,serif;color:var(--ink)}
+#ex .four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(560px,100%)}
+#ex .four button{min-height:56px;padding:6px 12px;font-size:18px}
+#ex .four :disabled{color:var(--soft);text-decoration:line-through;background:none;cursor:default}
+#ex ul{list-style:none;margin:0;padding:0;width:min(700px,100%)}
+#ex li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:2px 16px;align-items:center;border-top:1px solid #bfa67e80;padding:8px 0;min-height:52px}
+#ex li:last-child{border-bottom:1px solid #bfa67e80}
+#ex li [lang]{font:23px/1.25 Cardo,serif;overflow-wrap:anywhere}
+#ex .refs{display:flex;flex-wrap:wrap;gap:0 14px}
+@media(max-width:680px){#ex h2{font-size:22px}#ex .top{gap:0 8px;font-size:15px}#ex .mid{padding-top:16px;gap:16px}#ex .verse{text-align:start}
+#ex .col button{font-size:15px;padding-inline:10px}#ex .col[lang] button{font-size:21px}#ex li{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}#ex .refs{grid-column:1/-1}}
 </style>
-<dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+<dialog id="ex" aria-labelledby="ext"></dialog><dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
 <aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="mean"></button></aside>
 <script>
 {
@@ -1141,6 +1189,8 @@ function notice(){
 const save=()=>{store();notice()};
 // Texts of the data are put into the page as HTML; without this a "<" in them would be read as a tag.
 const esc=t=>t.replace(/[&<]/g,c=>`&#${c.charCodeAt()};`);
+// A Greek word without the punctuation around it. In 5:3 a bracket opens right after a word.
+const bare=t=>t.replace(/^[(—]+|[.,·;()—]+$/g,'');
 // A word with no Greek number (empty ids) has no counterpart in this Greek text.
 const word=(v,ids,t)=>{
   if(!ids)return `<span class="x">${esc(t)}</span>`;
@@ -1207,7 +1257,7 @@ function light(h){
   $('mean').textContent=mean?'Hide meaning':'Show meaning';$('mean').setAttribute('aria-pressed',mean);
   $('info').classList.toggle('brief',!!h&&!!h.hint);
   $('out').innerHTML=h?h.g.map(g=>{const[t,d]=T[h.v].gr[g-1],[l,f,m]=esc(d).split('|');
-    return `<div><strong lang="grc">${esc(t.replace(/^[(—]+|[.,·;)—]+$/g,''))}</strong><em lang="grc">${l}</em><p>${f}</p>${mean?`<p class="m"><b>${m}</b></p>`:''}</div>`}).join('')+(!h.hint&&S.open[h.v]&&T[h.v][lang]&&!document.querySelector(`.${lang} .w.on`)?`<p>No counterpart in ${LANGS[lang][1]}</p>`:''):'<p>Choose a word to see its dictionary form and parsing.</p>';
+    return `<div><strong lang="grc">${esc(bare(t))}</strong><em lang="grc">${l}</em><p>${f}</p>${mean?`<p class="m"><b>${m}</b></p>`:''}</div>`}).join('')+(!h.hint&&S.open[h.v]&&T[h.v][lang]&&!document.querySelector(`.${lang} .w.on`)?`<p>No counterpart in ${LANGS[lang][1]}</p>`:''):'<p>Choose a word to see its dictionary form and parsing.</p>';
 }
 const pick=e=>{const w=e.target.closest?.('.w,.hint');return w?{v:+w.dataset.v,g:w.dataset.g.split(','),hint:w.dataset.h}:null};
 const P=$('page');
@@ -1265,6 +1315,8 @@ function place(){
   const[,n,v]=location.hash.match(/^#(\d+)(?::(.*))?$/)||[],c=J[n-1]?n-1:0;
   // A verse of the open chapter only scrolls: its open hints stay.
   if(c!==C){
+    // An exercise is about the chapter that was open.
+    $('ex').close();
     const a=document.activeElement;load(c);draw();document.title=`Tripla: John ${c+1}`;
     $('ch').value=c;$('prev').disabled=!c;$('next').disabled=!J[c+1];
     // The focus was on something that is gone with the old chapter. The heading and not the select, where a key meant to scroll
@@ -1436,6 +1488,241 @@ $('file').onchange=async e=>{
 };
 // The dialog gives the focus back to where it was, and Safari does not move it to a clicked button.
 $('work').onclick=()=>{$('work').focus();menu()};
+// "Check yourself" (ADR 0009): two exercises on the words of the open chapter. Nothing of them is stored.
+const X=$('ex'),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+// deck: what the open exercise has not asked yet. It is made anew when it is empty, and on every way in from the choices.
+let deck;
+// One screen of the dialog. at: where the reader is. on: what each button does, by its data-b.
+function view(title,at,html,on,focus='h2',back=['home','All exercises']){
+  X.innerHTML=`<div class="top"><button class="l" data-b="${back[0]}">${back[1]}</button><h2 id="ext" tabindex="-1">${title}</h2><span class="at">${at}</span></div><div class="mid">${html}</div>`;
+  const does={x:()=>X.close(),home,see:b=>{X.close();const h=`#${C+1}:${b.dataset.v}`;if(location.hash===h)place();else location.hash=h},...on};
+  X.onclick=e=>{
+    // The second click of a double click would answer the next question, which nobody has read yet.
+    const b=e.detail<2&&e.target.closest('button');
+    if(b)does[b.dataset.b](b);
+  };
+  if(!X.open)X.showModal();
+  X.querySelector(focus).focus({preventScroll:true});
+}
+const john=()=>`John ${C+1}`;
+// Links to verses, from 0.
+const refs=vs=>`<span class="refs">${vs.map(v=>`<button class="l" data-b="see" data-v="${v+1}">${john()}:${v+1}</button>`).join('')}</span>`;
+const after=next=>`<div class="b"><button class="main" data-b="next">${next}</button><button data-b="x">Back to the text</button></div>`;
+function home(){
+  view('Check yourself',john(),`<div class="two">
+  <button data-b="pairs"><b>Match the pairs</b><span class="s">Six Greek words and their meanings.</span><i><span lang="grc">φῶς</span> — light</i></button>
+  <button data-b="drill"><b>Take a word apart</b><span class="s">What part of speech is it? Which case, which tense? One question at a time.</span><i><span lang="grc">φῶς</span> — noun, nominative…</i></button></div>`,
+  {pairs:()=>pairs(true),drill:()=>drill(true)},'h2',['x','Back to the text']);
+}
+const entry=([t,d])=>{const[l,f,m]=d.split('|');return{t:bare(t),l,f,m}},isName=l=>/^\p{Lu}/u.test(l);
+const VERB='participle|infinitive|present|imperfect|future|first|second|aorist|perfect|pluperfect';
+
+// Match the pairs. m: the meaning without its parentheses, because some hold Greek, which would give the answer away.
+// s: the words of it that tell something. n: how often the word stands in the chapter. vs: its verses.
+const SMALL='to the of a an be for in on at up out into with one’s own not one'.split(' ');
+function vocabulary(){
+  const all=new Map();
+  T.forEach((verse,v)=>verse.gr.map(entry).forEach(({l,f,m})=>{
+    m=m.replace(/\s*\([^)]*\)/g,'').trim();
+    const s=(m.toLowerCase().match(/[a-z’]+/g)||[]).filter(x=>!SMALL.includes(x));
+    if(!RegExp(`^(noun|adjective|adverb|${VERB})\\b`).test(f)||isName(l)||!s.length)return;
+    if(!all.has(l))all.set(l,{l,m,s,n:0,vs:new Set()});
+    all.get(l).n++;all.get(l).vs.add(v);
+  }));
+  return[...all.values()].sort((a,b)=>b.n-a.n);
+}
+// Up to n words from the front. No two of them, nor one of them and one of those beside, share a word of their meanings:
+// otherwise a right answer could count as wrong.
+function take(from,n,beside=[]){
+  const out=[];
+  for(const w of from)if(out.length<n&&![...out,...beside].some(o=>o.s.some(x=>w.s.includes(x))))out.push(w);
+  return out;
+}
+let total;
+function pairs(anew){
+  if(anew||!deck.length){deck=vocabulary();total=deck.length}
+  const six=take(deck,6),sides=[mix(six),mix([...six,...take(mix(vocabulary()),2,six)])],missed=new Set(),joined=[];
+  deck=deck.filter(w=>!six.includes(w));
+  const cards=(side,k)=>sides[side].map((w,i)=>`<button data-b="pick" data-side="${side}" data-i="${i}" aria-pressed="false">${esc(w[k])}</button>`).join('');
+  const press=(b,on)=>b.setAttribute('aria-pressed',on);
+  let chosen=null;
+  view('Match the pairs',john(),`<p class="s">Choose a Greek word, then its meaning. Two meanings are left over.</p><div class="pairs"><div class="col" lang="grc">${cards(0,'l')}</div><div class="col">${cards(1,'m')}</div><svg aria-hidden="true"></svg></div><p role="status"></p>`,{pick(b){
+    if(b.hasAttribute('aria-disabled'))return;
+    const say=X.querySelector('[role=status]'),a=chosen;
+    say.textContent='';chosen=null;
+    if(a)press(a,false);
+    if(a===b)return;
+    if(!a||a.dataset.side===b.dataset.side){press(chosen=b,true);return}
+    const pair=a.dataset.side==='0'?[a,b]:[b,a],[g,m]=pair.map((c,side)=>sides[side][c.dataset.i]);
+    if(g!==m){missed.add(g);say.textContent=`${g.l} is not “${m.m}”. Try again.`;return}
+    // Not disabled, which would take the focus away.
+    pair.forEach(c=>c.setAttribute('aria-disabled',true));
+    joined.push(pair);threads();
+    // The last thread is seen for a moment, unless the reader has left the round by then.
+    if(joined.length===six.length)setTimeout(()=>{if(b.isConnected&&X.open)end()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:900);
+  }});
+  const box=X.querySelector('.pairs');
+  function threads(){
+    const o=box.getBoundingClientRect();
+    box.querySelector('svg').innerHTML=joined.map(pair=>{
+      const[a,b]=pair.map(c=>c.getBoundingClientRect()),x1=a.right-o.left,x2=b.left-o.left,y1=(a.top+a.bottom)/2-o.top,y2=(b.top+b.bottom)/2-o.top,x=(x1+x2)/2;
+      return`<path d="M${x1} ${y1}C${x} ${y1} ${x} ${y2} ${x2} ${y2}"/>`}).join('');
+  }
+  new ResizeObserver(threads).observe(box);
+  function end(){
+    // Words that went wrong come first in the next round.
+    deck.unshift(...missed);
+    view('Match the pairs',john(),`<h3>${six.length-missed.size} of ${six.length} at the first try</h3>`
+      +(missed.size?`<p class="s">These come back in the next round:</p><ul>${[...missed].map(w=>`<li><span lang="grc">${esc(w.l)}</span><span>${esc(w.m)}</span>${refs([...w.vs].slice(0,3))}</li>`).join('')}</ul>`:'')
+      +`<p class="s">${deck.length?`${total-deck.length} of ${total} words of this chapter matched.`:'That was every word of this chapter.'}</p>`+after(deck.length?'Next round':'Start again'),
+      {next:()=>pairs()},'.main');
+  }
+}
+
+// Take a word apart. A parsing is a text of these words in this order: "noun genitive singular, feminine",
+// "verb indicative present active 3rd person plural".
+const TABLES=['noun verb adjective pronoun','indicative subjunctive imperative infinitive participle','present imperfect future aorist perfect pluperfect',
+  'active middle passive','1st 2nd 3rd','nominative genitive dative accusative vocative','singular plural','masculine feminine neuter'].map(t=>t.split(' '));
+const[KINDS,MOODS,TENSES,VOICES,PERSONS,CASES,NUMBERS,GENDERS]=TABLES;
+const parsing=words=>TABLES.flat().filter(w=>words.includes(w)).join(' ').replace(/\d../,'$& person').replace(/ (?=masculine|feminine|neuter)/,', ');
+// The questions in the order of asking: the question, what the result calls it, and its answers in the order of the grammar tables.
+const ASK=[
+  ['What is it?','part of speech',KINDS],
+  ['Which form of the verb?','form of the verb',MOODS],
+  ['Which tense?','tense',TENSES],
+  ['Which voice?','voice',VOICES],
+  ['Which person and number?','person and number',NUMBERS.flatMap(n=>PERSONS.map(p=>`${p} person ${n}`))],
+  ['Which case?','case',CASES],
+  ['Which number and gender?','number and gender',NUMBERS.flatMap(n=>GENDERS.map(g=>`${n}, ${g}`))],
+  ['Singular or plural?','number',NUMBERS]];
+const answer=(p,k)=>ASK[k][2].find(a=>RegExp(`\\b${a}\\b`).test(p));
+// The parsing in a form of the data, or nothing for words without endings and those whose part of speech could be argued about.
+// Without the voice of deponents and of "middle-passive", and without the person of a pronoun: they are not asked.
+function analyse(f){
+  const verb=RegExp(`^(${VERB})\\b`).test(f);
+  if(!verb&&!/^(noun|adjective|(?!negative|reciprocal)\w+ pronoun),/.test(f))return;
+  const words=f.replace(/middle-passive|(middle|passive) \(deponent\)|\d\w\w person,/g,'').match(/\w+/g);
+  if(verb)words.push('verb',/participle|infinitive|subjunctive|imperative/.test(f)?'':'indicative');
+  return parsing(words);
+}
+// What makes two words the same form: not the case of letters, grave or acute, punctuation or the mark of elision.
+const letters=t=>bare(t).toLowerCase().normalize('NFD').replace(/\u0300/g,'\u0301').replace(/[’']/g,'');
+// What else a form can be. Each rule: a parsing that fits the first column and has one of the readings in the second can have the
+// others too. Third column: the form and the dictionary form, "λογον λογος", without accents. Fourth: what these do not show.
+// A rule that names a reading in its first column works one way only, from that reading. No teacher has checked the rules yet.
+const NEUTER=['nominative','accusative'],AS_ON=['accusative singular masculine','nominative singular neuter','accusative singular neuter'],
+  AS_TA=['accusative singular masculine','nominative plural neuter','accusative plural neuter'],I_OR_THEY=['1st singular','3rd plural'],
+  AORIST_OR_FUTURE=['subjunctive aorist','indicative future'];
+const RULES=[
+  // τέκνα. A neuter has one form for both cases.
+  [/neuter/,NEUTER],
+  // τούτου. The reflexives of the 1st and 2nd person have no neuter.
+  [/^(?!noun).*(genitive|dative)/,['masculine','neuter'],/ (?!(εμ|σε)αυτου$)/],
+  // ὧν, ἰδίων, ἀνακειμένων. Not πάντων, whose feminine is πασῶν.
+  [/^pronoun genitive plural/,GENDERS],
+  [/^adjective genitive plural/,GENDERS,/ος$/],
+  [/participle (?!.*active).*genitive plural/,GENDERS,/μενων /],
+  // καλόν, ἐρχόμενον. The neuter of ἄλλος is ἄλλο; μεῖζον and the active μένον have another masculine: μείζονα, μένοντα.
+  [/^adjective/,AS_ON,/ον (?!αλλος)\S*ος$/],
+  [/participle (?!.*active)/,AS_ON,/μενον /],
+  // ἔχοντα, τίνα.
+  [/participle/,AS_TA,/τα /],
+  [/^pronoun/,AS_TA,/^τινα /],
+  // ἱερεῖς.
+  [/^(noun|adjective) \w+ plural/,NEUTER,/εις /],
+  // ἁμαρτίας, ὀψίας (ὄψιος). An accent on the ending tells the two apart: χαρᾶς, χαράς.
+  [/feminine/,['genitive singular','accusative plural'],/[ριε](α|ος)$/,form=>/ας$/.test(form)],
+  // θυγάτηρ, τεκνία.
+  [/vocative/,['vocative','nominative'],/^(\S+) \1$/],
+  [/vocative .*neuter/,['vocative','nominative']],
+  // πιστεύετε. Not ἐστέ, whose imperative is ἔστε.
+  [/present.*2nd person plural/,['indicative','imperative'],/ (?!ειμι$)/],
+  // λέγω. Not ὦ from εἰμί.
+  [/present.*1st person singular/,['indicative','subjunctive'],/ω \S*ω$/],
+  // ἀγαπᾷ.
+  [/present.*person/,['indicative','subjunctive'],/αω$/],
+  // λύσω. From the future only where John has a first aorist of the verb (not ἕξω), and not for θήσω, whose aorist is θῶ.
+  [/subjunctive aorist active 1st person singular/,AORIST_OR_FUTURE,/[σξψ]ω /],
+  [/indicative future active 1st person singular/,AORIST_OR_FUTURE,/[σξψ]ω \S*ω$/,(form,l)=>AORIST.has(l)],
+  // ἔλεγον, ἔλαβον.
+  [/indicative imperfect active/,I_OR_THEY,/(ον|ουν|ων) /],
+  [/indicative aorist active/,I_OR_THEY,/ον /],
+  // λέγουσιν: "they say", or "to those who say".
+  [/(present|future) active/,['indicative 3rd plural','participle dative plural masculine','participle dative plural neuter'],/ουσιν? /],
+  // κρίνεται.
+  [/ (present|imperfect|perfect|pluperfect) (middle|passive)/,['middle','passive']]];
+// MET: every parsing met in John, by the letters of the form, as "dictionary form|parsing". AORIST: verbs with a first aorist active.
+const MET={},AORIST=new Set();
+J.flat().forEach(verse=>verse.gr.map(entry).forEach(({t,l,f})=>{
+  const p=analyse(f);
+  if(p)(MET[letters(t)]||=new Set()).add(`${l}|${p}`);
+  if(f.includes('first aorist active'))AORIST.add(l);
+}));
+// Every parsing that the letters of a form allow: those met in John, and those that the rules give. The set grows while it is
+// gone through, so the rules apply also to what a rule has given.
+function readings(t){
+  const form=letters(t),all=new Set(MET[form]);
+  for(const x of all){
+    const[l,p]=x.split('|'),words=p.match(/\w+/g),ends=`${form} ${letters(l)}`.replace(/[\u0300-\u036f]/g,'');
+    for(const[when,same,ending=/$/,more=()=>true]of RULES)if(when.test(p)&&ending.test(ends)&&more(form,l)){
+      const from=same.map(r=>r.split(' ')).find(r=>r.every(w=>words.includes(w)));
+      if(from)for(const r of same)all.add(`${l}|${parsing([...words.filter(w=>!from.includes(w)),...r.split(' ')])}`);
+    }
+  }
+  return[...new Set([...all].map(x=>x.split('|')[1]))];
+}
+// Four answers in the order of the tables, so that their order says nothing. The vocative is offered only where it is right.
+function options(k,own,right){
+  const all=ASK[k][2].filter(a=>a!=='vocative'||right.includes(a)),four=[own,...mix(all.filter(a=>a!==own)).slice(0,3)];
+  return all.filter(a=>four.includes(a));
+}
+function drill(anew){
+  // Every form of the chapter once, in one of the places where it stands.
+  if(anew||!deck.length)deck=[...new Map(mix(T.flatMap((verse,v)=>verse.gr.map((g,n)=>({...entry(g),v,n}))))
+    .map(w=>({...w,p:analyse(w.f)})).filter(w=>w.p&&!isName(w.l)).map(w=>[letters(w.t),w])).values()];
+  // Mixed parts of speech while there are any, then whatever is left, so that a round is short only at the end of the chapter.
+  const round=[],missed=new Map();
+  for(const kind of[...mix(['verb','verb','noun','noun','adjective','pronoun']),'','','','','']){
+    const i=deck.findIndex(w=>w.p.startsWith(kind));
+    if(i>=0&&round.length<5)round.push(...deck.splice(i,1));
+  }
+  let i=0,asked=0,good=0;
+  const next=()=>{if(i<round.length)ask(round[i],readings(round[i].t),[],-1,'');else result()};
+  const frame=(w,html,on,focus)=>view('Take a word apart',`${i+1} of ${round.length}`,`<p class="verse" lang="grc">${T[w.v].gr.map(([t],n)=>n===w.n?t.split(w.t).map(esc).join(`<b>${esc(w.t)}</b>`):esc(t)).join(' ')}</p><p class="big" lang="grc">${esc(w.t)}</p>${html}`,on,focus);
+  // left: the parsings that the form and the answers so far allow. Each of them is right, and the next questions follow the answer
+  // chosen. The parsing in this verse leads as long as it is among them. said: the answers so far. k: the last question asked.
+  function ask(w,left,said,k,note){
+    const own=left.includes(w.p),lead=own?w.p:left[0],trail=said.join(', ');
+    // The number alone is asked only if no answer has named it yet.
+    do k++;while(ASK[k]&&(!answer(lead,k)||said.some(a=>a.includes(answer(lead,k)))));
+    if(note)note=`<p class="s">${note}</p>`;
+    if(!ASK[k]){
+      frame(w,`${note}<p class="trail">${own?'':'In this verse: '}${esc(w.f)}</p>${own?'':`<p class="s">Your answer, ${trail}, fits the form too.</p>`}<p class="s">from <span class="from" lang="grc">${esc(w.l)}</span>: ${esc(w.m)}</p><div class="b"><button class="main" data-b="next">${i+1<round.length?'Next word':'See the result'}</button></div>`,{next(){i++;next()}},'.main');
+      return;
+    }
+    const right=[...new Set(left.map(p=>answer(p,k)))];let first=true;asked++;
+    frame(w,`<p class="trail">${trail}</p>${note}<h3 tabindex="-1">${ASK[k][0]}</h3><div class="four">${options(k,answer(lead,k),right).map(a=>`<button data-b="try" data-a="${a}">${a[0].toUpperCase()+a.slice(1)}</button>`).join('')}</div><p role="status"></p>`,{try(b){
+      const a=b.dataset.a,also=right.filter(x=>x!==a);
+      if(also.length<right.length){
+        if(first)good++;
+        ask(w,left.filter(p=>answer(p,k)===a),[...said,a],k,also.length?`Right. This form can also be ${also.join(' or ')}.`:'');
+        return;
+      }
+      if(first)missed.set(w,[...missed.get(w)||[],ASK[k][1]]);
+      first=false;b.disabled=true;
+      X.querySelector('[role=status]').textContent='Not this one. Try again.';
+      X.querySelector('.four :enabled').focus();
+    }},'h3');
+  }
+  function result(){
+    view('Take a word apart',john(),`<h3>${good} of ${asked} answers right at the first try</h3>`
+      +(missed.size?`<p class="s">Worth another look:</p><ul>${[...missed].map(([w,what])=>`<li><span lang="grc">${esc(w.t)}</span><span>${esc(w.f)}<br><span class="s">Missed: ${what.join('; ')}</span></span>${refs([w.v])}</li>`).join('')}</ul>`:'')
+      +after('More words'),{next:()=>drill()},'.main');
+  }
+  next();
+}
+// As with "My work", for the browsers that do not move the focus to a clicked button.
+$('check').onclick=()=>{$('check').focus();home()};
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});
 document.fonts?.ready.then(()=>{document.querySelectorAll('textarea').forEach(grow);net()});
 }
