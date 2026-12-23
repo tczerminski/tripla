@@ -71,6 +71,15 @@ Behaviour that is correct but surprising.
 - **A status that is there from the start is not read out by a screen reader.** So "✓ Correct", which opens a new view, is the description of whatever has the focus there.
 - **`#ex [role=status]` has a `min-height`, so in the flex column it may shrink below its text.** Where it sticks to the lower edge it needs `flex-shrink:0`, or the second line stands on the answers behind it.
 
+- **Three other sentences can be due and not come up in a review that has room.** A portion never holds more than three, and only words and forms fill it up.
+- **An item can be due before the day in its record.** A day further ahead than the gap of its step comes from a clock that was wrong.
+- **A form that went wrong in one chapter can come up in the review from another**, because forms with the same letters are one item, under the place where it was entered first.
+- **A right answer in a review may change nothing**, neither the item nor the count of the day: another tab has answered it already. The end of the review still counts it as right.
+- **"These come back tomorrow" is true even after a right repeat.** The repeat in the same review is only practice.
+- **The record of the reviews can hold ids that are never shown**, of a word or place that this version of the data does not have. They are kept on purpose.
+- **The exercises must not read `C` or `T`.** In a review the item can be from another chapter than the open one, and only `E` names it.
+- **Damaged JSON in `tripla-review` is written over by the next mistake**, but a storage that cannot be read is not: there the record may be sound.
+
 - **The bar needs `min-width:max-content` on its red words.** The page sets `min-width:0` for everything, and in a grid a long word would then lie over its own description.
 
 ## Testing

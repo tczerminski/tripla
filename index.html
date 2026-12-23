@@ -27,6 +27,9 @@ h1 select:hover{border-color:var(--red)}
 nav{grid-column:2;display:flex;align-items:center;gap:6px}
 .do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 22px}
 header button{border:0;background:none;min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+/* How many items the review of today has. inline-block, so that the line under the button's name does not run through the number. */
+.due{display:inline-block;min-width:21px;margin-inline-start:5px;padding:0 5px;border-radius:11px;background:var(--red);color:#fbf4e3;font-size:14px;line-height:21px;text-align:center}
+.only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 header button:hover{text-decoration-color:var(--red)}
 header nav button{min-width:44px;font:30px/1 Cardo,serif;text-decoration:none;color:var(--soft)}
 header nav button:hover{color:var(--red)}
@@ -35,6 +38,9 @@ nav button:disabled{visibility:hidden}
 /* With the page's own fonts the four buttons fit beside the title down to about 1240 px. The rest is room for the wider fallback fonts,
    which below 1440 px need the smaller gaps too. */
 @media(min-width:1341px) and (max-width:1439px){header{column-gap:8px}.do{column-gap:12px}}
+/* The number of today's review needs about 30 px more. The gaps give them, so that the buttons stay in one row, also in the fallback
+   fonts: at 1341 px down to 4 px, and from 1440 px as below it. */
+@media(min-width:1341px) and (max-width:1499px){.do:has(.due){column-gap:clamp(4px,15vw - 197px,12px)}}
 @media(max-width:1340px){header{display:flex;flex-direction:column;gap:0}.do{justify-content:center}}
 @media(max-width:480px){.do{gap:0 8px;font-size:15px}}
 </style>
@@ -202,6 +208,8 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .group .two button{display:flex;flex-direction:column;align-items:stretch;padding:18px 22px}
 #ex .group .two b{font-size:25px}
 #ex .group .two i{margin-top:auto;padding-top:12px}
+#ex .group .left{text-align:start}
+#ex .one button{border-color:var(--red)}
 /* A sentence to take apart. Its words are buttons, and even ὁ has to be wide enough for a finger. */
 #ex .g{font:400 clamp(24px,2.6vw,33px)/1.75 Cardo,serif;max-width:30em;text-wrap:pretty}
 #ex .g button{border:0;border-radius:3px;background:none;font:inherit;padding:0 .12em;min-width:24px;min-height:44px;cursor:pointer}
@@ -231,6 +239,7 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .tree b{font-weight:400;color:var(--red)}
 #ex .tree li>span{font:15px/1.3 "Alegreya Sans",sans-serif;color:var(--soft);text-align:end}
 #ex .again li{grid-template-columns:minmax(0,1fr) auto}
+#ex .wide{grid-template-columns:minmax(0,1fr) auto}
 #ex .by{font-size:14px;color:var(--soft)}
 @media(max-width:680px){#ex h2{font-size:22px}#ex .top{gap:0 8px;font-size:15px}#ex .mid{padding-top:16px;gap:16px}#ex .verse{text-align:start}
 #ex .col button{font-size:15px;padding-inline:10px}#ex .col[lang] button{font-size:21px}#ex li{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}#ex .refs{grid-column:1/-1}
@@ -238,7 +247,7 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .g~[role=status]{min-height:calc(2.9em + 8px)}
 /* The title gives way: what stands beside it stays on one line. */
 #ex .top{grid-template-columns:auto minmax(0,1fr) auto}#ex h2{line-height:1.15;text-wrap:balance}#ex :is(.top .l,.at){white-space:nowrap}
-#ex .g{text-align:start}#ex :is(.tree,.again) li{grid-template-columns:1fr}#ex .tree li>span{text-align:start}}
+#ex .g{text-align:start}#ex :is(.tree li,.again li,.wide){grid-template-columns:1fr}#ex .tree li>span{text-align:start}}
 </style>
 <dialog id="ex" aria-labelledby="ext"></dialog><dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
 <aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="mean"></button></aside>
@@ -1414,8 +1423,9 @@ function work(){
   return{chapters,missing,stale};
 }
 const verses=chapters=>Object.values(chapters).flatMap(o=>o.mine).filter(t=>t.trim()).length;
+const many=(n,what)=>`${n} ${what}${n===1?'':'s'}`;
 function amount(chapters){
-  const many=(n,what)=>`${n} ${what}${n===1?'':'s'}`,v=verses(chapters);
+  const v=verses(chapters);
   return v?`${many(Object.values(chapters).filter(o=>verses([o])).length,'chapter')}, ${many(v,'verse')}`:'nothing yet';
 }
 // Opened verses and the language stay out: a file from someone else must not uncover a translation or switch the page.
@@ -1538,14 +1548,18 @@ $('file').onchange=async e=>{
 };
 // The dialog gives the focus back to where it was, and Safari does not move it to a clicked button.
 $('work').onclick=()=>{$('work').focus();menu()};
-// "Check yourself" (ADR 0009): two exercises on the words of the open chapter, and one on its sentences (ADR 0011). Nothing of them is stored.
+// "Check yourself" (ADR 0009): two exercises on the words of the open chapter, and one on its sentences (ADR 0011).
+// What goes wrong in them comes back in the review of a later day (ADR 0012).
 const X=$('ex'),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 // deck: what the open exercise has not asked yet. It is made anew when it is empty, and on every way in from the choices.
 let deck;
+// The chapter that is asked about, from 0. In an exercise it is the open one, C; in a review each item brings its own, and the page
+// behind the dialog stays as it is.
+let E;
 // One screen of the dialog. at: where the reader is. on: what each button does, by its data-b.
 function view(title,at,html,on,focus='h2',back=['home','All exercises']){
   X.innerHTML=`<div class="top"><button class="l" data-b="${back[0]}">${back[1]}</button><h2 id="ext" tabindex="-1">${title}</h2><span class="at">${at}</span></div><div class="mid">${html}</div>`;
-  const does={x:()=>X.close(),home,see:b=>read(b.dataset.v),...on};
+  const does={x:()=>X.close(),home,see:b=>read(b.dataset.c,b.dataset.v),...on};
   X.onclick=e=>{
     // The second click of a double click would answer the next question, which nobody has read yet.
     const b=e.detail<2&&e.target.closest('button');
@@ -1556,15 +1570,15 @@ function view(title,at,html,on,focus='h2',back=['home','All exercises']){
 }
 // Leads to a verse. The keyboard goes on from its first word, but nothing is lit: that is left to the reader. place() is called here
 // too, because the browser reports a new address later, and an address that already names the verse not at all.
-function read(v){
-  X.close();location.hash=`${C+1}:${v}`;place();
+function read(c,v){
+  X.close();location.hash=`${c}:${v}`;place();
   const was=last;
   P.querySelector(`.gr .w[data-v="${v-1}"]`).focus({preventScroll:true});
   last=was;light(lock);
 }
-const john=()=>`John ${C+1}`;
+const john=()=>`John ${E+1}`;
 // Links to verses, from 0.
-const refs=vs=>`<span class="refs">${vs.map(v=>`<button class="l" data-b="see" data-v="${v+1}">${john()}:${v+1}</button>`).join('')}</span>`;
+const refs=vs=>`<span class="refs">${vs.map(v=>`<button class="l" data-b="see" data-c="${E+1}" data-v="${v+1}">${john()}:${v+1}</button>`).join('')}</span>`;
 const after=(next,heard='')=>`<div class="b"><button class="main" data-b="next"${heard}>${next}</button><button data-b="x">Back to the text</button></div>`;
 const YES='<span class="yes">✓ Correct.</span>',NO='<span class="bad">✗ Incorrect.</span>';
 const tell=html=>{X.querySelector('[role=status]').innerHTML=html};
@@ -1575,12 +1589,14 @@ function strike(b,why){
   (open.find(o=>b.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)||open[0]).focus();
 }
 function home(){
-  view('Check yourself',john(),`<section class="group"><h3>Words</h3><div class="two">
+  E=C;
+  view('Check yourself',john(),`<section class="group"><h3>Today</h3>${today()}</section>
+  <section class="group"><h3>Words from ${john()}</h3><div class="two">
   <button data-b="pairs"><b>Match the pairs</b><span class="s">Six Greek words and their meanings.</span><i><span lang="grc">φῶς</span> — light</i></button>
   <button data-b="drill"><b>Take a word apart</b><span class="s">What part of speech is it? Which case, which tense? One question at a time.</span><i><span lang="grc">φῶς</span> — noun, nominative…</i></button></div></section>${sentences().length?`
-  <section class="group"><h3>Sentences</h3><div class="two">
+  <section class="group"><h3>Sentences from ${john()}</h3><div class="two">
   <button data-b="backbone"><b>Find the backbone</b><span class="s">The main verb, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`:''}`,
-  {pairs:()=>pairs(true),drill:()=>drill(true),backbone:()=>backbone(true)},'h2',['x','Back to the text']);
+  {review,pairs:()=>pairs(true),drill:()=>drill(true),backbone:()=>backbone(true)},'h2',['x','Back to the text']);
 }
 const entry=([t,d])=>{const[l,f,m]=d.split('|');return{t:bare(t),l,f,m}},isName=l=>/^\p{Lu}/u.test(l);
 const VERB='participle|infinitive|present|imperfect|future|first|second|aorist|perfect|pluperfect';
@@ -1611,16 +1627,21 @@ const SYNONYMS=[
 // m: the meaning without its parentheses, because some hold Greek, which would give the answer away.
 // s: the words of it that tell something. n: how often the word stands in the chapter. vs: its verses.
 const SMALL='to the of a an be for in on at up out into with one’s own not one'.split(' ');
+const TOLD=RegExp(`^(noun|adjective|adverb|${VERB})\\b`);
+// A word of the text as the exercises ask for its meaning, or nothing if they do not.
+function lesson(g){
+  const{l,f,m:all}=entry(g);
+  if(!TOLD.test(f)||isName(l))return;
+  const m=all.replace(/\s*\([^)]*\)/g,'').trim(),s=(m.toLowerCase().match(/[a-z’]+/g)||[]).filter(x=>!SMALL.includes(x));
+  // The line itself is the word that its members share.
+  if(s.length)return{l,m,s:[...s,...SYNONYMS.filter(g=>g.split(' ').includes(l))]};
+}
 function vocabulary(){
   const all=new Map();
-  T.forEach((verse,v)=>verse.gr.map(entry).forEach(({l,f,m})=>{
-    m=m.replace(/\s*\([^)]*\)/g,'').trim();
-    const s=(m.toLowerCase().match(/[a-z’]+/g)||[]).filter(x=>!SMALL.includes(x));
-    if(!RegExp(`^(noun|adjective|adverb|${VERB})\\b`).test(f)||isName(l)||!s.length)return;
-    // The line itself is the word that its members share.
-    s.push(...SYNONYMS.filter(g=>g.split(' ').includes(l)));
-    if(!all.has(l))all.set(l,{l,m,s,n:0,vs:new Set()});
-    all.get(l).n++;all.get(l).vs.add(v);
+  J[E].forEach((verse,v)=>verse.gr.forEach(g=>{
+    const w=lesson(g);if(!w)return;
+    if(!all.has(w.l))all.set(w.l,{...w,n:0,vs:new Set()});
+    all.get(w.l).n++;all.get(w.l).vs.add(v);
   }));
   return[...all.values()].sort((a,b)=>b.n-a.n);
 }
@@ -1647,7 +1668,7 @@ function pairs(anew){
     if(a===b)return;
     if(!a||a.dataset.side===b.dataset.side){press(chosen=b,true);return}
     const pair=a.dataset.side==='0'?[a,b]:[b,a],[g,m]=pair.map((c,side)=>sides[side][c.dataset.i]);
-    if(g!==m){missed.add(g);tell(`${NO} ${esc(g.l)} is not “${esc(m.m)}”. Try again.`);return}
+    if(g!==m){if(!missed.has(g))mark('w:'+g.l);missed.add(g);tell(`${NO} ${esc(g.l)} is not “${esc(m.m)}”. Try again.`);return}
     // Not disabled, which would take the focus away.
     pair.forEach(c=>c.setAttribute('aria-disabled',true));
     joined.push(pair);threads();
@@ -1666,7 +1687,7 @@ function pairs(anew){
     // Words that went wrong come first in the next round.
     deck.unshift(...missed);
     view('Match the pairs',john(),`<h3>${six.length-missed.size} of ${six.length} at the first try</h3>`
-      +(missed.size?`<p class="s">These come back in the next round:</p><ul>${[...missed].map(w=>`<li><span lang="grc">${esc(w.l)}</span><span>${esc(w.m)}</span>${refs([...w.vs].slice(0,3))}</li>`).join('')}</ul>`:'')
+      +(missed.size?`<p class="s">These come back in the next round, and in your review tomorrow:</p><ul>${[...missed].map(w=>`<li><span lang="grc">${esc(w.l)}</span><span>${esc(w.m)}</span>${refs([...w.vs].slice(0,3))}</li>`).join('')}</ul>`:'')
       +`<p class="s">${deck.length?`${total-deck.length} of ${total} words of this chapter matched.`:'That was every word of this chapter.'}</p>`+after(deck.length?'Next round':'Start again'),
       {next:()=>pairs()},'.main');
   }
@@ -1798,20 +1819,29 @@ function options(k,own,right){
   const all=ASK[k][2].filter(a=>a!=='vocative'||right.includes(a)),four=[own,...mix(all.filter(a=>a!==own)).slice(0,3)];
   return all.filter(a=>four.includes(a));
 }
-function drill(anew){
+// The form at a place, all from 0, with its parsing p; or nothing if it is not asked about.
+function formAt(c,v,n){
+  const g=J[c]?.[v]?.gr[n];if(!g)return;
+  const w=entry(g),p=analyse(w.f);
+  if(p&&!isName(w.l)&&!LEFT_OUT.includes(w.l))return{...w,p,v,n};
+}
+// A verse with one word marked, and below it that word or its dictionary form.
+const passage=({v,n,t},big)=>`<p class="verse" lang="grc">${J[E][v].gr.map(([x],i)=>i===n?x.split(t).map(esc).join(`<b>${esc(t)}</b>`):esc(x)).join(' ')}</p><p class="big" lang="grc">${esc(big)}</p>`;
+// one: a single form asked in a review, see review().
+function drill(anew,one){
   if(!met)meet();
   // Every form of the chapter once, in one of the places where it stands.
-  if(anew||!deck.length)deck=[...new Map(mix(T.flatMap((verse,v)=>verse.gr.map((g,n)=>({...entry(g),v,n}))))
-    .map(w=>({...w,p:analyse(w.f)})).filter(w=>w.p&&!isName(w.l)&&!LEFT_OUT.includes(w.l)).map(w=>[letters(w.t),w])).values()];
+  if(!one&&(anew||!deck.length))deck=[...new Map(mix(J[E].flatMap((verse,v)=>verse.gr.map((_,n)=>formAt(E,v,n))))
+    .filter(w=>w).map(w=>[letters(w.t),w])).values()];
   // Mixed parts of speech while there are any, then whatever is left, so that a round is short only at the end of the chapter.
-  const round=[],missed=new Map();
-  for(const kind of[...mix(['verb','verb','noun','noun','adjective','pronoun']),'','','','','']){
+  const round=one?[one.item]:[],missed=new Map();
+  if(!one)for(const kind of[...mix(['verb','verb','noun','noun','adjective','pronoun']),'','','','','']){
     const i=deck.findIndex(w=>w.p.startsWith(kind));
     if(i>=0&&round.length<5)round.push(...deck.splice(i,1));
   }
   let i=0,asked=0,good=0;
-  const next=()=>{if(i<round.length)ask(round[i],readings(round[i].t),[],-1,'');else result()};
-  const frame=(w,html,on,focus)=>view('Take a word apart',`${i+1} of ${round.length}`,`<p class="verse" lang="grc">${T[w.v].gr.map(([t],n)=>n===w.n?t.split(w.t).map(esc).join(`<b>${esc(w.t)}</b>`):esc(t)).join(' ')}</p><p class="big" lang="grc">${esc(w.t)}</p>${html}`,on,focus);
+  const next=()=>{if(i<round.length)ask(round[i],readings(round[i].t),[],-1,'');else if(one)one.next();else result()};
+  const frame=(w,html,on,focus)=>view(one?REVIEW:'Take a word apart',one?one.at:`${i+1} of ${round.length}`,passage(w,w.t)+html,on,focus);
   // left: the parsings that the form and the answers so far allow. Each of them is right, and the next questions follow the answer
   // chosen. The parsing in this verse leads as long as it is among them. said: the answers so far. k: the last question asked.
   function ask(w,left,said,k,note){
@@ -1822,7 +1852,8 @@ function drill(anew){
     const heard=note&&' aria-describedby="also"';
     if(note)note=`<p class="s" id="also">${note}</p>`;
     if(!ASK[k]){
-      frame(w,`${note}<p class="trail">${own?'':'In this verse: '}${esc(w.f)}</p>${own?'':`<p class="s">Your answer, ${trail}, fits the form too.</p>`}<p class="s">from <span class="from" lang="grc">${esc(w.l)}</span>: ${esc(w.m)}</p><div class="b"><button class="main" data-b="next"${heard}>${i+1<round.length?'Next word':'See the result'}</button></div>`,{next(){i++;next()}},'.main');
+      one?.right();
+      frame(w,`${note}<p class="trail">${own?'':'In this verse: '}${esc(w.f)}</p>${own?'':`<p class="s">Your answer, ${trail}, fits the form too.</p>`}<p class="s">from <span class="from" lang="grc">${esc(w.l)}</span>: ${esc(w.m)}</p><div class="b"><button class="main" data-b="next"${heard}>${one?'Go on':i+1<round.length?'Next word':'See the result'}</button></div>`,{next(){i++;next()}},'.main');
       return;
     }
     const right=[...new Set(left.map(p=>answer(p,k)))];let first=true;asked++;
@@ -1833,13 +1864,14 @@ function drill(anew){
         ask(w,left.filter(p=>answer(p,k)===a),[...said,a],k,also.length?`${YES} This form can also be ${also.join(' or ')}.`:'');
         return;
       }
+      if(one)one.wrong();else if(!missed.has(w))mark(`f:${E+1}:${w.v+1}:${w.n+1}`);
       if(first)missed.set(w,[...missed.get(w)||[],ASK[k][1]]);
       first=false;strike(b,'Try again.');
     }},'h3');
   }
   function result(){
     view('Take a word apart',john(),`<h3>${good} of ${asked} answers right at the first try</h3>`
-      +(missed.size?`<p class="s">Worth another look:</p><ul>${[...missed].map(([w,what])=>`<li><span lang="grc">${esc(w.t)}</span><span>${esc(w.f)}<br><span class="s">Missed: ${what.join('; ')}</span></span>${refs([w.v])}</li>`).join('')}</ul>`:'')
+      +(missed.size?`<p class="s">These come back in your review tomorrow:</p><ul>${[...missed].map(([w,what])=>`<li><span lang="grc">${esc(w.t)}</span><span>${esc(w.f)}<br><span class="s">Missed: ${what.join('; ')}</span></span>${refs([w.v])}</li>`).join('')}</ul>`:'')
       +after('More words'),{next:()=>drill()},'.main');
   }
   next();
@@ -1850,21 +1882,24 @@ const SAYS=[['purpose','what for?'],['result','with what outcome?'],['reason','w
   ['condition','if what?'],['time','when?'],['comparison','like what?']];
 const cap=t=>t[0].toUpperCase()+t.slice(1),greek=t=>`<span lang="grc">${esc(t)}</span>`;
 // The text of a word of Z, and its name in a remark, without punctuation.
-const verseOf=n=>Math.floor(n/100),greekOf=n=>T[verseOf(n)-1].gr,textOf=n=>greekOf(n)[n%100-1][0],named=n=>greek(bare(textOf(n)));
+const verseOf=n=>Math.floor(n/100),greekOf=n=>J[E][verseOf(n)-1].gr,textOf=n=>greekOf(n)[n%100-1][0],named=n=>greek(bare(textOf(n)));
 // Words side by side, each as show writes it. Where others stand between two of them in the text, such as the words of a speech, a mark says so.
 const isNext=(a,b)=>b===a+1||b===verseOf(a)*100+101&&a%100===greekOf(a).length;
 const line=(words,show=w=>esc(textOf(w)))=>words.map((w,i)=>
   (i&&!isNext(words[i-1],w)?'<span role="img" aria-label="words left out" lang="en">…</span> ':'')+show(w)).join(' ');
 const spread=runs=>runs.flatMap((a,i)=>i%2?[]:Array.from({length:runs[i+1]-a+1},(_,k)=>a+k));
-// The sentences of the open chapter in which there is something to find. A sentence is known by its id, as in data/john:
-// the place of its first word.
+// Whether there is something to find in a sentence of Z. It is known by its id, as in data/john: the place of its first word.
+const isAsked=([,main,clauses,verbs])=>main.length&&(verbs.length||clauses.some(c=>c[2]));
+const idOf=(c,[first])=>`${c+1}:${verseOf(first)}:${first%100}`;
+// The sentences of the chapter that are asked about.
 function sentences(){
-  return Z[C].map(([first,main,clauses,verbs])=>{
+  return Z[E].filter(isAsked).map(z=>{
+    const[first,main,clauses,verbs]=z;
     const v=verseOf(first),all=clauses.map(([depth,runs,link,kinds='',note=''])=>({depth,words:spread(runs),link,kinds:[...kinds].map(k=>SAYS[k][0]),note}));
     const links=all.filter(c=>c.link);
-    return{id:`${C+1}:${v}:${first%100}`,v,main,verbs:new Map(verbs),clauses:all,links,opens:links[0]&&letters(textOf(links[0].link)),
+    return{id:idOf(E,z),v,main,verbs:new Map(verbs),clauses:all,links,opens:links[0]&&letters(textOf(links[0].link)),
       words:all.flatMap(c=>c.words).sort((a,b)=>a-b),long:all.length>2};
-  }).filter(s=>s.main.length&&(s.verbs.size||s.links.length));
+  });
 }
 // Why this word is not a main verb.
 function reason(s,n){
@@ -1900,40 +1935,47 @@ function five(anew){
   deck=drawn.length>deck.length?[...deck,...spare]:from;
   return round;
 }
-function backbone(anew){
-  const round=five(anew),queue=round.map(s=>({s})),missed=[];
+// one: a single sentence asked in a review, see review(). What went wrong comes back there by the rule of the review.
+function backbone(anew,one){
+  const round=one?[one.item]:five(anew),queue=round.map(s=>({s})),missed=[];
   let i=0;
-  const next=()=>{if(i<queue.length)verbs();else result()};
+  const next=()=>{if(i<queue.length)verbs();else if(one)one.next();else result()};
   function frame(html,on,focus){
     const{s,back}=queue[i],nr=queue.slice(0,i+1).filter(q=>!q.back).length;
-    view('Find the backbone',`${john()}:${s.v} · ${back?'again':`${nr} of ${round.length}`}`,html,on,focus);
+    view(one?REVIEW:'Find the backbone',`${john()}:${s.v} · ${one?one.at:back?'again':`${nr} of ${round.length}`}`,html,on,focus);
   }
   // A sentence with a wrong answer comes back once, and not at once: remembered after two others, it is learned better.
   function miss(){
     const{s,back}=queue[i];
+    if(one){one.wrong();return}
     if(back||missed.includes(s))return;
+    mark('s:'+s.id);
     missed.push(s);queue.splice(i+3,0,{s,back:true});
   }
   // The focus goes below the result of the last answer, so the result is the description of what has the focus.
   const right=(what,note='')=>`<div id="ver"><p class="ver">✓ Correct: ${what}</p>${note&&`<p class="s">${esc(note)}</p>`}</div>`;
   const heard=ver=>ver&&' aria-describedby="ver"';
+  // Not more than three links are asked about: a sentence with six would be a round of its own.
+  const linkAt=k=>k<3?queue[i].s.links[k]:undefined;
+  // k: the link that comes next. The last right answer settles the item of a review, whatever is still shown after it.
+  const settle=k=>{if(!linkAt(k))one?.right()};
   function verbs(){
     const{s}=queue[i],n=s.main.length,found=new Set(),count=['two','three','four','five'][n-2];
     frame(`<h3 tabindex="-1">${n>1?`This sentence has ${count} main verbs. Find ${n>2?`all ${count}`:'both'}.`:'Which is the main verb?'}</h3><p class="g" lang="grc">${line(s.words,w=>`<button data-b="word" data-n="${w}">${esc(textOf(w))}</button>`)}</p><p role="status">Choose a word in the sentence.</p>`,{word(b){
       const w=+b.dataset.n;
       if(!s.main.includes(w)){miss();strike(b,reason(s,w));return}
       found.add(w);b.setAttribute('aria-pressed',true);
-      if(found.size<n)tell(`${YES} One more.`);else link(0,right(s.main.map(named).join(', ')));
+      if(found.size<n)tell(`${YES} One more.`);else{settle(0);link(0,right(s.main.map(named).join(', ')))}
     }},'h3');
   }
-  // Not more than three links are asked about: a sentence with six would be a round of its own.
   function link(k,ver){
-    const{s}=queue[i],c=s.links[k];
-    if(!c||k===3){glance(ver);return}
+    const{s}=queue[i],c=linkAt(k);
+    if(!c){glance(ver);return}
     const text=`<p class="g" lang="grc">${line(s.words,w=>w===c.link?`<mark>${esc(textOf(w))}</mark>`:c.words.includes(w)?esc(textOf(w)):`<span class="dim">${esc(textOf(w))}</span>`)}</p>`;
     frame(`${ver}${text}<h3 tabindex="-1"${heard(ver)}>What does ${named(c.link)} bring in?</h3><div class="list">${SAYS.map(([kind,asks])=>`<button data-b="kind" data-k="${kind}">${cap(kind)}: ${asks}</button>`).join('')}</div><p role="status"></p>`,{kind(b){
       const kind=b.dataset.k,others=c.kinds.filter(x=>x!==kind);
       if(!c.kinds.includes(kind)){miss();strike(b,`${cap(kind)} would answer “${SAYS.find(([x])=>x===kind)[1]}”. Try that question on the sentence.`);return}
+      settle(k+1);
       if(!others.length){link(k+1,right(kind,c.note));return}
       frame(`${right(kind)}${text}<div class="note" id="open"><b>It is an open question</b>You chose ${kind}. Others read it as ${others.join(' or ')}. ${esc(c.note)}</div><div class="b"><button class="main" data-b="go" aria-describedby="ver open">Go on</button></div>`,
         {go:()=>link(k+1,'')},'.main');
@@ -1941,16 +1983,163 @@ function backbone(anew){
   }
   function glance(ver){
     const{s}=queue[i];
-    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: the main verbs. Further in: what hangs on another line.</p>${after(i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
+    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: the main verbs. Further in: what hangs on another line.</p>${after(one?'Go on':i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
   }
   function result(){
     closed=queue.at(-1).s.id;
     view('Find the backbone',john(),`<h3>${round.length-missed.length} of ${round.length} right the first time</h3>`
-      +(missed.length?`<p class="s">Worth another look:</p><ul class="again">${missed.map(s=>`<li><span lang="grc">${line(s.words)}</span>${refs([s.v-1])}</li>`).join('')}</ul>`:'')
+      +(missed.length?`<p class="s">These come back in your review tomorrow:</p><ul class="again">${missed.map(s=>`<li><span lang="grc">${line(s.words)}</span>${refs([s.v-1])}</li>`).join('')}</ul>`:'')
       +after('Another round'),{next:()=>backbone()},'.main');
   }
   next();
 }
+
+// The review of what went wrong (ADR 0012). An item is a word, w:φῶς, a form, f:3:16:3, or a sentence, s:3:16:1. The record holds
+// its step and the day of its next review. GAPS: how many days after an answer that is, by step.
+const REVIEW='Today’s review',RECORD='tripla-review',GAPS=[1,3,7,21],PORTION=10;
+// Days are texts, YYYY-MM-DD in the reader's own calendar, and are counted in UTC, where every day has 24 hours.
+const now=()=>new Date().toLocaleDateString('sv'),plus=(day,n)=>new Date(Date.parse(day)+n*864e5).toJSON()?.slice(0,10);
+// The day on which an item is due, or nothing if its value is not sound: only a real day comes back from plus() as it was.
+// A day further ahead than the gap comes from a clock that was wrong, and the item could wait for years.
+function dueDay(x,day){
+  if(!Array.isArray(x)||x.length!==2||!Number.isInteger(x[0])||!GAPS[x[0]]||plus(x[1],0)!==x[1])return;
+  return x[1]>plus(day,GAPS[x[0]])?day:x[1];
+}
+// kept: the text of the record when it could last be read. waiting: the changes that the storage has not taken yet. They are kept
+// as changes and not as a result, because another tab may have changed the record by the time they are stored.
+let kept=null,waiting=[];
+const look=()=>{try{kept=localStorage.getItem(RECORD);return true}catch(e){return false}};
+function record(){
+  let o;try{o=JSON.parse(kept)}catch(e){}
+  const items=o?.items,[day,n]=Array.isArray(o?.today)?o.today:[],today=now();
+  const r={items:items&&typeof items==='object'&&!Array.isArray(items)?items:{},today:[today,day===today&&Number.isInteger(n)&&n>0?n:0]};
+  waiting.forEach(change=>change(r));
+  return r;
+}
+// What cannot be read is not written over. There is no notice as for the translation: this is practice, not the reader's text.
+function mark(id,right,inReview){
+  const day=now();
+  waiting.push(({items,today})=>{
+    const x=items[id],due=inReview&&dueDay(x,day)<=day;
+    // Stored on a later day, an answer does not count for that one.
+    if(due&&today[0]===day)today[1]++;
+    if(!right)items[x?id:sameForm(items,id)]=[0,plus(day,1)];
+    // Not due any more: another tab was faster.
+    else if(due){const step=x[0]+1;if(step<GAPS.length)items[id]=[step,plus(day,GAPS[step])];else delete items[id]}
+  });
+  if(look())try{const text=JSON.stringify(record());localStorage.setItem(RECORD,text);kept=text;waiting=[]}catch(e){}
+  badge();
+}
+const formOf=id=>{const[c,v,n]=id.slice(2).split(':').map(Number);return id===`f:${c}:${v}:${n}`?formAt(c-1,v-1,n-1):undefined};
+// A form is one item wherever it stands, under the place where it went wrong first.
+function sameForm(items,id){
+  const like=i=>{const w=formOf(i);return w&&letters(w.t)},form=like(id);
+  return form&&Object.keys(items).find(i=>like(i)===form)||id;
+}
+// Where each word stands whose meaning is asked, as [chapter, verse, number] from 0. Made when the first word of a record needs it.
+let places;
+function placesOf(l){
+  if(!places){
+    places=new Map();
+    J.forEach((ch,c)=>ch.forEach((verse,v)=>verse.gr.forEach((g,n)=>{
+      const w=lesson(g);if(!w)return;
+      if(!places.has(w.l))places.set(w.l,[]);
+      places.get(w.l).push([c,v,n]);
+    })));
+  }
+  return places.get(l);
+}
+// Whether the data holds an item and its exercise would ask it. Any other is passed over but stays in the record: a later version of
+// the data may hold it again.
+const isKnown=id=>id.startsWith('w:')?!!placesOf(id.slice(2)):id.startsWith('f:')?!!formOf(id)
+  :!!Z[id.split(':')[1]-1]?.some(z=>isAsked(z)&&id==='s:'+idOf(id.split(':')[1]-1,z));
+// What there is to do: day and n, the day and how many were answered on it; all: the items as [id, day]; due: the ids for today, the
+// oldest first; portion: those that are taken now.
+function agenda(){
+  look();
+  const{items,today:[day,n]}=record(),all=Object.entries(items).map(([id,x])=>[id,dueDay(x,day)]).filter(([id,d])=>d&&isKnown(id));
+  const due=all.filter(x=>x[1]<=day).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0).map(x=>x[0]);
+  // Room for each kind first: otherwise one of them could crowd out the others for days.
+  const of=(kind,n)=>due.filter(id=>id[0]===kind).slice(0,n),first=[...of('s',3),...of('f',3),...of('w',4)];
+  // Sentences take longest, so they never fill up what is left.
+  const portion=[...first,...due.filter(id=>id[0]!=='s'&&!first.includes(id))].slice(0,n<PORTION?PORTION-n:PORTION);
+  return{day,n,all,due,portion};
+}
+function tally(ids){
+  const parts=['word','form','sentence'].map(what=>[ids.filter(id=>id[0]===what[0]).length,what]).filter(x=>x[0]).map(x=>many(...x));
+  return[parts.slice(0,-1).join(', '),parts.at(-1)].filter(x=>x).join(' and ');
+}
+// The number in the header.
+function badge(){
+  const{n,portion:{length}}=agenda();
+  $('check').innerHTML='Check yourself'+(length&&n<PORTION?`<span class="due" aria-hidden="true">${length}</span><span class="only"> (${length} to review today)</span>`:'');
+}
+// What the choices say under "Today".
+function today(){
+  const{day,n,all,due,portion}=agenda(),wait=n=>`${many(n,'other')} can wait until tomorrow`,rest=due.length-portion.length;
+  const say=html=>`<p class="s left">${html}</p>`;
+  if(portion.length&&n>=PORTION)return say(`Done for today. ${wait(due.length)}, or <button class="l" data-b="review">go over ${due.length===1?'it':rest?'some':'them'} now</button>.`);
+  if(portion.length)return`<div class="two one"><button data-b="review"><b>${REVIEW}</b><span class="s">${tally(portion)} that went wrong before.${rest?` ${wait(rest)}.`:''}</span></button></div>`;
+  if(!all.length)return say(n?'Done for today.':'Nothing to review yet. What goes wrong in an exercise comes back here on another day.');
+  const next=all.map(x=>x[1]).sort()[0],days=(Date.parse(next)-Date.parse(day))/864e5;
+  return say(`${n?'Done for today.':'Nothing to review today.'} ${days===1?'Tomorrow':`In ${days} days`}: ${tally(all.filter(x=>x[1]===next).map(x=>x[0]))}.`);
+}
+// Turns to the chapter of an item and returns what is asked: a word in one of its places, a form or a sentence.
+function bring(id){
+  if(id[0]==='w'){
+    // Each time in another verse, so that the word is not known by its surroundings.
+    const[c,v,n]=mix(placesOf(id.slice(2)))[0],g=J[c][v].gr[n];
+    E=c;return{...lesson(g),t:entry(g).t,v,n};
+  }
+  E=id.split(':')[1]-1;
+  return id[0]==='f'?formOf(id):sentences().find(s=>'s:'+s.id===id);
+}
+// Asks the items of a portion one by one. An exercise that asks a single one gets it as "one": the item, at: where the reader is,
+// and what to call at every wrong answer, at the last right one, and to go on.
+function review(){
+  const ids=mix(agenda().portion),queue=ids.map(id=>({id})),missed=[],known=[];
+  let i=0;
+  // Another tab may have done it all since the choices were shown.
+  if(!ids.length){home();return}
+  function next(){
+    if(i===queue.length){end();return}
+    const{id,back}=queue[i++],item=bring(id);let clean=!back;
+    ({w:meaning,f:one=>drill(false,one),s:one=>backbone(false,one)})[id[0]]({item,next,
+      at:back?'again':`${queue.slice(0,i).filter(q=>!q.back).length} of ${ids.length}`,
+      // Only the first asking counts; a wrong item is asked once more, after two others.
+      wrong(){if(clean){clean=false;missed.push(id);queue.splice(i+2,0,{id,back:true});mark(id,false,true)}},
+      right(){if(clean){mark(id,true,true);if(!record().items[id])known.push(id)}}});
+  }
+  function end(){
+    const row=id=>{
+      const x=bring(id);
+      if(id[0]==='w')return`<li>${greek(x.l)}<span>${esc(x.m)}</span></li>`;
+      return id[0]==='f'?`<li>${greek(x.t)}<span>${esc(x.f)}</span>${refs([x.v])}</li>`:`<li class="wide"><span lang="grc">${line(x.words)}</span>${refs([x.v-1])}</li>`;
+    };
+    const right=ids.length-missed.length,more=agenda().portion.length;
+    view(REVIEW,'Finished',`<h3>${right} of ${ids.length} right the first time</h3>`
+      +(missed.length?`<p class="s">These come back tomorrow:</p><ul>${missed.map(row).join('')}</ul>`:'')
+      +(right>known.length?'<p class="s">The others come back later: each time after a longer break.</p>':'')
+      +(known.length?`<p class="s">${tally(known)} right four times in a row, the last time after three weeks. You know ${known.length===1?'it':'them'}: no more reviews.</p>`:'')
+      +`<div class="b"><button class="main" data-b="home">Done for today</button>${more?`<button data-b="review">Go on with ${more} more</button>`:''}</div>`,{review},'.main');
+  }
+  next();
+}
+// The meaning of a word. The other three are of the same chapter, and verbs only beside a verb: "to …" would give the answer away.
+function meaning(one){
+  const w=one.item,isVerb=x=>x.m.startsWith('to '),four=mix([w,...take(mix(vocabulary().filter(x=>x.l!==w.l&&isVerb(x)===isVerb(w))),3,[w])]);
+  const show=(html,on,focus)=>view(REVIEW,one.at,passage(w,w.l)+html,on,focus);
+  show(`<h3 tabindex="-1">What does it mean?</h3><div class="four">${four.map((x,n)=>`<button data-b="try" data-n="${n}">${esc(x.m)}</button>`).join('')}</div><p role="status"></p>`,{try(b){
+    const x=four[b.dataset.n];
+    if(x!==w){one.wrong();strike(b,`That is ${greek(x.l)}. Try again.`);return}
+    one.right();
+    show(`<p class="ver" id="ver">✓ Correct: ${esc(w.m)}</p><p class="s">${john()}:${w.v+1}</p><div class="b"><button class="main" data-b="next" aria-describedby="ver">Go on</button></div>`,{next:one.next},'.main');
+  }},'h3');
+}
+// Another tab has changed the record, or the page is seen again, perhaps on a later day.
+addEventListener('storage',e=>{if(e.key===RECORD)badge()});
+addEventListener('focus',badge);document.addEventListener('visibilitychange',badge);
+badge();
 // As with "My work", for the browsers that do not move the focus to a clicked button.
 $('check').onclick=()=>{$('check').focus();home()};
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});

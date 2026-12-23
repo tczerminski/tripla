@@ -31,7 +31,7 @@ Names as they appear in the data and the code.
 | **postpositive** | A word that never stands first in its clause, such as δέ, γάρ and οὖν (`POSTPOSITIVES`). |
 | **checked** | A teacher has confirmed the links of a verse or a hint. For the kinds of a linking word it is always `false`, because labels have no place for it yet. |
 | **own translation** | What the reader writes in the third column, as plain text (`mine`). |
-| **record** | What the browser keeps of one chapter, under `tripla-john-N`: the own translation and the opened verses. |
+| **record** | What the browser keeps of one chapter, under `tripla-john-N`: the own translation and the opened verses. The reviews have a record of their own, `tripla-review`. |
 | **unsaved** | Changed in the page but not yet in the record, because the storage failed. The bar shows a notice while there is any. |
 | **work** | The own translation of all chapters. The dialog "My work" says how much there is; only verses with text count. |
 | **work file** | The work as a file, `tripla-john-YYYY-MM-DD.txt`, with `format`, `version`, `saved` and `chapters` (ADR 0007). |
@@ -45,6 +45,12 @@ Names as they appear in the data and the code.
 | **open question** | A link with more than one right kind. |
 | **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth. |
 | **round** | One go at an exercise: up to six pairs, up to five words to take apart, or up to five sentences and those that come back. |
+| **review** | "Today's review" in "Check yourself": what went wrong in an exercise is asked again on later days (`review`, ADR 0012). |
+| **item** | A word, a form or a sentence that has gone wrong and waits for its next review. In the record `tripla-review`: `items`, by an id such as `w:φῶς`, `f:3:16:3` or `s:3:16:1`. |
+| **step** | How many reviews in a row an item has been right in, from 0 to 3. It sets the days to the next review (`GAPS`). |
+| **due** | Said of an item whose day is today or earlier. |
+| **portion** | The items that one review asks, ten at most (`PORTION`). |
+| **known** | Said of an item that was right on every step. It leaves the record. |
 | **deck** | The words or sentences that the open exercise has not asked yet in this chapter (`deck`). |
 | **parsing** | In "Take a word apart", the part of a form that is asked about, as words in a fixed order: `noun genitive singular, feminine`. |
 | **reading** | One of the parsings that the letters of a form allow (`readings`): met somewhere in John, or given by a rule (`RULES`). |
