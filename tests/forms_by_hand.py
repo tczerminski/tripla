@@ -125,8 +125,8 @@ Present
   ἀγαπῶ: ind/subj pres act 1sg
   ἀγαπᾷς: ind/subj pres act 2sg | not imp pres act 2sg
   δύναται: ind pres 3sg | not subj pres 3sg
-  ἐργάζῃ: ind/subj pres 2sg | not imp pres 2sg, subj pres 3sg
-  ἀποκρίνῃ: ind/subj pres 2sg | not imp pres 2sg, subj pres 3sg
+  ἐργάζῃ: ind/subj pres 2sg | not imp pres 2sg, subj aor 2sg, subj pres 3sg
+  ἀποκρίνῃ: ind/subj pres 2sg, subj aor 2sg | not imp pres 2sg, ind aor 2sg, subj pres 3sg
   ἔρχου: imp pres 2sg | not ind pres 2sg, ind impf 2sg
   ἔχουσιν: ind pres act 3pl, ptc pres act dat pl mn | not subj pres act 3pl, ptc pres act dat pl f
   ἀκούουσιν: ind pres act 3pl, ptc pres act dat pl mn | not ptc pres act dat pl f

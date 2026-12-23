@@ -86,12 +86,15 @@ SYNONYMS = [
     λόγος ῥῆμα λαλιά
     ἔργον κόπος
     πᾶς ἅπας ὅλος
-    μένω ἐπιμένω
+    μένω ἐπιμένω σκηνόω
     ἀπέρχομαι ἀναχωρέω
     φαίνω φωτίζω
     δοκέω λογίζομαι
     ἐγείρω ἐξυπνίζω
     ἀφίημι ἀπολύω
+    ἐμβλέπω θεάομαι θεωρέω
+    κίνησις ταραχή
+    ὀσμή μύρον
     """.strip().splitlines()
 ]
 
@@ -298,6 +301,9 @@ def by_rules(form, lemma, p):
         regular = regular or p.person == SECOND and p.voice != "active" and end.endswith("η")
         if mood and (regular or head.endswith("αω")):
             yield p._replace(mood=mood)
+        # The verbs in -νω lose the -σ- of the aorist, so ἀποκρίνῃ is an aorist subjunctive too.
+        if end == "αποκρινη":
+            yield p._replace(tense="aorist", mood="subjunctive")
     if p.voice == "active":
         # 12 In -σω, -ξω, -ψω: first aorist subjunctive = future indicative.
         if p.person == FIRST and re.search("[σξψ]ω$", end):

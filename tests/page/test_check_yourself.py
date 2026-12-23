@@ -157,6 +157,24 @@ def test_a_link_leads_to_its_verse_also_twice(reader, john, exercise, there):
     assert check.r.scrolled() == before
 
 
+@pytest.mark.parametrize("chosen", [False, True])
+def test_enter_on_a_link_lights_nothing_new(reader, john, chosen):
+    """The focus that comes from the keyboard would light the word, as it does with Tab."""
+    check = check_at(reader, "#8")
+    if chosen:
+        check.r.choose(1, 2)
+        check.r.rest()
+    before = check.r.lit(), check.r.bar.inner_html()
+    assert bool(before[0]) == chosen
+    check.match(words_to_match(john[8]), 1, misses=["οἶδα"])
+    check.link("John 8:37").focus()
+    check.page.keyboard.press("Enter")
+    check.expect_closed()
+    expect(check.r.greek(37, 1)).to_be_focused()
+    check.r.frames()
+    assert (check.r.lit(), check.r.bar.inner_html()) == before
+
+
 @pytest.mark.parametrize("exercise", [PAIRS, APART])
 def test_the_result_leads_back_to_the_text(reader, john, exercise):
     check = check_at(reader)
