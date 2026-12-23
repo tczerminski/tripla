@@ -2,7 +2,9 @@
 one browser only, so a reader who never saves it can lose all of it with that browser."""
 
 import json
+import re
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -10,14 +12,19 @@ from playwright.sync_api import expect
 from exercises import ENTRY, PAIRS, SEE, seeded
 from reader import SAVED
 from review import REVIEW, TODAY, after
-from test_files import FAILED, HERE, OTHER, SHARE, cannot_store, close, refused
-from test_review_files import DENIED, MINE, answer, expect_said, items
+from test_files import FAILED, HERE, OTHER, SHARE, cannot_store, close, refused, unreadable
+from test_review_files import DENIED, MINE, MISSING, answer, expect_said, items
+from test_review_record import play_blind, slip_in_pairs
 from test_save_window import CHOSEN, STAGES, change_plan, files, held_at, let_go, window
 from test_saved import faulty, set_fault
 
 WORD = {"w:φῶς": [0, after(0)]}
 REMINDER = "Your work is kept only in this browser. Last saved to a file: "
 SAVE = "Save to file"
+NOTHING_READ = (
+    "Nothing that this browser may have kept earlier could be read. "
+    "The file holds only the translation written since this page was opened, and no reviews."
+)
 
 
 def said(day):
@@ -222,6 +229,73 @@ def test_the_button_leaves_reviews_out_of_reach_out_of_the_file(review):
     [(_, text)] = files(check.r)
     assert "review" not in json.loads(text)
     assert list(json.loads(text)["chapters"]) == ["1", "6", "10"]
+
+
+def missing_said(check, told):
+    """What the end says after the outcome of a saving, up to the next button."""
+    text = " ".join(check.dialog.inner_text().split())
+    assert text.count(told) == 1
+    found = re.findall(r"[^.]* could not be read and (?:is|are) not in the file\.", text)
+    assert all(text.index(told) < text.index(sentence) for sentence in found)
+    return [sentence.strip() for sentence in found]
+
+
+@pytest.mark.parametrize("way", ["window", "download"])
+@pytest.mark.parametrize(
+    ("chapters", "reviews", "said"),
+    [
+        ([], True, [MISSING]),
+        ([10], False, ["John 10 could not be read and is not in the file."]),
+        (
+            [10, 1],
+            True,
+            ["John 1, 10 could not be read and are not in the file.", MISSING],
+        ),
+        ([], False, []),
+    ],
+)
+def test_the_button_says_what_is_not_in_the_file(review, way, chapters, reviews, said):
+    # The reminder promises a copy of the work, so a copy with a hole in it must not pass for one.
+    script = unreadable(*chapters) + "{" + DENIED.replace("NOW", "false") + "}" + seeded(1)
+    if way == "window":
+        script = window(wait="write") + script
+    check = at_the_end(review, script=script)
+    check.page.evaluate("denied => { window.denied = denied }", reviews)
+    if way == "window":
+        check.button(SAVE).click()
+        held_at(check.r, "write")
+        # The file is made by now, and what can be read since is not in it.
+        check.page.evaluate("window.denied = false; window.unreadable = []")
+        let_go(check.r)
+        told = f"Saved: {CHOSEN}."
+        expect(check.dialog).to_contain_text(told)
+        [(_, text)] = files(check.r)
+    else:
+        with check.page.expect_download() as download:
+            check.button(SAVE).click()
+        text = Path(download.value.path()).read_text(encoding="utf-8")
+        told = f"Saving {download.value.suggested_filename}. Look for it in your downloads."
+        expect(check.dialog).to_contain_text(told)
+    file = json.loads(text)
+    assert ("review" in file) != reviews
+    assert [n for n in (1, 6, 10) if str(n) not in file["chapters"]] == sorted(chapters)
+    assert missing_said(check, told) == said
+
+
+def test_the_button_without_any_storage_says_that_nothing_could_be_read(review, lesson):
+    # A mistake kept in the page alone comes back on the next day, if the page is still open.
+    check = review(script=faulty("both") + seeded(1)).open(PAIRS)
+    slipped = slip_in_pairs(check, lesson)
+    check.page.keyboard.press("Escape")
+    check.r.field(1).fill("Potem")
+    check.set_time(TODAY + timedelta(1)).look_again()
+    check.start()
+    play_blind(check, [slipped])
+    with check.page.expect_download():
+        check.button(SAVE).click()
+    expect(check.dialog).to_contain_text("Look for it in your downloads.")
+    expect(check.dialog).to_contain_text(NOTHING_READ)
+    expect(check.dialog).not_to_contain_text("not in the file")
 
 
 def test_the_reminder_is_nowhere_but_at_the_end_of_a_review(review, lesson):
