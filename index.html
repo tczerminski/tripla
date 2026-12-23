@@ -212,7 +212,9 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .dim{color:var(--soft)}
 /* A long sentence is higher than a phone: the result stays in sight wherever the answer was. It sticks to the edge itself, below the
    padding, and does not shrink to its min-height. */
-#ex .g~[role=status]{flex-shrink:0;position:sticky;bottom:-24px;background:var(--b);padding:4px 8px}
+#ex .g~[role=status]{flex-shrink:0;position:sticky;bottom:-24px;min-height:calc(1.45em + 8px);background:var(--b);padding:4px 8px}
+/* Not hidden, which would hide it from a screen reader too: only out of the way of the answers under it. */
+#ex .g~[role=status]:empty{background:none;pointer-events:none}
 #ex :is(.g,.list) button{scroll-margin-bottom:70px}
 #ex .list{display:grid;gap:10px;width:min(700px,100%)}
 #ex .list button{min-height:52px;padding:10px 18px;text-align:start;background:var(--a);border:1px solid var(--line);border-radius:4px;cursor:pointer;font-size:18px;line-height:1.35}
@@ -231,6 +233,8 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .by{font-size:14px;color:var(--soft)}
 @media(max-width:680px){#ex h2{font-size:22px}#ex .top{gap:0 8px;font-size:15px}#ex .mid{padding-top:16px;gap:16px}#ex .verse{text-align:start}
 #ex .col button{font-size:15px;padding-inline:10px}#ex .col[lang] button{font-size:21px}#ex li{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}#ex .refs{grid-column:1/-1}
+/* On a phone a result takes two lines. */
+#ex .g~[role=status]{min-height:calc(2.9em + 8px)}
 /* The title gives way: what stands beside it stays on one line. */
 #ex .top{grid-template-columns:auto minmax(0,1fr) auto}#ex h2{line-height:1.15;text-wrap:balance}#ex :is(.top .l,.at){white-space:nowrap}
 #ex .g{text-align:start}#ex :is(.tree,.again) li{grid-template-columns:1fr}#ex .tree li span{text-align:start}}
@@ -1563,11 +1567,11 @@ const refs=vs=>`<span class="refs">${vs.map(v=>`<button class="l" data-b="see" d
 const after=(next,heard='')=>`<div class="b"><button class="main" data-b="next"${heard}>${next}</button><button data-b="x">Back to the text</button></div>`;
 const YES='<span class="yes">✓ Correct.</span>',NO='<span class="bad">✗ Incorrect.</span>';
 const tell=html=>{X.querySelector('[role=status]').innerHTML=html};
-// A wrong answer is struck out. Disabled, it would lose the focus, so that goes to the next answer still open.
+// A wrong answer is struck out. Disabled, it would lose the focus, so that goes to the next answer still open, and after the last one to the first.
 function strike(b,why){
   b.disabled=true;tell(`${NO} ${why}`);
-  const open=[...b.parentNode.querySelectorAll(':enabled')];
-  (open.find(o=>b.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)||open.at(-1)).focus();
+  const open=[...b.parentNode.querySelectorAll(':enabled:not([aria-pressed])')];
+  (open.find(o=>b.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)||open[0]).focus();
 }
 function home(){
   view('Check yourself',john(),`<section class="group"><h3>Words</h3><div class="two">
@@ -1874,17 +1878,21 @@ let closed;
 function five(anew){
   const all=sentences();
   if(anew||!deck.length)deck=all;
-  // The last few of a chapter are filled up with others, which then count for the next pass.
-  const more=mix(all.filter(s=>!deck.some(d=>d.id===s.id))).slice(0,Math.max(0,5-deck.length)),from=mix([...deck,...more]),round=[];
-  const isShort=s=>!s.long,short=from.slice(0,5).filter(isShort).length;
-  while(round.length<5&&from.length){
+  const from=mix(deck),spare=mix(all.filter(s=>!deck.some(d=>d.id===s.id))),drawn=[...from,...spare].slice(0,5),round=[];
+  const isShort=s=>!s.long,short=drawn.filter(isShort).length;
+  // The last few of a chapter are filled up with others, so many of each length. Which ones is settled in turn, to mix the linking words.
+  const fill=drawn.slice(from.length).map(s=>s.long);
+  while(round.length<drawn.length){
     const before=round.at(-1),long=round.filter(isShort).length>=short;
     // What speaks against a sentence here, the weightiest first: it closed the last round, its length, the linking word of the one before.
     const against=s=>4*(!before&&s.id===closed)+2*(s.long!==long)+(!!before?.opens&&before.opens===s.opens);
-    const next=from.reduce((a,b)=>against(b)<against(a)?b:a);
-    round.push(next);from.splice(from.indexOf(next),1);
+    const next=[...from,...spare.filter(s=>fill.includes(s.long))].reduce((a,b)=>against(b)<against(a)?b:a);
+    round.push(next);
+    if(from.includes(next))from.splice(from.indexOf(next),1);
+    else{spare.splice(spare.indexOf(next),1);fill.splice(fill.indexOf(next.long),1)}
   }
-  deck=more.length?all.filter(s=>!more.includes(s)):from;
+  // Those that filled the round up have had their turn in the next pass, the others not yet.
+  deck=drawn.length>deck.length?[...deck,...spare]:from;
   return round;
 }
 function backbone(anew){
