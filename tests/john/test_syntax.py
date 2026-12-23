@@ -27,6 +27,7 @@ LEXICON = {
     "αἰτήσασθε": ("V-AMM-2P", "αἰτέω"),
     "αἰτήσητε": ("V-AAS-2P", "αἰτέω"),
     "ἀλλ’": ("CONJ", "ἀλλά"),
+    "ἀλλὰ": ("CONJ", "ἀλλά"),
     "ἀμὴν": ("HEB", "ἀμήν"),
     "ἂν": ("PRT", "ἄν"),
     "ἄν": ("PRT", "ἄν"),
@@ -418,6 +419,34 @@ CASES = {
             "v:5",
         ),
         [[("1:1-4", 2, "Ἐν ἐμοί >ἐὰν σωθῇ,^"), ("1:5-5", None, "δώσει.*")]],
+    ),
+    # "Whom he saw" says who came, so it stays with the main clause.
+    "a relative clause before the link": (
+        "Ἦλθεν ὁ Ἰησοῦς, ὃν εἶδεν ὅτι ἔρχεται.",
+        wg(
+            "ClCl",
+            wg("V-S", "v:1", phrase(2, 3, role="s"), role="o"),
+            nominalized("adv:4", "v:5", role="adv"),
+            6,
+            wg("V", "v:7"),
+        ),
+        [[("1:1-5", None, "Ἦλθεν* ὁ Ἰησοῦς, ὃν εἶδεν~"), ("1:6-7", 1, ">ὅτι ἔρχεται.^")]],
+    ),
+    # "Not to have life but signs": the signs are what he would have, so they go on with ἵνα.
+    "a second object after a dependent clause": (
+        "Ἦλθεν οὐκ ἵνα ἔχῃ ζωήν ἀλλὰ σημεῖα.",
+        wg(
+            "ClCl",
+            "v:1",
+            group(
+                "adv:2",
+                wg("sub-CL", 3, wg("V-O", "v:4", "o:5")),
+                "/conj:6",
+                "o:7",
+                rule="notCLbutCL2CL",
+            ),
+        ),
+        [[("1:1-2", None, "Ἦλθεν* οὐκ"), ("1:3-7", 1, ">ἵνα ἔχῃ^ ζωήν ἀλλὰ σημεῖα.")]],
     ),
     "a dependent clause inside the main one": (
         "Ὁ Ἰησοῦς ὅτε ἦλθεν εἶδεν.",
