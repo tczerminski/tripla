@@ -45,7 +45,7 @@ Names as they appear in the data and the code.
 | **main verb** (`main`) | The verb without which the sentence falls apart: everything else hangs on it. One sentence can have several. |
 | **`why`** | Why a verb form is not a main verb: `relative` (in a relative clause or an indirect question), `participle`, `infinitive`, `pointer` (a pointing word), or `link` (under a linking word). Not the **kind** "reason". |
 | **open question** | A link with more than one right kind. |
-| **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth. |
+| **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth, and below them the translation (`said`, ADR 0016). |
 | **round** | One go at an exercise: up to six pairs, up to five words to take apart, or up to five sentences and those that come back. |
 | **sound** | What is heard for a right or a wrong answer (`RIGHT`, `WRONG`, played by `ring`). Off unless the browser keeps `on` under `tripla-sound` (ADR 0015). The function `sound` in the page is about something else: a record without damage. |
 | **partial** | One of the pure tones that make up a note of a sound: its pitch as a ratio to the note, its share of the loudness and the time in which it fades. |

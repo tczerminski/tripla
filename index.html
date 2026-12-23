@@ -239,8 +239,11 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .tree{width:min(820px,100%)}
 #ex .tree li{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;min-height:0;border:0;border-inline-start:2px solid var(--line);margin-inline-start:calc(var(--d)*clamp(18px,4vw,44px));padding:5px 0 5px 14px;font:400 22px/1.45 Cardo,serif}
 #ex .tree .top0{border-color:var(--red)}
-#ex .tree b{font-weight:400;color:var(--red)}
+#ex :is(.tree,.said) b{font-weight:400;color:var(--red)}
 #ex .tree li>span{font:15px/1.3 "Alegreya Sans",sans-serif;color:var(--soft);text-align:end}
+#ex .said{display:flex;gap:16px;align-items:baseline;width:min(820px,100%);border-top:1px solid var(--line);padding-top:14px}
+#ex .said p{flex:1;text-align:start;font:400 23px/1.45 Cardo,serif}
+#ex .said sup{font-size:.55em;color:var(--soft);margin-inline-end:.3em}
 #ex .again li{grid-template-columns:minmax(0,1fr) auto}
 #ex .wide{grid-template-columns:minmax(0,1fr) auto}
 #ex .remind{border-top:1px solid #bfa67e80;padding-top:18px;width:min(700px,100%)}
@@ -1274,12 +1277,14 @@ function hints(v){
   const h=T[v].h,on=hinted.has(v);if(!h.length)return '';
   return `<div class="hs"><button class="more" data-hints="${v}" aria-expanded="${on}">${on?'Hide':'Show'} ${h.length===1?'hint':h.length+' hints'}</button>${on?`<ul class="hints">${h.map(([k,g,t],i)=>`<li><div class="hint${k==='notice'?'':' warn'}" role="button" tabindex="0" data-v="${v}" data-h="${i+1}" data-g="${g}"><b>${k==='notice'?'Notice':'Watch out'}</b>${esc(t)}</div></li>`).join('')}</ul>`:''}</div>`;
 }
+// A verse of a translation in its segments: each a text and the numbers of its Greek words.
+const segments=t=>t.split('/').map(s=>s.split('='));
 function cell(k,v){
   const no=`<span class="no">${v+1}</span>`;
   if(k==='gr')return `<p class="t" lang="grc">${no}${T[v].gr.map((w,i)=>word(v,i+1,w[0])).join(' ')}</p>`;
   if(k==='my')return `<span class="cap">My translation</span><textarea id="mine${v}" data-m="${v}" rows="2" lang="pl" aria-label="My translation, verse ${v+1}" placeholder="Verse ${v+1}…"></textarea>${hints(v)}`;
   if(!T[v][k])return `<p class="t x">${no}${LANGS[k][1]} has no verse ${v+1}.</p>`;
-  const ws=T[v][k].split('/').map(s=>s.split('='));
+  const ws=segments(T[v][k]);
   // The eye shows what a click will do: plain uncovers, crossed out covers.
   const shown=S.open[v],name=`${shown?'Hide':'Show'} verse ${v+1}`;
   const eye=`<button class="eye" data-open="${v}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>${shown?'<path d="M4 20 20 4"/>':''}</svg></button>`;
@@ -2014,6 +2019,24 @@ function reason(s,n){
     `${w} points (“${letters(textOf(n)).startsWith('δευ')?'come':'look'}!”). It is not a main verb.`,
   ][why]||`${w} stands in the clause that ${named(why)} opens.`;
 }
+// What a sentence says (ADR 0016): its verses in the chosen language, whole, because the UBG may not be cut or changed.
+// What belongs to other sentences is dimmed.
+function said(s){
+  const verses=[...new Set(s.words.map(verseOf))].filter(v=>J[E][v-1][lang]).map(v=>{
+    const parts=segments(J[E][v-1][lang]).map(([t,g])=>[t,g&&g.split(',').map(n=>v*100+ +n)]);
+    // A segment without a counterpart goes with the one before it. At the start of a verse, and after the end of a sentence,
+    // it opens what follows, and goes with the next that has one. A verse without any belongs to the sentence.
+    let near=s.words,before='.';
+    return `<sup>${v}</sup>`+parts.map(([t,g],i)=>{
+      near=g||/[.?!:;][”’»"')\]]*$/.test(before)&&parts.slice(i).find(([,g])=>g)?.[1]||near;
+      before=t;
+      if(g&&g.some(w=>s.main.includes(w)))return `<b>${esc(t)}</b>`;
+      return near.some(w=>s.words.includes(w))?esc(t):`<span class="dim">${esc(t)}</span>`;
+    }).join(' ');
+  });
+  // The BSB has no 5:4.
+  return verses.length?`<div class="said"><p lang="${lang}">${verses.join(' ')}</p><span class="s">${LANGS[lang][1]}</span></div>`:'';
+}
 // The sentence that closed the last round. No round opens with it.
 let closed;
 // Five sentences, short before long. How many of each is left to chance, so that the long ones do not all come last in the chapter.
@@ -2084,8 +2107,8 @@ function backbone(anew,one){
     }},'h3');
   }
   function glance(ver){
-    const{s}=queue[i];
-    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: the main verbs. Further in: what hangs on another line.</p>${after(one?'Go on':i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
+    const{s}=queue[i],text=said(s);
+    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul>${text}<p class="s">In red: the main verbs. Further in: what hangs on another line.${text.includes('class="dim"')?' Dimmed: the rest of the verse.':''}</p>${after(one?'Go on':i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
   }
   function result(){
     closed=queue.at(-1).s.id;

@@ -383,7 +383,8 @@ PLAY = (
       await until('the sentence at a glance', () => kind() === 'glance');
     }
     await until('the way on', () => named('Go on'));
-    it.end = {...state(), text: text(dialog()), buttons: all('button').map(text)};
+    it.end = {...state(), text: text(dialog()), buttons: all('button').map(text),
+      translation: kind() === 'glance' ? translation() : null};
     if (last && end === 'answered') return log;
     const on = named('Go on');
     await click(on, 'what follows', () => !on.isConnected);

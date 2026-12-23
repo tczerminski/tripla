@@ -6,7 +6,8 @@ the tests judge it. Besides what is said there, it relies on this:
 - in the first step the words of the sentence are buttons in a text with lang="grc";
 - the longest text with lang="grc" is the sentence, and its words are divided by spaces;
 - where words are left out stands "…", an image with the name "words left out";
-- a clause at a glance is a list item: its Greek has lang="grc", and what is not Greek is its label.
+- a clause at a glance is a list item: its Greek has lang="grc", and what is not Greek is its label;
+- the translation is all that stands between the last clause and the line "In red: the main verbs.".
 """
 
 import json
@@ -233,6 +234,25 @@ const boxes = e => {
   range.selectNodeContents(e);
   return [...range.getClientRects()];
 };
+// What stands between the tree and the line below it: the pieces of its text that can be seen, each
+// with its colour, whether it is dimmed, and its language; and how many boxes there are.
+const between = found => {
+  const last = all('li').pop(), line = textNodes(dialog())
+    .find(n => n.data.trim().startsWith('In red: the main verbs.'));
+  const follows = (a, b) => a.compareDocumentPosition(b) === Node.DOCUMENT_POSITION_FOLLOWING;
+  return found.filter(n => follows(last, n) && follows(n, line));
+};
+const isSeen = e => e.getClientRects().length
+  && e.checkVisibility({opacityProperty: true, visibilityProperty: true});
+const translation = () => ({
+  pieces: between(textNodes(dialog())).filter(n => isSeen(n.parentElement)).map(n => ({
+    text: n.data, color: getComputedStyle(n.parentElement).color,
+    dim: !!n.parentElement.closest('.dim'), lang: n.parentElement.closest('[lang]').lang,
+  })),
+  // The colour of a word that is neither red nor dimmed.
+  plain: getComputedStyle(all('li')[0]).color,
+  boxes: between(all('*')).filter(isSeen).length,
+});
 // The faults of any view, a title that touches its neighbours, and a word too narrow to touch.
 const allFaults = () => {
   const found = faults();
@@ -274,6 +294,7 @@ PLAY = (
     const e = document.activeElement;
     return {
       ...more,
+      text: text(dialog()),
       said: all('[role=status]').map(text).join(' '),
       ink: ink(/✗|Incorrect/),
       struck: getComputedStyle(b).textDecorationLine,
@@ -340,7 +361,7 @@ PLAY = (
             .map(n => n.data).join('').trim(),
           left: range.getBoundingClientRect().left,
         };
-      }), buttons: all('button').map(text)};
+      }), buttons: all('button').map(text), translation: translation()};
       (named('Next sentence') || named('See the result')).click();
       await until('what follows', () => kind() === 'verbs' || kind() === 'end');
     }
