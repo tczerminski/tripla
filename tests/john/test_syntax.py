@@ -1,0 +1,1112 @@
+"""The clauses of John: from the syntax trees to data/john/sources/syntax.tsv."""
+
+import re
+import unicodedata
+from pathlib import Path
+from xml.etree.ElementTree import ParseError
+from xml.sax.saxutils import quoteattr
+
+import pytest
+from hypothesis import example, given
+from hypothesis import strategies as st
+
+from backbone_by_hand import SENTENCES, marked, places, rows
+from extract import main
+from test_extract import NESTLE_HEADER, UPSTREAM, upstream_file
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = Path("data") / "john" / "sources"
+HEADER = "chapter\tverse\tword\tsentence\tclause\tparent\trole"
+COMMIT = "8423afe47b9e8f24b7772e808af45c7159a6fe7e"
+
+# Small trees in the shapes of the upstream file. A tree is made with wg(); in it a number is
+# the word with that number, and "v:3" is word 3 with the role v.
+
+LEXICON = {
+    "ἀγαπᾷς": ("V-PAI-2S", "ἀγαπάω"),
+    "αἰτήσασθε": ("V-AMM-2P", "αἰτέω"),
+    "αἰτήσητε": ("V-AAS-2P", "αἰτέω"),
+    "ἀλλ’": ("CONJ", "ἀλλά"),
+    "ἀμὴν": ("HEB", "ἀμήν"),
+    "ἂν": ("PRT", "ἄν"),
+    "ἄν": ("PRT", "ἄν"),
+    "ἄνθρωπος": ("N-NSM", "ἄνθρωπος"),
+    "ἀντλῆσαι": ("V-AAN", "ἀντλέω"),
+    "ἀπεκρίθη": ("V-ADI-3S", "ἀποκρίνομαι"),
+    "ἀπέστειλεν": ("V-AAI-3S", "ἀποστέλλω"),
+    "ἀπόληται": ("V-2AMS-3S", "ἀπόλλυμι"),
+    "ἄρτι": ("ADV", "ἄρτι"),
+    "αὕτη": ("D-NSF", "οὗτος"),
+    "αὐτόν": ("P-ASM", "αὐτός"),
+    "αὐτῷ": ("P-DSM", "αὐτός"),
+    "γὰρ": ("CONJ", "γάρ"),
+    "γέγονεν": ("V-2RAI-3S", "γίνομαι"),
+    "γεγραμμένα": ("V-RPP-NPN", "γράφω"),
+    "δὲ": ("CONJ", "δέ"),
+    "δεκάτη": ("A-NSF", "δέκατος"),
+    "δός": ("V-2AAM-2S", "δίδωμι"),
+    "δώσει": ("V-FAI-3S", "δίδωμι"),
+    "ἐὰν": ("COND", "ἐάν"),
+    "ἐγὼ": ("P-1NS", "ἐγώ"),
+    "ἔδωκεν": ("V-AAI-3S", "δίδωμι"),
+    "εἰ": ("COND", "εἰ"),
+    "εἶδεν": ("V-2AAI-3S", "ὁράω"),
+    "εἶπεν": ("V-2AAI-3S", "λέγω"),
+    "εἶπον": ("V-2AAI-1S", "λέγω"),
+    "ἐκεῖνός": ("D-NSM", "ἐκεῖνος"),
+    "ἐλθὼν": ("V-2AAP-NSM", "ἔρχομαι"),
+    "ἐμοί": ("P-1DS", "ἐγώ"),
+    "ἐν": ("PREP", "ἐν"),
+    "ἐποίησεν": ("V-AAI-3S", "ποιέω"),
+    "ἔρχεται": ("V-PNI-3S", "ἔρχομαι"),
+    "ἐρχόμενος": ("V-PNP-NSM", "ἔρχομαι"),
+    "ἐστὶν": ("V-PAI-3S", "εἰμί"),
+    "ἔστιν": ("V-PAI-3S", "εἰμί"),
+    "ἔχῃ": ("V-PAS-3S", "ἔχω"),
+    "ἕως": ("ADV", "ἕως"),
+    "ζωήν": ("N-ASF", "ζωή"),
+    "ἠγάπα": ("V-IAI-3S", "ἀγαπάω"),
+    "ἠγάπησεν": ("V-AAI-3S", "ἀγαπάω"),
+    "ἦλθεν": ("V-2AAI-3S", "ἔρχομαι"),
+    "ἦν": ("V-IAI-3S", "εἰμί"),
+    "ἠρώτησαν": ("V-AAI-3P", "ἐρωτάω"),
+    "θέλητε": ("V-PAS-2P", "θέλω"),
+    "θεός": ("N-NSM", "θεός"),
+    "ἰδὼν": ("V-2AAP-NSM", "ὁράω"),
+    "ἰησοῦς": ("N-NSM", "Ἰησοῦς"),
+    "ἵνα": ("CONJ", "ἵνα"),
+    "καὶ": ("CONJ", "καί"),
+    "καίτοιγε": ("CONJ", "καίτοιγε"),
+    "κρίνῃ": ("V-PAS-3S", "κρίνω"),
+    "κρίσις": ("N-NSF", "κρίσις"),
+    "λέγει": ("V-PAI-3S", "λέγω"),
+    "λέγοντες": ("V-PAP-NPM", "λέγω"),
+    "λέγω": ("V-PAI-1S", "λέγω"),
+    "μέντοι": ("CONJ", "μέντοι"),
+    "μὴ": ("PRT-N", "μή"),
+    "μή": ("PRT-N", "μή"),
+    "μοι": ("P-1DS", "ἐγώ"),
+    "ὁ": ("T-NSM", "ὁ"),
+    "ἡ": ("T-NSF", "ὁ"),
+    "ὃ": ("R-ASN", "ὅς"),
+    "ἃ": ("R-NPN", "ὅς"),
+    "ὃν": ("R-ASM", "ὅς"),
+    "ὃς": ("R-NSM", "ὅς"),
+    "οὗ": ("R-GSM", "ὅς"),
+    "οἶδα": ("V-RAI-1S", "οἶδα"),
+    "ὅπου": ("ADV", "ὅπου"),
+    "ὅτε": ("ADV", "ὅτε"),
+    "ὅτι": ("CONJ", "ὅτι"),
+    "οὔ": ("PRT-N", "οὐ"),
+    "οὐκ": ("PRT-N", "οὐ"),
+    "οὖν": ("CONJ", "οὖν"),
+    "οὗτος": ("D-NSM", "οὗτος"),
+    "πατὴρ": ("N-NSM", "πατήρ"),
+    "πατρὶ": ("N-DSM", "πατήρ"),
+    "πεῖν": ("V-2AAN", "πίνω"),
+    "ἐπίστευσεν": ("V-AAI-3S", "πιστεύω"),
+    "πιστεύετε": ("V-PAM-2P", "πιστεύω"),
+    "πνεῦμα": ("N-NSN", "πνεῦμα"),
+    "πόθεν": ("ADV-I", "πόθεν"),
+    "ποιήσας": ("V-AAP-NSM", "ποιέω"),
+    "ποῦ": ("ADV-I", "ποῦ"),
+    "σημεῖα": ("N-APN", "σημεῖον"),
+    "σωθῇ": ("V-APS-3S", "σῴζω"),
+    "τι": ("X-ASN", "τὶς"),
+    "τίς": ("I-NSM", "τίς"),
+    "τῷ": ("T-DSM", "ὁ"),
+    "ὑμῖν": ("P-2DP", "σύ"),
+    "ὑπάγει": ("V-PAI-3S", "ὑπάγω"),
+    "ὡς": ("ADV", "ὡς"),
+    "ὥστε": ("CONJ", "ὥστε"),
+    "καθὼς": ("ADV", "καθώς"),
+    "ὅταν": ("CONJ", "ὅταν"),
+    "ὥσπερ": ("ADV", "ὥσπερ"),
+    "ἐπεὶ": ("CONJ", "ἐπεί"),
+    "πρὶν": ("ADV", "πρίν"),
+    "ὅπως": ("ADV", "ὅπως"),
+    "κἂν": ("COND-K", "κἄν"),
+}
+SUBORDINATING = [
+    "ὅτι", "ἵνα", "ὥστε", "ἐὰν", "εἰ", "ὅτε", "ὅταν", "καθὼς", "ὡς", "ἕως", "ὥσπερ", "ἐπεὶ",
+    "πρὶν", "ὅπως", "κἂν", "ἄν",
+]  # fmt: skip
+CLASSES = {"V": "verb", "T": "det", "N": "noun", "A": "adj", "PREP": "prep", "CONJ": "conj"}
+MOODS = {"I": "indicative", "S": "subjunctive", "M": "imperative", "O": "optative"}
+MOODS |= {"P": "participle", "N": "infinitive"}
+MARKS = ",.·;"
+
+
+def tagged(text):
+    """The words of a text as (word, code, lemma)."""
+    return [
+        (word, *LEXICON[unicodedata.normalize("NFC", word.rstrip(MARKS).lower())])
+        for word in text.split(" ")
+    ]
+
+
+def wg(rule, *children, role="", cls="cl", **other):
+    return rule, children, {"class": cls, "role": role, **other}
+
+
+def group(*children, rule="", role=""):
+    return wg(rule, *children, role=role, cls="", type="group")
+
+
+def phrase(*children, role="", rule="DetNP", cls="np"):
+    return wg(rule, *children, role=role, cls=cls)
+
+
+def nominalized(*children, role="", rule="ADV-V"):
+    return wg(rule, *children, role=role, clauseType="nominalized")
+
+
+def attributes(values):
+    return "".join(f" {name}={quoteattr(value)}" for name, value in values.items() if value)
+
+
+def word_xml(place, tagged_word, role="", cls=None):
+    (chapter, verse, n), (word, code, lemma) = place, tagged_word
+    plain = word.rstrip(MARKS)
+    mood = MOODS[re.match(r"V-2?..(.)", code)[1]] if code.startswith("V-") else ""
+    if cls is None:
+        opens = plain.lower() in SUBORDINATING and lemma != "ἄν"
+        cls = "conj" if opens else CLASSES.get(code.split("-")[0], "adv")
+    values = {
+        "role": role,
+        "ref": f"JHN {chapter}:{verse}!{n}",
+        "after": word[len(plain) :] or " ",
+        "class": cls,
+        "xml:id": f"n43{chapter:03}{verse:03}{n:03}",
+        "lemma": lemma,
+        "normalized": plain,
+        "mood": mood,
+        "morph": code,
+        "unicode": word,
+    }
+    return f"<w{attributes(values)}>{plain}</w>"
+
+
+def tree_xml(node, words):
+    """A tree over words, which are (place, tagged word) in the order of the text."""
+    if isinstance(node, (int, str)):
+        role, _, n = str(node).rpartition(":")
+        role, _, cls = role.partition("/")
+        return word_xml(*words[int(n) - 1], role, cls or None)
+    rule, children, values = node
+    # Upstream spells the attribute with a capital in the clauses that it has mended.
+    name = "Rule" if rule.startswith("ClCl") else "rule"
+    inside = "".join(tree_xml(child, words) for child in children)
+    return f"<wg{attributes({name: rule, **values})}>{inside}</wg>"
+
+
+def book_xml(*sentences):
+    """The upstream file: each sentence is (its verses, its tree)."""
+    parts = []
+    for verses, tree in sentences:
+        words = [
+            ((*place, n), word)
+            for place, first, text in verses
+            for n, word in enumerate(tagged(text), first)
+        ]
+        shown = "".join(
+            f'<milestone unit="verse" id="JHN {c}:{v}">JHN {c}:{v}</milestone> {text} '
+            for (c, v), _, text in verses
+        )
+        parts.append(f"<sentence><p>{shown}</p>{tree_xml(tree, words)}</sentence>")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet href="treedown.css"?>\n'
+        f'<book lang="el" id="JHN">{"".join(parts)}</book>\n'
+    )
+
+
+def nestle(*verses):
+    lines = [
+        f"John {c}:{v}\t{word}\t{code}\t{code}\t0\t{lemma}\t{word}\t"
+        for (c, v), text in verses
+        for word, code, lemma in tagged(text)
+    ]
+    return "\n".join([NESTLE_HEADER, *lines, ""])
+
+
+def extract(root, trees, words):
+    """The rows that the extract writes for these two upstream files."""
+    files = UPSTREAM | {"04-john.xml": trees, "Nestle1904.csv": words}
+
+    def fetch(url):
+        return files[url.rsplit("/", 1)[1]].encode("utf-8")
+
+    main(root, fetch)
+    return read_rows(root)
+
+
+def read_rows(root):
+    path = root / SOURCES / "syntax.tsv"
+    assert path.exists(), "the extract wrote no syntax.tsv"
+    text = path.read_bytes().decode("utf-8")
+    assert text.endswith("\n")
+    header, *lines = text.removesuffix("\n").split("\n")
+    assert header == HEADER
+    return [line.split("\t") for line in lines]
+
+
+def expected(*sentences):
+    """The rows of chapter 1, verse 1, from sentences taken apart by hand."""
+    found = {}
+    for number, sentence in enumerate(sentences, 1):
+        for (verse, n), cells in rows(sentence).items():
+            clause, parent, role = cells
+            found[verse, n] = ["1", str(verse), str(n), str(number), clause, parent, role]
+    return [found[place] for place in sorted(found)]
+
+
+THREE = wg("Conj3CL", wg("V", "v:1"), group(2, wg("V", "v:3")), group(4, "v:5"))
+HE_CAME = wg("V", "v:1")
+
+# Name: the text, its tree, and its sentences taken apart by hand.
+CASES = {
+    "clauses joined by and": (
+        "Ἦλθεν καὶ εἶδεν καὶ ἐπίστευσεν.",
+        THREE,
+        [
+            [
+                ("1:1-1", None, "Ἦλθεν*"),
+                ("1:2-3", None, "καὶ εἶδεν*"),
+                ("1:4-5", None, "καὶ ἐπίστευσεν.*"),
+            ]
+        ],
+    ),
+    "a connective in second place": (
+        "Ἦλθεν οὖν ὁ Ἰησοῦς.",
+        wg("Conj-CL", 2, wg("V-S", "v:1", phrase(3, 4, role="s"))),
+        [[("1:1-4", None, "Ἦλθεν* οὖν ὁ Ἰησοῦς.")]],
+    ),
+    "a second clause under the same link has no link": (
+        "Ἠγάπησεν ὥστε ἔδωκεν ἵνα μὴ ἀπόληται ἀλλ’ ἔχῃ ζωήν.",
+        wg(
+            "ClCl",
+            "v:1",
+            wg(
+                "sub-CL",
+                2,
+                wg(
+                    "ClCl",
+                    "v:3",
+                    wg(
+                        "sub-CL",
+                        4,
+                        wg("CLaCL", wg("ADV-V", "adv:5", "v:6"), group(7, wg("V-O", "v:8", "o:9"))),
+                        role="adv",
+                    ),
+                ),
+                role="o",
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Ἠγάπησεν*"),
+                ("1:2-3", 1, ">ὥστε ἔδωκεν^"),
+                ("1:4-6", 2, ">ἵνα μὴ ἀπόληται^"),
+                ("1:7-9", 2, "ἀλλ’ ἔχῃ^ ζωήν."),
+            ]
+        ],
+    ),
+    "a second clause may repeat the link": (
+        "Οὐκ ἦλθεν ἵνα κρίνῃ ἀλλ’ ἵνα σωθῇ.",
+        group(
+            1,
+            wg("ClCl", "v:2", wg("sub-CL", 3, wg("V", "v:4"), role="adv")),
+            5,
+            wg("sub-CL", 6, wg("V", "v:7")),
+            rule="notCLbutCL2CL",
+        ),
+        [
+            [
+                ("1:1-2", None, "Οὐκ ἦλθεν*"),
+                ("1:3-4", 1, ">ἵνα κρίνῃ^"),
+                ("1:5-7", 1, "ἀλλ’ >ἵνα σωθῇ.^"),
+            ]
+        ],
+    ),
+    "two links joined by and": (
+        "Οἶδα ὅτι ἦλθεν καὶ ὅτι ὑπάγει.",
+        wg(
+            "V-O",
+            "v:1",
+            wg(
+                "CLaCL",
+                wg("that-VP", 2, wg("V", "v:3")),
+                group(4, wg("that-VP", 5, wg("V", "v:6"))),
+                role="o",
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Οἶδα*"),
+                ("1:2-3", 1, ">ὅτι ἦλθεν^"),
+                ("1:4-6", 1, "καὶ >ὅτι ὑπάγει.^"),
+            ]
+        ],
+    ),
+    "for after a link starts a main clause": (
+        "Αὕτη ἐστὶν ἡ κρίσις, ὅτι ἦλθεν καὶ εἶδεν· ἔστιν γὰρ ὁ Θεός.",
+        wg(
+            "ClCl",
+            wg("P-VC-S", "p:1", "vc:2", phrase(3, 4, role="s"), role="o"),
+            5,
+            wg(
+                "CLaCL",
+                wg("V", "v:6"),
+                group(
+                    7,
+                    wg(
+                        "ClCl",
+                        wg("V", "v:8"),
+                        wg("sub-CL", 10, wg("VC-S", "vc:9", phrase(11, 12, role="s"))),
+                    ),
+                ),
+            ),
+        ),
+        [
+            [
+                ("1:1-4", None, "Αὕτη ἐστὶν* ἡ κρίσις,"),
+                ("1:5-6", 1, ">ὅτι ἦλθεν^"),
+                ("1:7-8", 1, "καὶ εἶδεν·^"),
+                ("1:9-12", None, "ἔστιν* γὰρ ὁ Θεός."),
+            ]
+        ],
+    ),
+    # οὖν joins the whole sentence to what went before, so it goes with the main clause.
+    "a dependent clause before the main one": (
+        "Ὅτε οὖν ἦλθεν, εἶδεν.",
+        wg("Conj-CL", 2, wg("ADV-V", wg("sub-CL", 1, wg("V", "v:3"), role="adv"), "v:4")),
+        [[("1:1-1,1:3-3", 2, ">Ὅτε ἦλθεν,^"), ("1:2-2,1:4-4", None, "οὖν εἶδεν.*")]],
+    ),
+    "a dependent clause inside the main one": (
+        "Ὁ Ἰησοῦς ὅτε ἦλθεν εἶδεν.",
+        wg("S-ADV-V", phrase(1, 2, role="s"), wg("sub-CL", 3, wg("V", "v:4"), role="adv"), "v:5"),
+        [[("1:1-2,1:5-5", None, "Ὁ Ἰησοῦς εἶδεν.*"), ("1:3-4", 1, ">ὅτε ἦλθεν^")]],
+    ),
+    "a relative clause with its noun": (
+        "Ἔστιν ἄνθρωπος ὃς εἶδεν.",
+        wg("VC-S", "vc:1", phrase(2, nominalized("s:3", "v:4"), rule="NpRel", role="s")),
+        [[("1:1-4", None, "Ἔστιν* ἄνθρωπος ὃς εἶδεν.~")]],
+    ),
+    "a relative clause as the object": (
+        "Εἶδεν ὃν ἠγάπα.",
+        wg("V-O", "v:1", nominalized("o:2", "v:3", role="o")),
+        [[("1:1-3", None, "Εἶδεν* ὃν ἠγάπα.~")]],
+    ),
+    "a relative clause beside its antecedent": (
+        "Σημεῖα ἐποίησεν ὁ Ἰησοῦς, ἃ οὐκ ἔστιν γεγραμμένα.",
+        wg(
+            "ClCl",
+            wg("O-V-S", "o:1", "v:2", phrase(3, 4, role="s"), role="o"),
+            "s:5",
+            "adv:6",
+            wg("BeVerb", 7, 8, role="v", cls="vp"),
+        ),
+        [[("1:1-8", None, "Σημεῖα ἐποίησεν* ὁ Ἰησοῦς, ἃ οὐκ ἔστιν~ γεγραμμένα.+")]],
+    ),
+    "a clause of place": (
+        "Ἦλθεν ὅπου ἦν ὁ Ἰησοῦς.",
+        wg("V-ADV", "v:1", nominalized("p/conj:2", "vc:3", phrase(4, 5, role="s"), role="adv")),
+        [[("1:1-5", None, "Ἦλθεν* ὅπου ἦν~ ὁ Ἰησοῦς.")]],
+    ),
+    "indirect questions": (
+        "Οὐκ οἶδα πόθεν ἔρχεται καὶ ποῦ ὑπάγει.",
+        wg(
+            "ADV-V-O",
+            "adv:1",
+            "v:2",
+            wg(
+                "CLaCL",
+                wg("ADV-V", "adv:3", "v:4"),
+                group(5, wg("ADV-V", "adv:6", "v:7")),
+                role="o",
+            ),
+        ),
+        [[("1:1-7", None, "Οὐκ οἶδα* πόθεν ἔρχεται~ καὶ ποῦ ὑπάγει.~")]],
+    ),
+    "a link inside a relative clause": (
+        "Εἶδεν ὃν ἀπέστειλεν ἵνα σωθῇ.",
+        wg(
+            "V-O",
+            "v:1",
+            nominalized("o:2", "v:3", wg("sub-CL", 4, wg("V", "v:5"), role="adv"), role="o"),
+        ),
+        [[("1:1-3", None, "Εἶδεν* ὃν ἀπέστειλεν~"), ("1:4-5", 1, ">ἵνα σωθῇ.^")]],
+    ),
+    "participles and infinitives": (
+        "Ἐλθὼν καὶ ἰδὼν ἀπέστειλεν ἀντλῆσαι.",
+        wg(
+            "ADV-V-ADV",
+            wg("CLaCL", wg("V", "v:1"), group(2, wg("V", "v:3")), role="adv"),
+            "v:4",
+            wg("V", "v:5", role="adv"),
+        ),
+        [[("1:1-5", None, "Ἐλθὼν+ καὶ ἰδὼν+ ἀπέστειλεν* ἀντλῆσαι.=")]],
+    ),
+    "speech": (
+        "Λέγει αὐτῷ ὁ Ἰησοῦς Δός μοι πεῖν.",
+        wg(
+            "ClCl",
+            "v:1",
+            "io:2",
+            phrase(3, 4, role="s"),
+            wg("V-IO-O", "v:5", "io:6", "v:7", role="o"),
+        ),
+        [
+            [("1:1-4", None, "Λέγει* αὐτῷ ὁ Ἰησοῦς")],
+            [("1:5-7", None, "Δός* μοι πεῖν.=")],
+        ],
+    ),
+    "speech of several clauses after a participle": (
+        "Ἠρώτησαν αὐτόν λέγοντες Τίς ἦλθεν ἵνα σωθῇ; καὶ τίς εἶδεν;",
+        wg(
+            "V-O-ADV",
+            "v:1",
+            "o:2",
+            wg(
+                "ClCl",
+                "v:3",
+                wg(
+                    "CLaCL",
+                    wg("ClCl", "s:4", "v:5", wg("sub-CL", 6, wg("V", "v:7"), role="adv")),
+                    group(8, wg("S-V", "s:9", "v:10")),
+                    role="o",
+                ),
+                role="adv",
+            ),
+        ),
+        [
+            [("1:1-3", None, "Ἠρώτησαν* αὐτόν λέγοντες+")],
+            [
+                ("1:4-5", None, "Τίς ἦλθεν*"),
+                ("1:6-7", 1, ">ἵνα σωθῇ;^"),
+                ("1:8-10", None, "καὶ τίς εἶδεν;*"),
+            ],
+        ],
+    ),
+    "speech after a link": (
+        "Λέγει ὅτι Οὐκ οἶδα.",
+        wg("V-O", "v:1", wg("that-VP", 2, wg("ADV-V", "adv:3", "v:4"), role="o")),
+        [[("1:1-1", None, "Λέγει*"), ("1:2-4", 1, ">ὅτι Οὐκ οἶδα.^")]],
+    ),
+    "speech after I say to you": (
+        "Ἀμὴν ἀμὴν λέγω ὑμῖν, ἐὰν σωθῇ, δώσει.",
+        wg(
+            "ClCl",
+            wg("AdvpAdvp", 1, 2, role="adv", cls="advp"),
+            "v:3",
+            "io:4",
+            wg("ADV-V", wg("sub-CL", 5, wg("V", "v:6"), role="adv"), "v:7", role="o"),
+        ),
+        [
+            [("1:1-4", None, "Ἀμὴν ἀμὴν λέγω* ὑμῖν,")],
+            [("1:5-6", 2, ">ἐὰν σωθῇ,^"), ("1:7-7", None, "δώσει.*")],
+        ],
+    ),
+    "a sentence that goes on after the speech": (
+        "Εἶπεν Δός μοι, καὶ ἦλθεν.",
+        wg("CLaCL", wg("V-O", "v:1", wg("V-IO", "v:2", "io:3", role="o")), group(4, "v:5")),
+        [
+            [("1:1-1", None, "Εἶπεν*"), ("1:4-5", None, "καὶ ἦλθεν.*")],
+            [("1:2-3", None, "Δός* μοι,")],
+        ],
+    ),
+    # In the next three the tree does not set the speech apart; the capital letter does.
+    "speech without a verb": (
+        "Ἀπεκρίθη αὐτῷ Οὔ.",
+        wg("ClCl", "v:1", "io:2", "adv:3"),
+        [[("1:1-2", None, "Ἀπεκρίθη* αὐτῷ")], [("1:3-3", None, "Οὔ.")]],
+    ),
+    "speech inside a relative clause": (
+        "Οὗτος ἦν ὃν εἶπον Ὁ ἐρχόμενος γέγονεν, ὅτι ἦν.",
+        wg(
+            "S-VC-P",
+            "s:1",
+            "vc:2",
+            wg(
+                "ClCl",
+                nominalized("adv:3", "v:4", role="adv"),
+                wg("DetCL", 5, nominalized("v:6", rule="V"), role="s"),
+                "vc:7",
+                wg("sub-CL", 8, wg("VC", "vc:9"), role="adv"),
+                role="p",
+            ),
+        ),
+        [
+            [("1:1-4", None, "Οὗτος ἦν* ὃν εἶπον~")],
+            [("1:5-7", None, "Ὁ ἐρχόμενος+ γέγονεν,*"), ("1:8-9", 1, ">ὅτι ἦν.^")],
+        ],
+    ),
+    "speech inside speech": (
+        "Ὃς δὲ ἀπεκρίθη αὐτῷ Ὁ ποιήσας ἐκεῖνός μοι εἶπεν Δός μοι.",
+        wg(
+            "Conj-CL",
+            2,
+            wg(
+                "ClCl2",
+                wg("S-V-IO", "s:1", "v:3", "io:4", role="o"),
+                wg("DetCL", 5, nominalized("v:6", rule="V"), role="aux"),
+                "s:7",
+                "io:8",
+                "v:9",
+                wg("V-IO", "v:10", "io:11", role="o"),
+            ),
+        ),
+        [
+            [("1:1-4", None, "Ὃς δὲ ἀπεκρίθη* αὐτῷ")],
+            [("1:5-9", None, "Ὁ ποιήσας+ ἐκεῖνός μοι εἶπεν*")],
+            [("1:10-11", None, "Δός* μοι.")],
+        ],
+    ),
+    "a copula left out": (
+        "Πνεῦμα ὁ Θεός.",
+        wg("P-S", "p:1", phrase(2, 3, role="s")),
+        [[("1:1-3", None, "Πνεῦμα ὁ Θεός.")]],
+    ),
+    "copulas left out under a link": (
+        "Πιστεύετε ὅτι ἐγὼ ἐν τῷ Πατρὶ καὶ ὁ Πατὴρ ἐν ἐμοί.",
+        wg(
+            "V-O",
+            "v:1",
+            wg(
+                "that-VP",
+                2,
+                wg(
+                    "CLaCL",
+                    wg("S-P", "s:3", phrase(4, phrase(5, 6), rule="PrepNp", cls="pp", role="p")),
+                    group(
+                        7,
+                        wg(
+                            "S-P",
+                            phrase(8, 9, role="s"),
+                            phrase(10, 11, rule="PrepNp", cls="pp", role="p"),
+                        ),
+                    ),
+                ),
+                role="o",
+            ),
+        ),
+        [
+            [
+                ("1:1-1", None, "Πιστεύετε*"),
+                ("1:2-6", 1, ">ὅτι ἐγὼ ἐν τῷ Πατρὶ"),
+                ("1:7-11", 1, "καὶ ὁ Πατὴρ ἐν ἐμοί."),
+            ]
+        ],
+    ),
+    "a link without a verb": (
+        "Εἰ μή, ἦλθεν.",
+        wg("ADV-V", wg("sub-CL", 1, wg("ADV", "adv:2"), role="adv"), "v:3"),
+        [[("1:1-2", 2, ">Εἰ μή,"), ("1:3-3", None, "ἦλθεν.*")]],
+    ),
+    # Nothing in the sentence for the clause to hang on, so it stands at the top itself. Its verb
+    # still carries no main clause, and the connective has no main clause to go with.
+    "a dependent clause alone": (
+        "Ἐὰν οὖν θέλητε;",
+        wg("Conj-CL", 2, wg("sub-CL", 1, wg("V", "v:3"))),
+        [[("1:1-3", None, ">Ἐὰν οὖν θέλητε;^")]],
+    ),
+    # Words that open a clause elsewhere, but not here.
+    "until now": (
+        "Ἦλθεν ἕως ἄρτι.",
+        wg("V-ADV", "v:1", phrase("/prep:2", 3, rule="PrepNp", cls="pp", role="adv")),
+        [[("1:1-3", None, "Ἦλθεν* ἕως ἄρτι.")]],
+    ),
+    "about the tenth": (
+        "Ἦν ὡς δεκάτη.",
+        wg("VC-P", "vc:1", phrase("/prep:2", 3, rule="PrepNp", cls="pp", role="p")),
+        [[("1:1-3", None, "Ἦν* ὡς δεκάτη.")]],
+    ),
+    "whatever you wish": (
+        "Ὃ ἐὰν θέλητε αἰτήσασθε.",
+        wg("O-V", wg("PtclCL", "/ptcl:2", nominalized("o:1", "v:3"), role="o"), "v:4"),
+        [[("1:1-4", None, "Ὃ ἐὰν θέλητε~ αἰτήσασθε.*")]],
+    ),
+    "would not have come": (
+        "Οὐκ ἂν ἦλθεν.",
+        wg("PtclCL", "/ptcl:2", wg("ADV-V", "adv:1", "v:3")),
+        [[("1:1-3", None, "Οὐκ ἂν ἦλθεν.*")]],
+    ),
+    # And the other way round: tagged as something else, but opening a clause.
+    "ἄν for ἐάν": (
+        "Ἄν τι αἰτήσητε, δώσει.",
+        wg("O-V", wg("PtclCL", "/ptcl:1", wg("O-V", "o:2", "v:3"), role="o"), "v:4"),
+        [[("1:1-3", 2, ">Ἄν τι αἰτήσητε,^"), ("1:4-4", None, "δώσει.*")]],
+    ),
+    "until with its relative": (
+        "Ἦλθεν ἕως οὗ εἶδεν.",
+        wg(
+            "V-ADV",
+            "v:1",
+            phrase("/prep:2", nominalized("adv:3", "v:4"), rule="PrepNp", cls="pp", role="adv"),
+        ),
+        [[("1:1-1", None, "Ἦλθεν*"), ("1:2-4", 1, ">ἕως οὗ εἶδεν.^")]],
+    ),
+    "a link tagged as an adverb": (
+        "Ἔδωκεν ἵνα σωθῇ.",
+        wg("ClCl", wg("V", "v:1", role="o"), "/adv:2", wg("V", "v:3")),
+        [[("1:1-1", None, "Ἔδωκεν*"), ("1:2-3", 1, ">ἵνα σωθῇ.^")]],
+    ),
+}
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_a_tree_becomes_sentences_and_clauses(tmp_path, name):
+    text, tree, sentences = CASES[name]
+    found = extract(tmp_path, book_xml(([((1, 1), 1, text)], tree)), nestle(((1, 1), text)))
+    assert found == expected(*sentences)
+
+
+@pytest.mark.parametrize("word", SUBORDINATING)
+def test_a_subordinating_conjunction_opens_a_dependent_clause(tmp_path, word):
+    text = f"Ἦλθεν {word} σωθῇ."
+    tree = wg("ClCl", "v:1", wg("sub-CL", "/conj:2", wg("V", "v:3"), role="adv"))
+    found = extract(tmp_path, book_xml(([((1, 1), 1, text)], tree)), nestle(((1, 1), text)))
+    assert found == expected([("1:1-1", None, "Ἦλθεν*"), ("1:2-3", 1, f">{word} σωθῇ.^")])
+
+
+# The tree calls these subordinate as well, γάρ 39 times.
+@pytest.mark.parametrize("word", ["γὰρ", "οὖν", "δὲ", "καὶ", "ἀλλ’", "μέντοι", "καίτοιγε"])
+def test_a_coordinating_conjunction_never_does(tmp_path, word):
+    text = f"Ἦλθεν, {word} εἶδεν."
+    tree = wg("ClCl", "v:1", wg("sub-CL", "/conj:2", wg("V", "v:3"), role="adv"))
+    found = extract(tmp_path, book_xml(([((1, 1), 1, text)], tree)), nestle(((1, 1), text)))
+    assert found == expected([("1:1-1", None, "Ἦλθεν,*"), ("1:2-3", None, f"{word} εἶδεν.*")])
+
+
+TWO_VERSES = [((1, 1), 1, "Ἦλθεν ὁ Ἰησοῦς,"), ((1, 2), 1, "ἵνα σωθῇ.")]
+OVER_VERSES = wg("ClCl", "v:1", phrase(2, 3, role="s"), wg("sub-CL", 4, wg("V", "v:5"), role="adv"))
+SMALL = {
+    "trees": book_xml(
+        (TWO_VERSES, OVER_VERSES),
+        # The second sentence of a verse, and the first of the next chapter.
+        ([((1, 2), 3, "Εἶδεν αὐτόν.")], wg("V-O", "v:1", "o:2")),
+        ([((2, 1), 1, "Ἐπίστευσεν.")], wg("V", "v:1")),
+    ),
+    "words": nestle(
+        ((1, 1), "Ἦλθεν ὁ Ἰησοῦς,"), ((1, 2), "ἵνα σωθῇ. Εἶδεν αὐτόν."), ((2, 1), "Ἐπίστευσεν.")
+    ),
+}
+SMALL_ROWS = [
+    ["1", "1", "1", "1", "1", "", "main"],
+    ["1", "1", "2", "1", "1", "", ""],
+    ["1", "1", "3", "1", "1", "", ""],
+    ["1", "2", "1", "1", "2", "1", "link"],
+    ["1", "2", "2", "1", "2", "1", "verb"],
+    ["1", "2", "3", "2", "1", "", "main"],
+    ["1", "2", "4", "2", "1", "", ""],
+    # The numbers of the sentences run on through the Gospel.
+    ["2", "1", "1", "3", "1", "", "main"],
+]
+
+
+def test_sentences_are_numbered_through_verses_and_chapters(tmp_path):
+    assert extract(tmp_path, **SMALL) == SMALL_ROWS
+
+
+def test_two_extracts_give_the_same_bytes(tmp_path):
+    extract(tmp_path, **SMALL)
+    first = (tmp_path / SOURCES / "syntax.tsv").read_bytes()
+    extract(tmp_path, **SMALL)
+    assert (tmp_path / SOURCES / "syntax.tsv").read_bytes() == first
+
+
+def test_accents_case_and_punctuation_may_differ(tmp_path):
+    # Upstream has Ἠ for Ἡ in 15 places, and its punctuation stands apart from the word.
+    words = SMALL["words"].replace("Ἦλθεν", "ἠλθὲν").replace("Ἰησοῦς,", "(ἸΗΣΟΥΣ·")
+    assert extract(tmp_path, SMALL["trees"], words) == SMALL_ROWS
+
+
+def test_the_trees_come_from_the_pinned_commit(tmp_path):
+    urls = []
+    main(tmp_path, lambda url: urls.append(url) or upstream_file(url))
+    assert [url for url in urls if "macula-greek" in url] == [
+        f"https://raw.githubusercontent.com/Clear-Bible/macula-greek/{COMMIT}/Nestle1904/lowfat/04-john.xml"
+    ]
+
+
+# Refusals
+
+
+def without(text, pattern):
+    changed, count = re.subn(pattern, "", text, count=1)
+    assert count == 1
+    return changed
+
+
+REFUSALS = {
+    "another word": (SMALL["trees"].replace("αὐτόν", "αὐτήν"), SMALL["words"], "1:2"),
+    "a word less in the trees": (
+        without(SMALL["trees"], r'<w [^>]*ref="JHN 1:1!3".*?</w>'),
+        SMALL["words"],
+        "1:1",
+    ),
+    "a word less in the text": (
+        SMALL["trees"],
+        without(SMALL["words"], r"John 1:2\tαὐτόν.*\n"),
+        "1:2",
+    ),
+    "a verse less in the trees": (
+        without(SMALL["trees"], r"<sentence>(?:(?!<sentence>).)*Ἐπίστευσεν.*?</sentence>"),
+        SMALL["words"],
+        "2:1",
+    ),
+    "a verse less in the text": (
+        SMALL["trees"],
+        without(SMALL["words"], r"John 2:1\t.*\n"),
+        "2:1",
+    ),
+    "a word twice in the trees": (
+        re.sub(r'(<w [^>]*ref="JHN 2:1!1".*?</w>)', r"\1\1", SMALL["trees"]),
+        SMALL["words"],
+        "2:1",
+    ),
+    "words in another order": (
+        SMALL["trees"]
+        .replace("1:1!2", "1:1!x")
+        .replace("1:1!3", "1:1!2")
+        .replace("1:1!x", "1:1!3"),
+        SMALL["words"],
+        "1:1",
+    ),
+}
+
+
+@pytest.fixture
+def old(tmp_path):
+    """A root with extracts of an earlier run, and what they hold."""
+    folder = tmp_path / SOURCES
+    folder.mkdir(parents=True)
+    for name in (
+        "nestle1904.tsv",
+        "sblgnt.tsv",
+        "bsb.tsv",
+        "bsb-links.json",
+        "ubg.tsv",
+        "syntax.tsv",
+    ):
+        (folder / name).write_text("old\n", encoding="utf-8")
+    return tmp_path
+
+
+def held(root):
+    return {p.name: p.read_bytes() for p in (root / SOURCES).iterdir()}
+
+
+@pytest.mark.parametrize("reason", REFUSALS)
+def test_trees_of_another_text_are_refused(old, reason):
+    trees, words, place = REFUSALS[reason]
+    before = held(old)
+    with pytest.raises(ValueError, match=rf"(?<!\d){place}(?!\d)"):
+        extract(old, trees, words)
+    assert held(old) == before
+
+
+@pytest.mark.parametrize("trees", ["", "not XML", SMALL["trees"][:-20], "<book>&unknown;</book>"])
+def test_broken_xml_is_refused(old, trees):
+    before = held(old)
+    with pytest.raises((ValueError, ParseError)):
+        extract(old, trees, SMALL["words"])
+    assert held(old) == before
+
+
+# What must hold for any extract
+
+
+def finite(code):
+    return re.match(r"V-2?[A-Z]{2}[ISMO]", code) is not None
+
+
+def assert_consistent(found, words):
+    """The rows cover the words, (chapter, verse, n) to code, and agree with one another."""
+    assert [tuple(map(int, row[:3])) for row in found] == list(words)
+    sentences, clauses = {}, {}
+    for *place, sentence, clause, parent, role in found:
+        place = tuple(map(int, place))
+        sentences.setdefault(int(sentence), {}).setdefault(int(clause), []).append((place, role))
+        # A clause hangs on one clause only, whichever of its words is asked.
+        assert clauses.setdefault((int(sentence), int(clause)), parent) == parent, place
+        assert role in ("main", "verb", "link", "relative", ""), place
+        assert finite(words[place]) == (role in ("main", "verb", "relative")), place
+    # Both numbers count from 1 in the order of first words.
+    assert list(sentences) == list(range(1, len(sentences) + 1))
+    for number, inside in sentences.items():
+        assert list(inside) == list(range(1, len(inside) + 1)), number
+        parents = {n: clauses[number, n] for n in inside}
+        assert "" in parents.values(), number
+        linked = set()
+        for n, held_words in inside.items():
+            links = [place for place, role in held_words if role == "link"]
+            assert len(links) <= 1, held_words
+            # A clause is dependent when it hangs on another one or opens with a link.
+            unlike = "main" if parents[n] or links else "verb"
+            assert unlike not in [role for _, role in held_words], held_words
+            if links:
+                linked.add(parents[n])
+            elif parents[n]:
+                # Without a link of its own it goes on under an earlier one.
+                assert parents[n] in linked, held_words
+            seen, at = set(), n
+            while parents[at]:
+                assert at not in seen, number
+                seen.add(at)
+                at = int(parents[at])
+                assert at in parents, number
+
+
+SMALL_WORDS = {
+    (1, 1, 1): "V-2AAI-3S",
+    (1, 1, 2): "T-NSM",
+    (1, 1, 3): "N-NSM",
+    (1, 2, 1): "CONJ",
+    (1, 2, 2): "V-APS-3S",
+    (1, 2, 3): "V-2AAI-3S",
+    (1, 2, 4): "P-ASM",
+    (2, 1, 1): "V-AAI-3S",
+}
+
+
+@st.composite
+def broken_trees(draw):
+    # The declaration of the encoding stays: the bytes are decoded before the trees are read.
+    declaration, book, text = SMALL["trees"].partition("<book")
+    text = book + text
+    for _ in range(draw(st.integers(1, 3))):
+        kind = draw(st.sampled_from(["characters", "attribute", "element", "swap"]))
+        if kind == "characters":
+            at = draw(st.integers(0, len(text)))
+            cut = draw(st.integers(0, 3))
+            hostile = st.sampled_from(["<", ">", "&", '"', "&x;", "]]>", "<!--", "\x00", "\u0301"])
+            extra = draw(hostile | st.text(max_size=3))
+            extra = extra.encode("utf-8", "ignore").decode("utf-8")
+            text = text[:at] + extra + text[at + cut :]
+        elif kind == "attribute" and (found := re.findall(r' [\w:]+="[^"]*"', text)):
+            # Without the attribute, or with the value of another one.
+            one, other = draw(st.sampled_from(found)), draw(st.sampled_from(found))
+            name = one.split("=")[0]
+            text = text.replace(
+                one, draw(st.sampled_from(["", f"{name}={other.split('=')[1]}"])), 1
+            )
+        elif kind == "element" and (found := re.findall(r"<w .*?</w>|</?wg[^>]*>", text)):
+            one = draw(st.sampled_from(found))
+            text = text.replace(one, draw(st.sampled_from(["", one * 2])), 1)
+        elif kind == "swap" and len(found := re.findall(r"<w .*?</w>", text)) > 1:
+            one, other = draw(st.sampled_from(found)), draw(st.sampled_from(found))
+            text = text.replace(one, "\0", 1).replace(other, one, 1).replace("\0", other)
+    return declaration + text
+
+
+@pytest.fixture(scope="session")
+def fuzzed(tmp_path_factory):
+    return tmp_path_factory.mktemp("fuzzed")
+
+
+@pytest.mark.fuzz
+@given(trees=broken_trees())
+@example(trees=SMALL["trees"])
+@example(trees=SMALL["trees"].replace(' ref="JHN 1:1!1"', ""))
+@example(trees=SMALL["trees"].replace("JHN 1:1!1", "JHN 1:1"))
+@example(trees=SMALL["trees"].replace(' lemma="ἵνα"', ""))
+@example(trees=re.sub(r"</?wg[^>]*>", "", SMALL["trees"]))
+def test_any_trees_are_read_faithfully_or_refused(fuzzed, trees):
+    folder = fuzzed / SOURCES
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "syntax.tsv").write_text("old\n", encoding="utf-8")
+    before = held(fuzzed)
+    try:
+        found = extract(fuzzed, trees, SMALL["words"])
+    except (ValueError, ParseError):
+        assert held(fuzzed) == before
+        return
+    # Every word is there once, and the clauses hold together, whatever the tree says.
+    assert_consistent(found, SMALL_WORDS)
+
+
+# The committed extract, against the Greek text alone
+
+
+def gospel():
+    """Every word of John in order: place to (text, code, lemma)."""
+    text = (ROOT / SOURCES / "nestle1904.tsv").read_text(encoding="utf-8")
+    words, last, n = {}, None, 0
+    for line in text.removesuffix("\n").split("\n")[1:]:
+        cells = line.split("\t")
+        verse = tuple(map(int, cells[0].removeprefix("John ").split(":")))
+        n = n + 1 if verse == last else 1
+        last = verse
+        words[*verse, n] = (cells[1], cells[2], cells[5])
+    return words
+
+
+def committed():
+    """The committed rows by place: (sentence, clause, parent, role)."""
+    return {tuple(map(int, row[:3])): tuple(row[3:]) for row in read_rows(ROOT)}
+
+
+def test_the_clauses_of_john_hold_together():
+    assert_consistent(read_rows(ROOT), {place: code for place, (_, code, _) in gospel().items()})
+
+
+ALWAYS = {"ὅτι", "ἵνα", "ὥστε", "ἐάν", "εἰ", "ὅτε", "ὅταν", "καθώς", "ὡς", "ἕως", "ὥσπερ"}
+ALWAYS |= {"ἐπεί", "πρίν", "ὅπως", "κἄν"}
+# Read one by one. Before a noun or a number: "as of an only one", "about the tenth hour".
+NOT_LINKS = {(1, 14, 16), (1, 32, 10), (1, 39, 21), (4, 6, 21), (6, 10, 21), (6, 19, 3)}
+NOT_LINKS |= {(7, 10, 17), (11, 18, 7), (19, 14, 8), (19, 39, 17), (21, 8, 16)}
+# "Up to": ἕως ἄνω, ἕως ἄρτι, ἕως πότε, ἕως τῶν ἐσχάτων.
+NOT_LINKS |= {(2, 7, 12), (2, 10, 21), (5, 17, 8), (8, 9, 16), (10, 24, 9), (16, 24, 1)}
+# "Whatever": ὃ ἐάν.
+NOT_LINKS |= {(15, 7, 13)}
+# ἄν that stands for ἐάν.
+IF = {(5, 19, 20), (13, 20, 7), (16, 23, 14), (20, 23, 1), (20, 23, 8)}
+
+
+def test_the_links_of_john_are_its_subordinating_conjunctions():
+    words = gospel()
+    assert NOT_LINKS <= {place for place, (_, _, lemma) in words.items() if lemma in ALWAYS}
+    assert {words[place][2] for place in IF} == {"ἄν"}
+    links = {place for place, (_, _, lemma) in words.items() if lemma in ALWAYS} - NOT_LINKS | IF
+    assert {place for place, row in committed().items() if row[3] == "link"} == links
+
+
+SAYING = {"λέγω", "ἀποκρίνομαι", "ἐρωτάω", "ἐπερωτάω", "κράζω", "κραυγάζω", "φημί"}
+# A translation of a name in brackets: "which is said, Teacher".
+GLOSSES = {(1, 38, 21), (20, 16, 13)}
+
+
+# Speeches that open with a noun or an adjective, read one by one.
+OPENED_BY_A_NOUN = {(2, 3, 11), (2, 10, 4), (2, 20, 5), (4, 13, 6), (5, 10, 7), (6, 7, 5)}
+OPENED_BY_A_NOUN |= {(6, 60, 9), (7, 20, 4), (7, 21, 6), (8, 33, 4), (8, 57, 7), (9, 15, 14)}
+OPENED_BY_A_NOUN |= {(10, 20, 6), (10, 32, 5), (10, 34, 15), (10, 36, 16), (11, 11, 8)}
+OPENED_BY_A_NOUN |= {(11, 14, 8), (11, 43, 7), (12, 29, 13), (16, 17, 15), (16, 19, 17)}
+OPENED_BY_A_NOUN |= {(18, 5, 3), (18, 7, 10), (19, 21, 19), (20, 16, 4), (20, 19, 34)}
+OPENED_BY_A_NOUN |= {(20, 21, 7), (20, 26, 28), (21, 15, 10), (21, 16, 5), (21, 17, 5)}
+
+
+def speeches(words):
+    """Where a speech begins after a verb of saying, by the capital letter of the edition.
+
+    The edition writes a capital there and no comma before it. Names and words such as Θεός
+    have one everywhere, so nouns and adjectives are left out, except a vocative. After ὅτι the
+    speech is a dependent clause.
+    """
+    found, said, before = [], False, None
+    for place, (text, code, lemma) in words.items():
+        capital = text[0].isupper() and lemma[0].islower()
+        capital = capital and (code.startswith("N-V") or not code.startswith(("N-", "A-")))
+        if capital and said and before != "ὅτι" and place not in GLOSSES:
+            found.append(place)
+        if capital:
+            said = False
+        if text.startswith("("):
+            said = False
+        said = said or lemma in SAYING
+        if text[-1] in ",.·;)—":
+            said = False
+        before = lemma
+    return found
+
+
+def test_every_speech_of_john_is_a_sentence_of_its_own():
+    words = gospel()
+    found = speeches(words)
+    assert len(found) > 300
+    assert all(words[place][0][0].isupper() for place in OPENED_BY_A_NOUN)
+    found = sorted({*found, *OPENED_BY_A_NOUN})
+    firsts, seen = set(), set()
+    for place, row in committed().items():
+        if row[0] not in seen:
+            firsts.add(place)
+            seen.add(row[0])
+    assert [place for place in found if place not in firsts] == []
+    # "I say to you" without ὅτι: the edition has a comma there and no capital.
+    order = list(words)
+    after = [
+        order[i + 1]
+        for i in range(1, len(order))
+        if words[order[i]][0] in ("ὑμῖν,", "σοι,") and words[order[i - 1]][0] == "λέγω"
+    ]
+    assert len(after) == 20
+    assert [place for place in after if place not in firsts] == []
+
+
+def test_no_sentence_of_john_begins_in_the_middle_of_a_clause():
+    words = gospel()
+    order, seen, wrong = list(words), set(), []
+    rows_ = committed()
+    for i, place in enumerate(order):
+        if rows_[place][0] in seen:
+            continue
+        seen.add(rows_[place][0])
+        if (
+            i
+            and words[order[i - 1]][0][-1] not in ",.·;)—"
+            and not words[place][0].lstrip("(—")[0].isupper()
+        ):
+            wrong.append(place)
+    assert wrong == []
+
+
+# Every sentence that may be without a main verb, read one by one: a copula or a verb left out,
+# an answer or a greeting of a word or two, a dependent clause that stands alone.
+WITHOUT_A_MAIN_VERB = """
+1:16:1 1:21:4 1:21:19 1:23:2 6:46:1 6:62:1 12:13:13 13:9:5 13:18:10 15:4:7 15:25:1 16:9:1
+18:5:3 18:7:10 18:32:1 18:40:5 20:16:4 20:16:10 20:19:34 20:26:28 20:28:6 21:5:12 21:21:9
+"""
+
+
+def test_a_sentence_of_john_has_a_main_verb_where_the_text_has_one():
+    names, carried = {}, set()
+    for place, (sentence, _, _, role) in committed().items():
+        names.setdefault(sentence, ":".join(map(str, place)))
+        if role == "main":
+            carried.add(sentence)
+    without = {name for sentence, name in names.items() if sentence not in carried}
+    assert without - set(WITHOUT_A_MAIN_VERB.split()) == set()
+
+
+JOINING = {"καί", "ἀλλά", "δέ", "οὐδέ", "μηδέ"}
+
+
+def test_clauses_of_john_joined_by_a_conjunction_are_apart():
+    # ἴδε, ἰδού and a repeated imperative leave two verbs in one clause, with nothing between.
+    words, last, joined, wrong = gospel(), {}, set(), []
+    for place, (sentence, clause, _, role) in committed().items():
+        key = sentence, clause
+        if words[place][2] in JOINING:
+            joined.add(key)
+        if role in ("main", "verb"):
+            if key in last and key in joined:
+                wrong.append((last[key], place))
+            last[key] = place
+            joined.discard(key)
+    assert wrong == []
+
+
+def test_the_hand_written_sentences_are_text_of_john():
+    # A slip of the hand would otherwise be taken for a mistake of the extract.
+    words = gospel()
+    for name, sentence in SENTENCES.items():
+        chapter, *first = map(int, name.split(":"))
+        assert min(place for clause in sentence for place in places(clause[0])) == tuple(first)
+        for clause in sentence:
+            for place, text, mark in marked(clause):
+                assert words[chapter, *place][0] == text, (name, place)
+                code = words[chapter, *place][1]
+                assert finite(code) == (mark in tuple("*^~")), (name, place)
+                assert (re.match(r"V-2?[A-Z]{2}P", code) is not None) == (mark == "+")
+                assert (re.match(r"V-2?[A-Z]{2}N", code) is not None) == (mark == "=")
+
+
+@pytest.mark.parametrize("name", SENTENCES)
+def test_a_sentence_of_john_as_taken_apart_by_hand(name):
+    chapter = int(name.split(":")[0])
+    found = committed()
+    wanted = {(chapter, *place): cells for place, cells in rows(SENTENCES[name]).items()}
+    numbers = {found[place][0] for place in wanted}
+    assert len(numbers) == 1, "the sentence is split"
+    whole = {place: cells[1:] for place, cells in found.items() if cells[0] in numbers}
+    assert whole == wanted
