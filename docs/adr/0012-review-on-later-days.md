@@ -88,6 +88,7 @@ How a review asks about a chapter that is not the open one: by opening that chap
 
 - A mistake that was only a slip costs four reviews. There is no way to take an item out by hand.
 - An item that is known can enter again with its next mistake, from the start.
+- With a clock that was set ahead and then back, an item can become due before its gap has passed. At the last step it can then leave the record with one more right answer, without the three weeks. The page has no other clock to check against.
 - After a long break the oldest items come first, ten a day, and the others wait. The page says how many.
 - A correction of the data can move the place of a form or a sentence. Its item is then passed over, or points at another word.
 - Opening the page takes 1 to 4 ms longer on a laptop, by the size of the record (81 to 86 ms, medians of 30). The places of all words are listed by their dictionary form alone; whether an exercise asks a word is looked up only for those in the record. Without a record nothing is listed.

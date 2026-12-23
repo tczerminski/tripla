@@ -51,17 +51,17 @@ When to remind: at every opening of the page; in the bar, until a copy is made; 
 - The key is there also when there are no reviews. A file without it says nothing about them, and opening it leaves those here alone. That holds for the files of older pages.
 - The count of the day is left out: it belongs to a day and a browser, not to the work.
 - What is damaged in the record stays out, because a file with one wrong place is refused whole, and such a copy would be none. Items that this data does not know go in, if their id has the right form: another version may know them.
-- If the record cannot be read, the key is left out and "My work" says so. An empty one would delete the reviews wherever the file is opened.
+- If the record cannot be read, the key is left out, and "My work" and the end of a review say so. An empty one would delete the reviews wherever the file is opened.
 
 **There is work when there is a translation or at least one item.** A file may hold only reviews. One with neither is refused.
 
-**The rules of ADR 0007 hold for both together.** The reviews of a file are checked as strictly as its chapters. A file replaces only what the reader was asked about, so reviews that have changed since bring the question back, and reviews that cannot be read are not replaced. Where a file has no reviews, those here play no part in the question.
+**The rules of ADR 0007 hold for both together.** The reviews of a file are checked as strictly as its chapters. A file replaces only what the reader was asked about, so reviews that have changed since bring the question back. Reviews that cannot be read are not replaced: every answer would then fail, so the page says why at once and does not ask. Where a file has no reviews, those here play no part in the question.
 
 **The reviews are written last**, after all the chapters. If a chapter is refused, their record has not been touched. If they are refused themselves, it is as it was. So there is never an old record of reviews to put back, which a full storage could refuse. Answers that were waiting for the storage go with the reviews that the file replaces.
 
 **The day of the last copy** is kept under `tripla-saved`. Saving, sharing and opening a file count. A download counts too, although the page cannot see whether it was kept: otherwise the reminder would never end in a browser without the "Save as" window. If the day cannot be stored, the file is saved all the same.
 
-**The reminder stands only at the end of a review**, when there is work and no copy from the last 14 days. That is a pause, the work has just grown, and nobody is held up while reading. The button saves at once. A day that is still to come is from a clock that was wrong, and does not silence the reminder.
+**The reminder stands only at the end of a review**, when there is work and no copy from the last 14 days. That is a pause, the work has just grown, and nobody is held up while reading. The button saves at once, and then says what could not be read and is not in the file: a copy with a hole must not pass for a whole one. A day that is still to come is from a clock that was wrong, and does not silence the reminder.
 
 ## Consequences
 

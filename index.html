@@ -210,6 +210,8 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .group .two b{font-size:25px}
 #ex .group .two i{margin-top:auto;padding-top:12px}
 #ex .group .left{text-align:start}
+/* No gap before the full stop. */
+#ex .group .left .l{padding:0}
 #ex .one button{border-color:var(--red)}
 /* A sentence to take apart. Its words are buttons, and even ὁ has to be wide enough for a finger. */
 #ex .g{font:400 clamp(24px,2.6vw,33px)/1.75 Cardo,serif;max-width:30em;text-wrap:pretty}
@@ -1398,7 +1400,7 @@ function place(){
   if(T[v-1])P.querySelectorAll('.k.gr:not(.h)')[v-1].scrollIntoView();else scrollTo(0,0);
 }
 const go=c=>{location.hash=c+1};
-addEventListener('hashchange',()=>{opened=null;place();keepPlace()});
+addEventListener('hashchange',()=>{moved();place();keepPlace()});
 // The verse at the top of the text: the last one that begins above the line where an address puts a verse, or just at it.
 function atTop(){
   const line=parseFloat(getComputedStyle(P.querySelector('.k.gr:not(.h)')).scrollMarginTop)+1;
@@ -1406,18 +1408,20 @@ function atTop(){
   return`${C+1}:${above||1}`;
 }
 const keepPlace=()=>{try{localStorage.setItem(PLACE,atTop())}catch(e){}};
-// opened: nothing while the page is opening, then where it is scrolled to, and null once the reader has done something. Opening alone
-// keeps no place: its own scroll is reported too, and when the fonts arrive the text moves under the window, by a verse at times.
+// opened: where the page is scrolled to by its opening, and null once the reader has scrolled or gone to a place. Opening alone keeps
+// no place: its own scroll is reported too, and when the fonts arrive the text moves under the window, by a verse at times. Until then the
+// browser must not scroll along with the text (overflow-anchor): that would look like the reader's scroll, which often comes with no
+// key or wheel, as from find in page. Once the reader has moved, it may: then it is what keeps their verse in place.
 let opened,stopped;
-['wheel','touchstart','pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{if(opened===undefined)opened=null},{passive:true}));
+const along=on=>{document.documentElement.style.overflowAnchor=on?'':'none'},moved=()=>{opened=null;along(true)};
 addEventListener('scroll',()=>{
-  if(opened===undefined||scrollY===opened)return;
-  opened=null;clearTimeout(stopped);stopped=setTimeout(keepPlace,200);
+  if(scrollY===opened)return;
+  moved();clearTimeout(stopped);stopped=setTimeout(keepPlace,200);
 });
 // Another tab has saved the open chapter.
 addEventListener('storage',e=>{if(e.key===key(C))sync(C)});
 $('ch').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(C-1);$('next').onclick=()=>go(C+1);
-place();
+along(false);place();opened=scrollY;
 // The whole work in a file (ADR 0007, ADR 0013), the translation and the reviews: saved, shared, and opened in place of what is here.
 const D=$('dlg'),CANCEL='<button class="off" data-b="x">Cancel</button>';
 // Reading a file, sharing and saving take time. turn grows with every step and every chosen file, so what ends late can tell that
@@ -1491,14 +1495,18 @@ async function keep(work){
 const told=kept=>kept.sure?`Saved: ${esc(kept.name)}.`:`Saving ${kept.name}. Look for it in your downloads.`;
 // Emptied first: a browser says nothing when the same file is chosen again.
 const choose=()=>{$('file').value='';$('file').click()};
+// What a file made of this work does not hold, though it may have been here, in sentences.
+function lacks({missing,items}){
+  // With no storage at all, a list of every chapter would name those written here too, which are in the file.
+  if(missing.length===J.length)return['Nothing that this browser may have kept earlier could be read. The file holds only the translation written since this page was opened, and no reviews.'];
+  return[...(missing.length?[`John ${missing.join(', ')} could not be read and ${missing.length===1?'is':'are'} not in the file.`]:[]),
+    ...(items?[]:['Your reviews could not be read and are not in the file.'])];
+}
 function menu(note){
-  const here=work(),{chapters,missing,items}=here,any=isWork(here);
+  const here=work(),{chapters,items}=here,any=isWork(here);
   step('My work',`<p><span>Your translation: ${amount(chapters)}.</span>${items?`<br><span>Your reviews: ${reviews(items)}.</span>`:''}${any?`<br><span>${lastSaved(lastCopy())}</span>`:''}</p>`
     +'<p class="s">Your work is kept only in this browser. A file is your copy: keep it, move it to another device, or send it to your teacher.</p>'
-    // With no storage at all, a list of every chapter would name those written here too, which are in the file.
-    +(missing.length===J.length?'<p>Nothing that this browser may have kept earlier could be read. The file holds only what was written since this page was opened.</p>'
-      :(missing.length?`<p>John ${missing.join(', ')} could not be read and ${missing.length===1?'is':'are'} not in the file.</p>`:'')
-        +(items?'':'<p>Your reviews could not be read and are not in the file.</p>'))
+    +lacks(here).map(x=>`<p>${x}</p>`).join('')
     +(note?`<p role="status"><b>${note}</b></p>`:''),
     (any?`<button class="main" data-b="save">Save to file</button>${navigator.canShare?.({files:[file(here)]})?'<button data-b="share">Share</button>':''}`:'')
     +`<button data-b="open"${any?'':' class="main"'}>Open from file</button><button class="off" data-b="x">Close</button>`,{
@@ -1562,18 +1570,22 @@ function replace(chapters,items){
 // here: the work when the reader answered. If a chapter of it could not be read, or the reviews that the file replaces, nothing is opened. Another tab may have saved something there that nobody was asked about,
 // so nothing is replaced, even if an older text of it is held here and it can be read a moment later.
 function finish({chapters,items},here){
-  if(!here.stale&&(!items||here.items)&&replace(chapters,items)){
+  const failed=why=>step('The file could not be opened',`<p>${why} Nothing was changed.</p>`,'<button class="main" data-b="x">Close</button>');
+  if(items&&!here.items)failed('Your reviews in this browser could not be read, so a file cannot replace them.');
+  else if(!here.stale&&replace(chapters,items)){
     // The file is a copy of what is here now.
     copied();
     step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>${items?`<p>So are your reviews: ${reviews(items)}.</p>`:''}`,'<button class="main" data-b="x">Done</button>');
   }
-  else step('The file could not be opened','<p>This browser cannot store it. Nothing was changed.</p>','<button class="main" data-b="x">Close</button>');
+  else failed('This browser cannot store it.');
 }
 // Asks before work is replaced. Nothing is merged: the saved file is the way back.
 function offer(f){
   const here=work();
+  // Every answer would fail, so there is no question.
+  const unread=here=>f.items&&!here.items;
   // Without reviews of its own the file does not replace those here, so nobody is asked about them.
-  if(!isWork({...here,items:f.items&&here.items})){finish(f,here);return}
+  if(unread(here)||!isWork({...here,items:f.items&&here.items})){finish(f,here);return}
   // A file replaces only the work that the reader was asked about, or has a copy of. That work is kept as text, because the lists change
   // in place. If it is another by now, from another tab or a storage that can be read again, the question comes back.
   const seen=({items,...rest})=>JSON.stringify([rest,f.items&&items]);
@@ -1583,7 +1595,9 @@ function offer(f){
     `<button class="main" data-b="save">Save and open</button><button data-b="skip">Open without saving</button>${CANCEL}`,{
     skip:()=>open(asked),
     save:async()=>{
-      const t=turn,now=work(),copy=seen(now),kept=await keep(now);
+      const t=turn,now=work(),copy=seen(now);
+      if(unread(now)){finish(f,now);return}
+      const kept=await keep(now);
       if(!kept||!live(t))return;
       if(kept.sure){open(copy);return}
       step('Is the file saved?',`<p>Check that <b>${kept.name}</b> is in your downloads. The page cannot see that for you.</p>`,
@@ -2176,7 +2190,8 @@ function review(){
       at:back?'again':`${queue.slice(0,i).filter(q=>!q.back).length} of ${ids.length}`,
       // Only the first asking counts; a wrong item is asked once more, after two others.
       wrong(){if(clean){clean=false;missed.push(id);queue.splice(i+2,0,{id,back:true});mark(id,false,true)}},
-      right(){if(clean){mark(id,true,true);if(!record().items[id])known.push(id)}}});
+      // Known only if this answer took it out of the record: another tab, or a file opened there, may have done so before.
+      right(){if(clean){look();const had=record().items[id];mark(id,true,true);if(had&&!record().items[id])known.push(id)}}});
   }
   function end(){
     const row=id=>{
@@ -2184,13 +2199,15 @@ function review(){
       if(id[0]==='w')return`<li>${greek(x.l)}<span>${esc(x.m)}</span></li>`;
       return id[0]==='f'?`<li>${greek(x.t)}<span>${esc(x.f)}</span>${refs([x.v])}</li>`:`<li class="wide"><span lang="grc">${line(x.words)}</span>${refs([x.v-1])}</li>`;
     };
-    const right=ids.length-missed.length,more=agenda().portion.length;
+    const right=ids.length-missed.length,more=agenda().portion.length,{items}=record();
+    // Those right here and still in the record: another tab may have taken some out.
+    const later=ids.filter(id=>!missed.includes(id)&&items[id]).length,one=later===1;
     // Without a copy for two weeks the work is at risk, and this is the moment when it has grown. A day still to come is from a clock
     // that was wrong.
     const day=lastCopy(),remind=isWork(work())&&!(day<=now()&&plus(day,14)>now());let busy=false;
     view(REVIEW,'Finished',`<h3>${right} of ${ids.length} right the first time</h3>`
       +(missed.length?`<p class="s">These come back tomorrow:</p><ul>${missed.map(row).join('')}</ul>`:'')
-      +(right>known.length?'<p class="s">The others come back later: each time after a longer break.</p>':'')
+      +(later?`<p class="s">${missed.length?one?'The other one':'The others':one?'It':'They'} ${one?'comes back later, after a longer break':'come back later: each time after a longer break'}.</p>`:'')
       +(known.length?`<p class="s">${tally(known)} right four times in a row, the last time after three weeks. You know ${known.length===1?'it':'them'}: no more reviews.</p>`:'')
       +`<div class="b"><button class="main" data-b="home">Done for today</button>${more?`<button data-b="review">Go on with ${more} more</button>`:''}</div>`
       +(remind?`<div class="remind"><p class="s">Your work is kept only in this browser. ${lastSaved(day)}</p><div class="b"><button data-b="save">Save to file</button></div></div><p role="status"></p>`:''),
@@ -2198,11 +2215,11 @@ function review(){
         // A second click must not open a second window.
         if(busy)return;
         busy=true;
-        const kept=await keep(work());
+        const made=work(),kept=await keep(made);
         busy=false;
         // The reader may have closed the window without saving, or left this screen.
         if(!kept||!b.isConnected)return;
-        X.querySelector('.remind').remove();tell(told(kept));X.querySelector('.main').focus();
+        X.querySelector('.remind').remove();tell([told(kept),...lacks(made)].join(' '));X.querySelector('.main').focus();
       }},'.main');
   }
   next();
@@ -2227,10 +2244,10 @@ $('check').onclick=()=>{$('check').focus();home()};
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;document.querySelectorAll('textarea').forEach(grow);net()}});
 Promise.resolve(document.fonts?.ready).then(()=>{
   document.querySelectorAll('textarea').forEach(grow);net();
-  if(opened!==undefined)return;
+  if(opened===null)return;
   // Back to the verse, which the fonts have moved. A page loaded again is left where the browser puts it.
   if(performance.getEntriesByType('navigation')[0]?.type==='navigate')place();
-  opened=scrollY;
+  opened=scrollY;along(true);
 });
 }
 </script>

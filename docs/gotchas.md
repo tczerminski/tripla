@@ -42,11 +42,12 @@ Behaviour that is correct but surprising.
 - **A record deleted while the page is open comes back** with the next change in that chapter, because the page takes a missing record for a loss and not for an empty chapter.
 - **Opening a file covers every verse again**, and chapters that are not in the file become empty. They get an empty record, because a missing one would come back (ADR 0007).
 - **A file with one wrong place is refused whole**, while a damaged record in the storage is used as far as it is sound. The record is the only copy; the file is not.
-- **"John 6 could not be read and is not in the file" is shown even if John 6 has new text**, and that text is in the file. The rest of the chapter is not. If no chapter could be read, another sentence says that the file holds only what was written since the page was opened.
+- **"John 6 could not be read and is not in the file" is shown even if John 6 has new text**, and that text is in the file. The rest of the chapter is not. If no chapter could be read, another sentence says that the file holds only the translation written since the page was opened, and no reviews.
 - **The notice about unsaved work stays after "Save to file"**, because the browser still does not store the work.
 - **"Is the file saved?" is asked only after a download.** After the "Save as" window the page knows, and opens the other file at once.
 - **The question "Save your current work first?" can come back** after an answer. The work here is then no longer what the question showed.
 - **A file without `review` is not a file with no reviews.** The first leaves the reviews here alone, the second replaces them with none.
+- **A file with reviews is refused while the reviews here cannot be read**, without the question about saving. A file without them opens.
 - **"My work" can say "nothing yet" and still offer to save**, when all the reviews are of words or places that this data does not have. They are in the file.
 - **Damaged items of the record are not in the file**, and nothing says so: the file would be refused with them.
 - **"Last saved to a file" counts a download that was never kept**, and the opening of a file. The page cannot follow a download.
@@ -61,7 +62,8 @@ Behaviour that is correct but surprising.
 - **Back to an address without a place leads to where the page was opened**, not to the place kept last.
 - **Opening a page keeps no place**, also with a verse in the address. The place is kept once the reader scrolls or changes the chapter.
 - **The word lit at the start of John 1 is not seen again** once a place is kept, also when it is 1:1.
-- **Until the fonts have arrived, a scroll without a key, wheel or touch is taken for the page's own**, and the page then goes back to its verse.
+- **Until the fonts have arrived, the browser does not keep the text in place** (`overflow-anchor: none` on the root), unless the reader has scrolled. Its own correction would look like the reader's scroll (ADR 0014).
+- **With late fonts the kept place can move by a verse or two** when the page is loaded again, or when an address is followed before they are there.
 
 - **"Take a word apart" accepts answers that are wrong in the verse**, if the form allows them: ἁμαρτίας as an accusative plural where it is a genitive singular. The next questions then follow that answer, and the end shows the parsing in the verse (ADR 0009).
 - **A right answer there can count as wrong**, if neither John nor the rules have that parsing of the form.
@@ -82,7 +84,7 @@ Behaviour that is correct but surprising.
 - **Three other sentences can be due and not come up in a review that has room.** A portion never holds more than three, and only words and forms fill it up.
 - **An item can be due before the day in its record.** A day further ahead than the gap of its step comes from a clock that was wrong.
 - **A form that went wrong in one chapter can come up in the review from another**, because forms with the same letters are one item, under the place where it was entered first.
-- **A right answer in a review may change nothing**, neither the item nor the count of the day: another tab has answered it already. The end of the review still counts it as right.
+- **A right answer in a review may change nothing**, neither the item nor the count of the day: another tab has answered it already. The end of the review still counts it as right, but does not call it known.
 - **"These come back tomorrow" is true even after a right repeat.** The repeat in the same review is only practice.
 - **A review that ends after midnight still says "These come back tomorrow"**, though what went wrong before midnight is due already. The choices and the header count by the new day.
 - **The record of the reviews can hold ids that are never shown**, of a word or place that this version of the data does not have. They are kept on purpose.
