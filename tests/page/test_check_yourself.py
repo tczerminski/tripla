@@ -10,6 +10,7 @@ from exercises import APART, ENTRY, PAIRS, SEE, Check, seeded
 from grammar import forms_to_ask, letters, next_round, words_to_match
 from pages import build_page
 from test_layout import copy_of_the_page
+from test_saved import expect_notice, faulty, set_fault
 
 EXERCISES = [None, PAIRS, APART]
 
@@ -46,6 +47,12 @@ def test_the_dialog_fills_the_window_and_nothing_leaves_it(reader, john, width):
     assert pairs["faults"] == []
     [apart] = check.take_apart(1, layout=True)
     assert apart["faults"] == [fault for w in apart["words"] for fault in w["faults"]] == []
+
+
+@pytest.mark.parametrize("exercise", EXERCISES)
+def test_the_dialog_has_the_name_of_its_heading(reader, exercise):
+    check = check_at(reader).open(exercise)
+    expect(check.dialog).to_have_accessible_name(exercise or ENTRY)
 
 
 @pytest.mark.parametrize("exercise", EXERCISES)
@@ -141,6 +148,13 @@ def test_a_link_leads_to_its_verse_also_twice(reader, john, exercise, there):
     assert check.page.evaluate("location.hash") == f"#6:{verse}"
     top = check.r.box(check.r.cell("gr", verse))["y"]
     assert 0 <= top <= 100
+    # Whoever goes on by keyboard goes on from there, and only a choice lights a word.
+    expect(check.r.greek(verse, 1)).to_be_focused()
+    assert check.r.lit() == []
+    before = check.r.scrolled()
+    check.page.keyboard.press("Tab")
+    expect(check.r.greek(verse, 2)).to_be_focused()
+    assert check.r.scrolled() == before
 
 
 @pytest.mark.parametrize("exercise", [PAIRS, APART])
@@ -189,12 +203,49 @@ def test_the_exercises_store_nothing_and_change_nothing(reader, john):
     r.my_work().expect_dialog("My work", "2 chapters, 2 verses")
 
 
+@pytest.mark.parametrize("exercise", EXERCISES)
+def test_what_another_tab_saves_meanwhile_is_there_afterwards(reader, exercise):
+    check = check_at(reader)
+    other = check.r.tab().open("#6")
+    check.open(exercise)
+    before = check.dialog.inner_html()
+    other.field(2).fill("z drugiej karty")
+    # The page behind takes it over at once, and the exercise goes on.
+    expect(check.r.field(2)).to_have_value("z drugiej karty")
+    assert check.dialog.inner_html() == before
+    assert check.r.in_focus()
+    check.page.keyboard.press("Escape")
+    check.expect_closed()
+    check.r.field(3).fill("z pierwszej")
+    assert check.r.tab().open("#6").fields()[1:3] == ["z drugiej karty", "z pierwszej"]
+
+
+def test_the_exercises_work_while_the_storage_fails_and_lose_nothing(reader, john):
+    check = check_at(reader, script=faulty() + seeded(1))
+    r = check.r
+    set_fault(r, "both")
+    r.field(2).fill("jeszcze nie zapisany")
+    expect_notice(r, 6)
+    [pairs] = check.match(words_to_match(john[6]), 1)
+    [apart] = check.take_apart(1)
+    assert pairs["faults"] == apart["faults"] == []
+    check.button("Back to the text").click()
+    check.expect_closed()
+    expect_notice(r, 6)
+    assert r.fields()[1] == "jeszcze nie zapisany"
+    set_fault(r, None)
+    r.field(3).fill("znów działa")
+    expect_notice(r)
+    assert r.tab().open("#6").fields()[1:3] == ["jeszcze nie zapisany", "znów działa"]
+
+
 def test_markup_in_the_data_is_shown_and_not_obeyed(reader, tmp_path):
     path = copy_of_the_page(tmp_path)
     data = json.loads(path.read_text(encoding="utf-8"))
     for w in (w for verse in data["verses"] for w in verse["greek"]):
         if w["lemma"] == "εἰμί":
             w.update(text=w["text"].strip(",.") + "<i>", lemma="εἰμί<i>", meaning="to be <i>&lt;")
+            w["form"] += " <i>&lt;"
     path.write_text(json.dumps(data), encoding="utf-8")
     build_page(tmp_path)
     r = reader(script=seeded(1)).open("#2", page=tmp_path / "index.html")
@@ -206,9 +257,13 @@ def test_markup_in_the_data_is_shown_and_not_obeyed(reader, tmp_path):
     rounds = check.take_apart(-(-len(forms_to_ask(data["verses"])) // 5))
     ends = [w for r in rounds for w in r["words"] if "<i>" in w["marked"][0]]
     assert ends
+    rows = [row["text"] for r in rounds for row in r["rows"] if "<i>" in row["text"]]
+    assert rows
+    assert all(re.search(r"(singular|plural|present) <i>&lt;", row) for row in rows)
     for w in ends:
         assert "<i>" in w["large"][0]
         assert "εἰμί<i>" in w["end"] and "to be <i>&lt;" in w["end"]
+        assert re.search("(singular|plural|infinitive, present) <i>&lt;", w["end"])
 
 
 def test_no_name_is_ever_asked(john):

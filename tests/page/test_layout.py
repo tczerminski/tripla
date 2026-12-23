@@ -48,9 +48,10 @@ def test_a_verse_is_in_three_columns_or_on_a_phone_in_three_rows(reader, width):
 
 
 # The header: the title between its arrows, and four buttons. Up to 1040 px it has two rows and
-# from 1440 px one; between them the buttons may stand on either side of that limit.
+# from 1440 px one; between them the buttons may stand on either side of that limit, but never
+# in two rows beside the title. The fonts here are the wider ones that the page falls back to.
 
-HEADER = [375, 768, 800, 1040, 1121, 1280, 1440, 1920, 2560]
+HEADER = [375, 768, 800, 1040, 1121, 1280, 1341, 1366, 1400, 1439, 1440, 1920, 2560]
 BUTTONS = ("Show translation", "Check yourself", "My work", "Copy my translation")
 ARROWS = {1: ["Next chapter"], 6: ["Previous chapter", "Next chapter"], 21: ["Previous chapter"]}
 
@@ -119,6 +120,16 @@ def test_the_buttons_are_at_the_right_or_in_a_row_under_the_title(reader, width,
             assert arrow["x"] + arrow["width"] <= show["x"]
     assert r.page.evaluate(OUTSIDE) == []
     assert r.page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+def test_on_a_small_laptop_the_header_is_one_row_with_narrower_letters(reader):
+    """The page's own fonts, which the tests do not load, are narrower than those here."""
+    r = reader(width=1366, height=800).open("#6")
+    r.page.add_style_tag(content="header button { letter-spacing: -.06em; }")
+    r.frames()
+    title = r.box(r.page.get_by_role("heading", level=1))
+    for name in BUTTONS:
+        assert abs(middle(r.box(r.button(name)))[1] - middle(title)[1]) < 1
 
 
 @pytest.mark.parametrize("width", [375, 800, 1440, 1920])

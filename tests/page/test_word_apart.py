@@ -1,12 +1,13 @@
 """The exercise "Take a word apart": every form of the Gospel, and all that each of them can be."""
 
 import re
+import unicodedata
 
 import pytest
 from playwright.sync_api import expect
 
 from exercises import APART, Check, once_per_chapter, seeded
-from grammar import QUESTIONS, Gospel, forms_to_ask, letters, parsing
+from grammar import QUESTIONS, Gospel, bare, forms_to_ask, letters, parsing, words_to_match
 
 CHAPTERS = range(1, 22)
 CASE = "Which case?"
@@ -66,7 +67,7 @@ Participles in -τα, τίνα and τινα
   ἔχοντα 11: verb; participle; present; active; accusative + nominative; singular, masculine + plural, neuter
   περισσεύσαντα 6: verb; participle; aorist; active; accusative + nominative; plural, neuter + singular, masculine
   τίνα 6: pronoun; accusative + nominative; singular, masculine + singular, feminine + plural, neuter
-  τινα 13: pronoun; accusative + nominative; singular, masculine + plural, neuter
+  τινα 13: pronoun; accusative + nominative; singular, masculine + singular, feminine + plural, neuter
   ἱμάντα 1: noun; accusative; singular, masculine
 Nouns in -εις: nominative = accusative
   ἱερεῖς 1: noun; accusative + nominative; plural, masculine
@@ -77,7 +78,6 @@ Feminine in -ας: genitive singular = accusative plural
   ἀληθείας 1: noun; genitive + accusative; singular, feminine
   ὑδρίας 2: noun; accusative + genitive; plural, feminine
   θύρας 10: noun; genitive + accusative; singular, feminine
-  ὀψίας 20: adjective; genitive + accusative; singular, feminine
   περιστερὰς 2: noun; accusative; plural, feminine
   τραπέζας 2: noun; accusative; plural, feminine
 A vocative equal to the dictionary form can be nominative, and not the other way round
@@ -96,6 +96,9 @@ Present, 1st person singular in -ω: indicative = subjunctive
   ποιῶ 4: verb; subjunctive + indicative; present; active; 1st person singular
   ὦ 9: verb; subjunctive; present; 1st person singular
   δίδωμι 10: verb; indicative; present; active; 1st person singular
+Present, 2nd person singular in -ῃ, not active: indicative = subjunctive
+  ἐργάζῃ 6: verb; indicative + subjunctive; present; 2nd person singular
+  ἀποκρίνῃ 18: verb; indicative + subjunctive; present; 2nd person singular
 Present of verbs in -άω: indicative = subjunctive
   ἀγαπᾷ 3: verb; indicative + subjunctive; present; active; 3rd person singular
   ἐρωτᾷς 18: verb; indicative + subjunctive; present; active; 2nd person singular
@@ -108,8 +111,8 @@ In -σω: aorist subjunctive = future indicative
   ἀφήσω 14: verb; indicative; future; active; 1st person singular
   δώσω 4: verb; indicative; future; active; 1st person singular
   ἀπολέσω 6: verb; subjunctive + indicative; aorist; active; 1st person singular
-  κατηγορήσω 5: verb; indicative; future; active; 1st person singular
-  ἐμφανίσω 14: verb; indicative; future; active; 1st person singular
+  κατηγορήσω 5: verb; indicative + subjunctive; future; active; 1st person singular
+  ἐμφανίσω 14: verb; indicative + subjunctive; future; active; 1st person singular
 Imperfect in -ον, -ουν, -ων, second aorist in -ον: 1st person singular = 3rd person plural
   ἔλεγον 4: verb; indicative; imperfect; active; 3rd person plural + 1st person singular
   ἐτήρουν 17: verb; indicative; imperfect; active; 1st person singular + 3rd person plural
@@ -348,6 +351,34 @@ def test_the_answer_of_this_verse_is_told_without_another(reader):
     expect(check.dialog).not_to_contain_text("fits the form too")
 
 
+@pytest.mark.parametrize(
+    ("form", "ways", "note"),
+    [
+        ("ἁμαρτίας", ["noun", "accusative"], "genitive"),
+        ("τούτου", ["pronoun", "genitive", "singular, masculine"], "singular, neuter"),
+    ],
+    ids=["with the next question", "with the end of the word"],
+)
+def test_what_else_the_form_can_be_is_read_out(reader, form, ways, note):
+    check = at(reader, 8, form)
+    for answer in ways:
+        assert "This form can also be" not in check.read_out()
+        # Several options may be right, but only four are offered.
+        check.option(answer).click()
+    assert f"Right. This form can also be {note}." in check.read_out()
+    assert check.r.in_focus()
+
+
+def test_a_double_click_answers_one_question(reader):
+    check = at(reader, 8, "ἁμαρτίας")
+    # The next question has its answers in the same places.
+    check.option("noun").dblclick()
+    check.question(CASE)
+    expect(check.status).to_have_text("")
+    for answer in ("nominative", "genitive", "dative", "accusative"):
+        expect(check.option(answer)).to_be_enabled()
+
+
 @pytest.mark.parametrize("width", [375, 1440])
 def test_the_word_stands_out_in_the_verse_and_above_the_question(reader, john, width):
     check = at(reader, 8, "ἁμαρτίας", width=width, height=800)
@@ -363,6 +394,49 @@ def test_the_word_stands_out_in_the_verse_and_above_the_question(reader, john, w
     assert size >= 1.4 * float(style(verse, "fontSize")[:-2])
     assert check.r.box(verse)["y"] < check.r.box(alone)["y"]
     assert check.r.box(alone)["y"] < check.r.box(check.heading("What is it?"))["y"]
+
+
+@pytest.mark.parametrize(
+    ("chapter", "one", "two"),
+    [
+        (4, ["ἐστιν", "ἐστὶν", "ἔστιν"], []),
+        (6, ["οὗτος", "οὗτός"], []),
+        (8, ["μου", "μού"], []),
+        (7, ["τινες", "τινὲς"], ["τίς"]),
+        (12, ["τις"], ["τίς"]),
+        (6, ["τις"], ["τίνες"]),
+    ],
+)
+def test_an_accent_makes_another_word_only_where_it_tells_words_apart(
+    john, played, chapter, one, two
+):
+    """The accent that an enclitic loses, keeps or gives to the word before it does not."""
+    texts = {bare(w["text"]).lower() for v in john[chapter] for w in v["greek"]}
+    assert {*one, *two} <= {unicodedata.normalize("NFC", text) for text in texts}
+    came = [
+        unicodedata.normalize("NFC", w["marked"][0].lower()).replace("ὶ", "ί").replace("ὲ", "έ")
+        for r in played(chapter)[:-1]
+        for w in r["words"]
+    ]
+    for forms in (one, *([form] for form in two)):
+        forms = [form.replace("ὶ", "ί").replace("ὲ", "έ") for form in forms]
+        assert sum(came.count(form) for form in forms) == 1
+
+
+ALSO_NOUNS = ["φίλος", "ἀνθρωποκτόνος", "διάβολος", "ἁμαρτωλός", "ἔρημος", "ὄψιος", "πρεσβύτερος"]
+
+
+@pytest.mark.parametrize("lemma", ALSO_NOUNS)
+def test_a_word_that_can_be_called_a_noun_is_matched_but_not_taken_apart(john, played, lemma):
+    met = 0
+    for chapter, verses in john.items():
+        forms = {letters(w["text"]) for v in verses for w in v["greek"] if w["lemma"] == lemma}
+        if forms:
+            met += 1
+            assert lemma in {w.lemma for w in words_to_match(verses)}
+            came = {letters(w["marked"][0]) for r in played(chapter) for w in r["words"]}
+            assert not came & forms
+    assert met
 
 
 def test_entering_from_the_choices_starts_anew(reader, john):

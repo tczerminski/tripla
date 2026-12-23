@@ -10,7 +10,8 @@ What the players rely on, besides the texts of the prototype:
   matched one, and a thread is a path in an svg;
 - a Greek text has lang="grc"; in the verse only the marked word is an element of its own;
 - a word that went wrong is a list item with its verses as buttons or links;
-- a question is a heading, and its answers are buttons.
+- a question is a heading, and its answers are buttons;
+- one element at most has role="status".
 """
 
 import re
@@ -18,7 +19,7 @@ import re
 import pytest
 from playwright.sync_api import Error, expect
 
-from grammar import QUESTIONS
+from grammar import ENCLITIC, QUESTIONS
 from reader import Reader
 
 ENTRY = "Check yourself"
@@ -122,13 +123,17 @@ MATCH = (
 # an answer of prefer[letters of the form], if there is one, and else by chance. With stop, the
 # player leaves the exercise at the first question about the form with these letters.
 TAKE_APART = (
-    "async ({questions, rounds, prefer = {}, layout = false, seed = 1, stop}) => {"
+    "async ({questions, enclitics, rounds, prefer = {}, layout = false, seed = 1, stop}) => {"
     + SEE
     + r"""
   const log = [], answers = new Set(Object.values(questions).flat());
   const chance = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
-  const letters = t => t.toLowerCase().normalize('NFD').replace(/\u0300/g, '\u0301')
-    .replace(/[^\p{L}\p{M}]/gu, '');
+  const letters = t => {
+    t = t.toLowerCase().normalize('NFD').replace(/\u0300/g, '\u0301')
+      .replace(/[^\p{L}\p{M}]/gu, '').replace(/([\u0301\u0342].*)\u0301/, '$1');
+    const plain = t.replace(/[\u0301\u0342]/g, '');
+    return enclitics.includes(plain) && !/^τι\u0301/.test(t) ? plain : t;
+  };
   const value = b => text(b)[0].toLowerCase() + text(b).slice(1);
   const options = () => all('button').filter(b => answers.has(value(b)));
   const question = () => all('h1, h2, h3, h4, [role=heading]').map(text).find(t => questions[t]);
@@ -238,6 +243,17 @@ class Check:
     def status(self):
         return self.dialog.get_by_role("status")
 
+    def read_out(self):
+        """What a screen reader adds to the name of the focused element: its description, and
+        the status."""
+        return self.dialog.evaluate("""d => {
+          const e = document.activeElement;
+          const ids = (e.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean);
+          const status = [...d.querySelectorAll('[role=status]')];
+          return [...ids.map(id => document.getElementById(id)).filter(Boolean), ...status]
+            .map(e => e.textContent).concat(e.ariaDescription || '').join(' ');
+        }""")
+
     def card(self, text):
         """A Greek word or a meaning in "Match the pairs"."""
         return self.dialog.locator("button[aria-pressed]").filter(
@@ -275,7 +291,8 @@ class Check:
     def take_apart(self, rounds, **options):
         """Plays rounds of "Take a word apart" from the start."""
         assert self.entry.count() == 1, f'the header has no button "{ENTRY}"'
-        return self.page.evaluate(TAKE_APART, {"questions": QUESTIONS, "rounds": rounds, **options})
+        fixed = {"questions": QUESTIONS, "enclitics": list(ENCLITIC), "rounds": rounds}
+        return self.page.evaluate(TAKE_APART, {**fixed, **options})
 
 
 def once_per_chapter(browser, play):

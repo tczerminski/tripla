@@ -16,11 +16,25 @@ def bare(text):
     return text.strip("().,·;—")
 
 
+# Words that lean on the word before them and lose their accent to it, or keep one: μου and μού.
+ENCLITICS = "ἐστιν εἰμι εἰσιν ἐστε ἐσμεν με μου μοι σε σου σοι τινα τινες τινων".split()
+
+
 def letters(text):
     """What makes two words the same form: not the case of letters, grave or acute, punctuation
-    or the mark of elision."""
+    or the mark of elision, nor an accent that comes or goes with an enclitic. Τίς and τις stay
+    two words, and so do τίνες and τινές."""
     text = unicodedata.normalize("NFD", bare(text).lower())
-    return text.replace("\u0300", "\u0301").replace("’", "").replace("'", "")
+    text = text.replace("\u0300", "\u0301").replace("’", "").replace("'", "")
+    # The second accent of οὗτός comes from the enclitic after it.
+    text = re.sub("([\u0301\u0342].*)\u0301", r"\1", text)
+    unaccented = re.sub("[\u0301\u0342]", "", text)
+    if unaccented in ENCLITIC and not re.match("τι\u0301", text):
+        return unaccented
+    return text
+
+
+ENCLITIC = {unicodedata.normalize("NFD", word) for word in ENCLITICS}
 
 
 def without_accents(text):
@@ -56,8 +70,36 @@ def telling(meaning):
     return set(re.findall("[a-z’]+", shown_meaning(meaning).lower())) - SMALL
 
 
+# Words whose meanings share no word, and still the meaning of one fits the other as well.
+SYNONYMS = [
+    set(group.split())
+    for group in """
+    κόλπος στῆθος
+    λυπέω θρηνέω κλαίω
+    ἱμάτιον ἱματισμός
+    νόσημα ἀσθένεια
+    ὄχλος πλῆθος
+    ζητέω ἐραυνάω
+    κράζω κραυγάζω βοάω φωνέω
+    κλέπτης λῃστής
+    λύπη θλῖψις
+    λόγος ῥῆμα λαλιά
+    ἔργον κόπος
+    πᾶς ἅπας ὅλος
+    μένω ἐπιμένω
+    ἀπέρχομαι ἀναχωρέω
+    φαίνω φωτίζω
+    δοκέω λογίζομαι
+    ἐγείρω ἐξυπνίζω
+    ἀφίημι ἀπολύω
+    """.strip().splitlines()
+]
+
+
 def clash(a, b):
-    return bool(telling(a.meaning) & telling(b.meaning))
+    """Whether two words may not meet in a round, because a right answer could count as wrong."""
+    synonyms = any({a.lemma, b.lemma} <= group for group in SYNONYMS)
+    return synonyms or bool(telling(a.meaning) & telling(b.meaning))
 
 
 def words_to_match(verses):
@@ -149,15 +191,29 @@ def parsing(form):
     return Parsing(kind, **found)
 
 
-FIRST, THIRD = "1st person singular", "3rd person plural"
+FIRST, SECOND, THIRD = "1st person singular", "2nd person singular", "3rd person plural"
 STRAIGHT = ("nominative", "accusative")  # the two cases that a neuter does not tell apart
+# Adjectives in -ος with one form for masculine and feminine, most of them compounds.
+TWO_ENDINGS = set(
+    """αἰώνιος πολύτιμος ἀποσυνάγωγος ἀναμάρτητος ἄπιστος ἄραφος ἐπάρατος ἐπίγειος ἐπουράνιος
+    λιθόστρωτος τετράμηνος""".split()
+)
+# Adjectives that dictionaries list as nouns too, so that "What is it?" has no one answer.
+ALSO_NOUNS = set("φίλος ἀνθρωποκτόνος διάβολος ἁμαρτωλός ἔρημος ὄψιος πρεσβύτερος".split())
 
 
-def by_rules(form, lemma, p, stems):
-    """The parsings that one step of the rules gives to a form that has this one. stems: the
-    verbs with a first aorist active somewhere in John."""
+def by_rules(form, lemma, p):
+    """The parsings that one step of the rules gives to a form that has this one."""
     end, head = without_accents(letters(form)), without_accents(lemma)
     case, number, gender = p.case, p.number, p.gender
+    adjective, pronoun, participle = (
+        p.kind == "adjective",
+        p.kind == "pronoun",
+        p.mood == "participle",
+    )
+    # The comparatives in John: μείζων, πλείων, ἐλάσσων, χείρων. Two of them are listed under
+    # the plain adjective.
+    comparative = adjective and re.match("μειζ|πλει|ελασσ|χειρ", end)
     turned = {"nominative": "accusative", "accusative": "nominative"}.get(case)
     mood = {"indicative": "subjunctive", "subjunctive": "indicative"}.get(p.mood)
     # 1 Neuter: nominative = accusative.
@@ -168,31 +224,56 @@ def by_rules(form, lemma, p, stems):
     oblique = p.kind != "noun" and case in ("genitive", "dative")
     if oblique and gender in ("masculine", "neuter") and lemma not in ("ἐμαυτοῦ", "σεαυτοῦ"):
         yield p._replace(gender="neuter" if gender == "masculine" else "masculine")
-    # 3 Genitive plural of pronouns, adjectives in -ος and participles in -μένων: all genders.
-    participle = p.mood == "participle"
+    # 3 Genitive plural of pronouns, adjectives in -ος, μέγας and participles in -μένων: all
+    # genders.
     if (case, number) == ("genitive", "plural") and gender:
-        regular = p.kind == "adjective" and head.endswith("ος")
-        if p.kind == "pronoun" or regular or participle and end.endswith("μενων"):
+        regular = adjective and re.search("ος$|^μεγας$", head)
+        if pronoun or regular or participle and end.endswith("μενων"):
             yield from (p._replace(gender=g) for g in GENDERS)
-    # 4 Adjectives in -ος, form in -ον, but not ἄλλος with its neuter ἄλλο; participles in -μενον.
-    # 5 Participles in -τα, and τίνα and τινα.
-    many = participle and end.endswith("τα") or p.kind == "pronoun" and end == "τινα"
-    one = p.kind == "adjective" and head.endswith("ος") and end.endswith("ον") and lemma != "ἄλλος"
-    # Not the active μένον, from μένω: its masculine is μένοντα.
-    one = one or participle and p.voice != "active" and end.endswith("μενον")
+    # Adjectives of two endings, those of the third declension, comparatives, τίς and τις:
+    # masculine = feminine.
+    third = adjective and head.endswith("ης")
+    if lemma in TWO_ENDINGS or third or comparative or pronoun and head == "τις":
+        if gender in ("masculine", "feminine"):
+            yield p._replace(gender="feminine" if gender == "masculine" else "masculine")
+    # 4 The accusative masculine = the neuter singular: adjectives in -ος, form in -ον, but not
+    # ἄλλος with its neuter ἄλλο; -οῦν from -οῦς; ὅσον, ποῖον, τοσοῦτον; participles in -μενον,
+    # but not the active μένον, whose masculine is μένοντα.
+    one = (
+        (adjective and head.endswith("ος") and end.endswith("ον") and lemma != "ἄλλος")
+        or (adjective and head.endswith("ους") and end.endswith("ουν"))
+        or (pronoun and end in ("οσον", "ποιον", "τοσουτον"))
+        or (participle and p.voice != "active" and end.endswith("μενον"))
+    )
+    # 5 The accusative masculine = the neuter plural: participles in -τα, πάντα and ἅπαντα, τίνα
+    # and τινα; ἀληθῆ; μείζω and μείζονα.
+    many = (
+        (participle and end.endswith("τα"))
+        or (adjective and end in ("παντα", "απαντα"))
+        or (pronoun and end == "τινα")
+        or (third and end.endswith("η"))
+        or (comparative and re.search("(ω|ονα)$", end))
+    )
     if one or many:
         neuter = "plural" if many else "singular"
         if (case, number, gender) == ("accusative", "singular", "masculine"):
             yield from (p._replace(case=c, number=neuter, gender="neuter") for c in STRAIGHT)
         if (number, gender) == (neuter, "neuter") and turned:
             yield p._replace(case="accusative", number="singular", gender="masculine")
-    # 6 Nouns and adjectives in -εις, plural: nominative = accusative.
-    if p.kind in ("noun", "adjective") and end.endswith("εις") and number == "plural" and turned:
+    # Adjectives in -ά, accented there: the feminine singular = the neuter plural. Not ἴδια,
+    # whose feminine is ἰδία.
+    if adjective and re.search("[ριε]ος$", head) and letters(form).endswith("α\u0301"):
+        if (case, number, gender) == ("nominative", "singular", "feminine"):
+            yield from (p._replace(case=c, number="plural", gender="neuter") for c in STRAIGHT)
+        if (number, gender) == ("plural", "neuter") and turned:
+            yield p._replace(case="nominative", number="singular", gender="feminine")
+    # 6 Nouns and adjectives in -εις, and πλείους, plural: nominative = accusative.
+    alike = p.kind in ("noun", "adjective") and end.endswith("εις") or end == "πλειους"
+    if alike and number == "plural" and turned:
         yield p._replace(case=turned)
-    # 7 Feminine in -ας, not accented there: genitive singular = accusative plural. An adjective
-    # is named by its masculine: ὄψιος, but ὀψία.
-    feminine = {"noun": "[ριε]α$", "adjective": "[ριε]ος$"}.get(p.kind)
-    if gender == "feminine" and re.search(feminine or "$^", head) and letters(form)[-2:] == "ας":
+    # 7 Feminine nouns in -ας, not accented there: genitive singular = accusative plural.
+    feminine = p.kind == "noun" and gender == "feminine" and re.search("[ριε]α$", head)
+    if feminine and letters(form).endswith("ας"):
         other = {("genitive", "singular"): ("accusative", "plural")}
         other |= {there: here for here, there in other.items()}
         if (case, number) in other:
@@ -208,8 +289,10 @@ def by_rules(form, lemma, p, stems):
         # 9 The 2nd person plural: indicative = imperative.
         if p.person == "2nd person plural" and lemma != "εἰμί" and p.mood != "subjunctive":
             yield p._replace(mood="imperative" if p.mood == "indicative" else "indicative")
-        # 10 The 1st person singular in -ω, and 11 verbs in -άω: indicative = subjunctive.
+        # 10 The 1st person singular in -ω, the 2nd in -ῃ that is not active, and 11 verbs in
+        # -άω: indicative = subjunctive.
         regular = p.person == FIRST and end.endswith("ω") and not head.endswith("μι")
+        regular = regular or p.person == SECOND and p.voice != "active" and end.endswith("η")
         if mood and (regular or head.endswith("αω")):
             yield p._replace(mood=mood)
     if p.voice == "active":
@@ -218,7 +301,7 @@ def by_rules(form, lemma, p, stems):
             if (p.tense, p.mood) == ("aorist", "subjunctive"):
                 yield p._replace(tense="future", mood="indicative")
             # Not for verbs in -μι: θήσω, but θῶ.
-            if p.tense == "future" and lemma in stems and not head.endswith("μι"):
+            if p.tense == "future" and not head.endswith("μι"):
                 yield p._replace(tense="aorist", mood="subjunctive")
         # 13 Imperfect in -ον, -ουν, -ων and second aorist in -ον: the 1st person singular = the
         # 3rd plural.
@@ -235,19 +318,21 @@ def by_rules(form, lemma, p, stems):
     # 15 Present, imperfect, perfect, pluperfect: middle = passive.
     if p.tense not in ("", "future", "aorist") and p.voice in ("middle", "passive"):
         yield p._replace(voice="middle" if p.voice == "passive" else "passive")
+    # Νίψαι: "wash yourself", or "to wash". Only a verb with one syllable before the ending has
+    # the same accent in both; ποιῆσαι is not ποίησαι.
+    if end == "νιψαι" and p.mood == "imperative":
+        yield Parsing("verb", "infinitive", "aorist", "active")
 
 
 class Gospel:
     """What the letters of a form can be, by all of John and by the rules."""
 
     def __init__(self, john):
-        self.met, self.stems = {}, set()
+        self.met = {}
         for word in (w for verses in john.values() for v in verses for w in v["greek"]):
             p = parsing(word["form"])
             if p:
                 self.met.setdefault(letters(word["text"]), {})[word["lemma"], p] = None
-            if "first aorist active" in word["form"]:
-                self.stems.add(word["lemma"])
 
     def parsings(self, form):
         """All that the form can be. What a rule gives is the start of the next step."""
@@ -255,7 +340,7 @@ class Gospel:
         waiting = list(found)
         while waiting:
             lemma, p = waiting.pop()
-            for q in by_rules(form, lemma, p, self.stems):
+            for q in by_rules(form, lemma, p):
                 if (lemma, q) not in found:
                     found[lemma, q] = None
                     waiting.append((lemma, q))
@@ -268,6 +353,7 @@ def forms_to_ask(verses):
     places = {}
     for v, verse in enumerate(verses):
         for n, w in enumerate(verse["greek"]):
-            if parsing(w["form"]) and not is_name(w["lemma"]):
+            asked = not is_name(w["lemma"]) and w["lemma"] not in ALSO_NOUNS
+            if parsing(w["form"]) and asked:
                 places.setdefault(letters(w["text"]), []).append((v, n))
     return places

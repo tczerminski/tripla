@@ -6,7 +6,8 @@ import pytest
 from playwright.sync_api import expect
 
 from exercises import APART, ENTRY, PAIRS, Check, once_per_chapter, seeded
-from grammar import GREEK, clash, next_round, words_to_match
+from grammar import GREEK, SYNONYMS, clash, next_round, words_to_match
+from test_forms import page_with, verses_of
 
 CHAPTERS = range(1, 22)
 
@@ -94,6 +95,47 @@ def test_both_sides_are_shuffled(john, played):
         for r in played(c)[:5]
     ]
     assert sum(last_two) < len(last_two) / 3
+
+
+def test_the_two_meanings_too_many_change(john, reader):
+    words = words_to_match(john[6])
+    check = Check(reader(script=seeded(1)).open("#6"))
+    seen = set()
+    for _ in range(8):
+        [r] = check.match(words, 1)
+        own = {w.meaning for w in words if w.lemma in r["greek"]}
+        seen.add(frozenset(set(r["meanings"]) - own))
+    # The same six words each time.
+    assert len(seen) >= 6
+
+
+@pytest.fixture(scope="module")
+def synonyms(john, tmp_path_factory):
+    """A page with a chapter for each group of near synonyms: they stand side by side before
+    words of other meanings, so that nothing but the rule keeps them apart."""
+    entries = {w["lemma"]: w for verses in john.values() for v in verses for w in v["greek"]}
+    chapters = {}
+    for n, group in enumerate(SYNONYMS, 1):
+        chosen = sorted(group)
+        for word in words_to_match(john[2]):
+            met = words_to_match(verses_of([entries[x] for x in chosen]))
+            if len(chosen) < len(group) + 7 and not any(clash(word, other) for other in met):
+                chosen.append(word.lemma)
+        chapters[n] = verses_of([entries[x] for x in chosen])
+    return page_with(tmp_path_factory.mktemp("synonyms"), chapters), chapters
+
+
+@pytest.mark.parametrize("n", range(1, len(SYNONYMS) + 1))
+def test_near_synonyms_never_meet_in_a_round(reader, synonyms, n):
+    """Not even as a meaning that is left over: a right answer could count as wrong."""
+    page, chapters = synonyms
+    words = words_to_match(chapters[n])
+    check = Check(reader(script=seeded(1)).open(f"#{n}", page=page))
+    log = check.match(words, len(rounds_of(words)))
+    assert [set(r["greek"]) for r in log] == [{w.lemma for w in r} for r in rounds_of(words)]
+    alike = {w.meaning for w in words if w.lemma in SYNONYMS[n - 1]}
+    for r in log:
+        assert len(alike & set(r["meanings"])) == 1
 
 
 # One round, step by step
@@ -312,8 +354,9 @@ def test_entering_from_the_choices_starts_anew(start, after, way):
 def ready_to_leave(start):
     """A round whose last pair has just been matched, with the clock of the page stopped."""
     check, words = start()
-    check.r.page.emulate_media(reduced_motion="no-preference")
-    check.r.page.clock.install()
+    check.page.emulate_media(reduced_motion="no-preference")
+    check.page.clock.install(time=0)
+    check.page.clock.pause_at(1000)
     greek, _ = check.cards()
     finish_rest(check, words, greek)
     return check, words
@@ -321,7 +364,11 @@ def ready_to_leave(start):
 
 def test_the_round_ends_by_itself(start):
     check, _ = ready_to_leave(start)
-    check.page.clock.run_for(5000)
+    # Long enough to see the last thread, and not so long that the reader wonders what to do.
+    check.page.clock.run_for(500)
+    expect(check.dialog).not_to_contain_text("at the first try")
+    expect(check.dialog.locator("svg path")).to_have_count(6)
+    check.page.clock.run_for(1000)
     expect(check.heading("6 of 6 at the first try")).to_be_visible()
 
 
