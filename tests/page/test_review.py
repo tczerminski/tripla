@@ -10,7 +10,18 @@ from playwright.sync_api import expect
 from backbone_player import BACKBONE
 from exercises import APART, ENTRY, KEY, PAIRS, SEE, seeded
 from grammar import QUESTIONS, bare, clash, next_round, shown_meaning, words_to_match
-from review import GAPS, NOTHING, REVIEW, TODAY, after, content, held, of
+from review import (
+    GAPS,
+    NOTHING,
+    REVIEW,
+    TODAY,
+    after,
+    come_back,
+    coming_back,
+    content,
+    held,
+    of,
+)
 
 GO_ON = "Go on"
 MEANING = "What does it mean?"
@@ -470,6 +481,44 @@ def test_what_is_known_leaves_the_record(review, lesson, counts, said):
     assert check.section() == "Done for today."
 
 
+@pytest.mark.parametrize(
+    ("later", "known", "wrong", "said"),
+    [
+        (1, 0, 0, "It comes back later, after a longer break."),
+        (2, 0, 0, "They come back later: each time after a longer break."),
+        (1, 0, 1, "The other one comes back later, after a longer break."),
+        (2, 0, 1, "The others come back later: each time after a longer break."),
+        # Those that are known do not come back, and are not counted.
+        (1, 2, 0, "It comes back later, after a longer break."),
+        (1, 2, 1, "The other one comes back later, after a longer break."),
+        (0, 1, 1, None),
+        (0, 0, 2, None),
+    ],
+)
+def test_the_end_says_what_comes_back_later(review, lesson, later, known, wrong, said):
+    items = lesson.some(later + known + wrong)
+    steps = [1] * later + [3] * known + [0] * wrong
+    check = review({i: [step, after(0)] for i, step in zip(items, steps, strict=True)}).start()
+    before = check.stored()
+    log = check.play(plan=dict.fromkeys(items[later + known :], "first"))
+    check.expect_followed(before, log)
+    assert coming_back(log["end"]["text"]) == ([said] if said else [])
+
+
+def test_what_is_gone_by_the_end_does_not_come_back(review, lesson):
+    # A file opened in another tab takes away what was right here a moment ago.
+    items = lesson.some(3)
+    check = review(due(items, step=1)).start()
+    first = check.play(askings=1, end="answered")["askings"][0]["id"]
+    left = {i: x for i, x in check.content()[0].items() if i != first}
+    check.write(left, [after(0), 1])
+    check.button(GO_ON).click()
+    end = check.play(items=items)["end"]
+    assert end["heads"][1] == "3 of 3 right the first time"
+    assert coming_back(end["text"]) == come_back(2)
+    assert "right four times" not in end["text"]
+
+
 def test_going_on_after_the_day_is_done(review, lesson):
     items = lesson.some(14, 8, 2)
     check = review(due(items, step=1)).start()
@@ -486,6 +535,26 @@ def test_going_on_after_the_day_is_done(review, lesson):
     check.button("Done for today").click()
     expect(check.heading(ENTRY)).to_be_visible()
     assert check.section() == "Done for today. In 7 days: 14 words, 8 forms and 2 sentences."
+
+
+@pytest.mark.parametrize("width", [375, 1440])
+def test_no_gap_stands_before_the_full_stop_after_a_button(review, lesson, width):
+    check = review(due(lesson.some(4)), [after(0), 10], width=width).open()
+    gap, below = check.button("go over them now").evaluate("""b => {
+      const end = node => {
+        const range = document.createRange();
+        range.setStart(node, node.length - 1);
+        range.setEnd(node, node.length);
+        return range.getBoundingClientRect();
+      };
+      const last = end(b.lastChild), stop = document.createRange();
+      stop.setStart(b.nextSibling, 0);
+      stop.setEnd(b.nextSibling, 1);
+      const dot = stop.getBoundingClientRect();
+      return [dot.left - last.right, Math.abs(dot.bottom - last.bottom)];
+    }""")
+    assert abs(gap) < 0.5
+    assert below < 3
 
 
 def test_going_over_the_others_from_the_choices(review, lesson):

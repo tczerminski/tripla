@@ -177,6 +177,23 @@ def tally(items):
     return " and ".join(filter(None, [", ".join(parts[:-1]), parts[-1]]))
 
 
+def come_back(n, beside=False):
+    """What the end of a review says of n items that come back later than tomorrow. beside: after
+    those that went wrong."""
+    if not n:
+        return []
+    if n == 1:
+        return [f"{'The other one' if beside else 'It'} comes back later, after a longer break."]
+    return [
+        f"{'The others' if beside else 'They'} come back later: each time after a longer break."
+    ]
+
+
+def coming_back(text):
+    """All that a text says of it."""
+    return re.findall(r"(?:It|They|The others?(?: one)?) comes? back later[^.]*\.", text)
+
+
 def waiting(n):
     return f"{n} other{'s' * (n > 1)} can wait until tomorrow"
 
@@ -493,7 +510,8 @@ class Review(Check):
                 expected = content(stored, day)
                 if not back and state in (it["wrong"][:1] or [it.get("end")]):
                     expected = reviewed(lesson, stored, item, right, day)
-                    if right and item not in expected[0]:
+                    # Not one that was gone already: it was right here, and not for the fourth time.
+                    if right and item in content(stored, day)[0] and item not in expected[0]:
                         known.append(item)
                     if not right:
                         wrong.append(item)
@@ -515,8 +533,8 @@ class Review(Check):
         assert ("These come back tomorrow:" in text) == bool(wrong)
         rows = [("".join(row["text"].split()), row["links"]) for row in end["rows"]]
         assert sorted(rows) == sorted(self._row(i) for i in wrong)
-        others = "The others come back later: each time after a longer break."
-        assert (others in text) == (right > len(known))
+        later = [i for i in portion if i not in wrong and i in held(stored)["items"]]
+        assert coming_back(text) == come_back(len(later), beside=bool(wrong))
         assert ("right four times in a row" in text) == bool(known)
         if known:
             them = "it" if len(known) == 1 else "them"

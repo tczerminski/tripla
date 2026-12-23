@@ -24,6 +24,8 @@ from review import (
     ZONE,
     Review,
     after,
+    come_back,
+    coming_back,
     content,
     held,
     number_on_disc,
@@ -551,7 +553,51 @@ def test_an_item_that_another_tab_has_answered(review, item, how, known):
     assert here.content() == (answered, 1)
     log = here.play(items=[item], plan={item: how})
     assert here.content() == ({item: FRESH} if how else answered, 1)
+    # It was the other tab where it was right for the fourth time.
+    assert "right four times" not in log["end"]["text"]
+    assert coming_back(log["end"]["text"]) == come_back(int(not how and not known))
     assert log["end"]["heads"][1] == f"{0 if how else 1} of 1 right the first time"
+
+
+@pytest.mark.parametrize("step", [1, 3])
+def test_only_what_was_right_here_for_the_fourth_time_is_called_known(review, lesson, step):
+    """Two items on the last step or before it are asked; another tab takes the second away while
+    the first is asked: by a file that it opens, or because it was right there."""
+    items = lesson.some(2)
+    here = review(due(items, step=step)).start()
+    first = here.play(items=items, askings=1, end="answered")["askings"][0]["id"]
+    [gone] = [i for i in items if i != first]
+    kept = {i: x for i, x in here.content()[0].items() if i != gone}
+    here.write(kept, [after(0), 2])
+    here.button("Go on").click()
+    end = here.play(items=items)["end"]
+    assert end["heads"][1] == "2 of 2 right the first time"
+    assert here.content() == (kept, 2)
+    known = "1 word right four times in a row, the last time after three weeks. You know it"
+    assert (known in end["text"]) == (step == 3)
+    assert ("right four times" in end["text"]) == (step == 3)
+    assert coming_back(end["text"]) == come_back(int(step == 1))
+
+
+def test_an_item_put_off_elsewhere_comes_back_and_is_not_known(review):
+    # On the last step still, but not due any more: this answer is not the fourth.
+    here = review({"w:φῶς": [3, after(0)]}).start()
+    here.write({"w:φῶς": [3, after(20)]})
+    end = here.play(items=["w:φῶς"])["end"]
+    assert here.content() == ({"w:φῶς": [3, after(20)]}, 0)
+    assert "right four times" not in end["text"]
+    assert coming_back(end["text"]) == come_back(1)
+
+
+@pytest.mark.parametrize("fault", ["getItem", "setItem"])
+def test_what_is_known_is_said_without_the_storage_too(review, lesson, fault):
+    [known, later] = items = lesson.some(2)
+    record = {known: [3, after(0)], later: [1, after(0)]}
+    check = review(record, script=faulty() + seeded(1)).start()
+    set_fault(check.r, fault)
+    end = play_blind(check, items)["end"]
+    assert "1 word right four times in a row" in end["text"]
+    assert coming_back(end["text"]) == come_back(1)
 
 
 def test_what_waits_for_the_storage_is_added_to_the_work_of_another_tab(review, lesson):
