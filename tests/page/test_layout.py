@@ -47,10 +47,11 @@ def test_a_verse_is_in_three_columns_or_on_a_phone_in_three_rows(reader, width):
         assert greek["x"] <= 1 and own["x"] + own["width"] >= width - 20
 
 
-# The header: the title between its arrows, and three buttons. At 1040 px it still has two rows;
-# at 1041 px the buttons may stand on either side of that limit.
+# The header: the title between its arrows, and four buttons. Up to 1040 px it has two rows and
+# from 1440 px one; between them the buttons may stand on either side of that limit.
 
-HEADER = [375, 800, 1040, 1041, 1440, 1920]
+HEADER = [375, 768, 800, 1040, 1121, 1280, 1440, 1920, 2560]
+BUTTONS = ("Show translation", "Check yourself", "My work", "Copy my translation")
 ARROWS = {1: ["Next chapter"], 6: ["Previous chapter", "Next chapter"], 21: ["Previous chapter"]}
 
 
@@ -91,18 +92,24 @@ def test_the_title_stands_between_its_arrows_in_the_middle_of_the_page(reader, w
 def test_the_buttons_are_at_the_right_or_in_a_row_under_the_title(reader, width, chapter):
     r = reader(width=width, height=800).open(f"#{chapter}")
     title = r.box(r.page.get_by_role("heading", level=1))
-    names = ("Show translation", "My work", "Copy my translation")
-    show, work, copy = (r.box(r.button(name)) for name in names)
+    boxes = [r.box(r.button(name)) for name in BUTTONS if r.button(name).count()]
+    assert len(boxes) == len(BUTTONS)
+    show, copy = boxes[0], boxes[-1]
     right = copy["x"] + copy["width"]
     window = r.page.evaluate("document.documentElement.clientWidth")
-    assert show["x"] + show["width"] <= work["x"]
-    assert work["x"] + work["width"] <= copy["x"]
-    assert abs(middle(show)[1] - middle(work)[1]) < 1
-    assert abs(middle(work)[1] - middle(copy)[1]) < 1
+    # Side by side, or on a narrow phone in more rows, each in the middle.
+    rows = {round(middle(box)[1]): [] for box in boxes}
+    for box in boxes:
+        rows[round(middle(box)[1])].append(box)
+    assert len(rows) == 1 or width == 375
+    for row in rows.values():
+        assert all(a["x"] + a["width"] <= b["x"] for a, b in zip(row, row[1:], strict=False))
     under = show["y"] >= title["y"] + title["height"] - 1
-    if width <= 1040 or (width == 1041 and under):
-        assert show["y"] >= title["y"] + title["height"] - 1
-        assert abs((show["x"] + right) / 2 - window / 2) < 1
+    if width <= 1040 or (width < 1440 and under):
+        assert under
+        for row in rows.values():
+            ends = row[0]["x"], row[-1]["x"] + row[-1]["width"]
+            assert abs(sum(ends) / 2 - window / 2) < 1
     else:
         assert abs(middle(show)[1] - middle(title)[1]) < 1
         # The header ends with the margin that the columns have, at most 44 px.
@@ -120,7 +127,7 @@ def test_tab_goes_through_the_header_as_it_is_seen(reader, width, chapter):
     r = reader(width=width, height=800).open(f"#{chapter}")
     names = ["Previous chapter", "Chapter", "Next chapter"]
     names = [name for name in names if name == "Chapter" or name in ARROWS[chapter]]
-    names += ["Show translation", "My work", "Copy my translation"]
+    names += BUTTONS
     reached = []
     for _ in names:
         r.page.keyboard.press("Tab")
