@@ -29,11 +29,13 @@ python3 tools/build_data.py
 
 The first script lists the words that have no counterpart in a translation. Those lines are expected.
 
-The JSON and the data inside `index.html` are generated. Corrections go into the tables beside it: `links-pl/`, `links-en/corrections.tsv`, `hints/`, `meanings.tsv` and `topics.txt`. See the [glossary](docs/glossary.md), the [gotchas](docs/gotchas.md) and the [decisions](docs/adr).
+The data can also hold the sentences of a chapter: which verb carries a sentence, which clauses hang on it, and what each linking word (ὅτι, ἵνα, εἰ and others) says, such as purpose or reason. A chapter has them once `backbone/` holds its file of labels. The page does not show them yet.
+
+The JSON and the data inside `index.html` are generated. Corrections go into the tables beside it: `links-pl/`, `links-en/corrections.tsv`, `hints/`, `backbone/`, `meanings.tsv` and `topics.txt`. See the [glossary](docs/glossary.md), the [gotchas](docs/gotchas.md) and the [decisions](docs/adr).
 
 ## Accuracy
 
-The links between the Greek and the Polish text, the word meanings and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links, on the page and in `data/john/`, and of the rules in "Check yourself" that say what else a form can be. Corrections are welcome.
+The links between the Greek and the Polish text, the word meanings and the hints were prepared by Claude, an AI model, and no teacher has checked them yet. The same is true of the corrections to the English links, on the page and in `data/john/`, and of the rules in "Check yourself" that say what else a form can be. The kinds of link between clauses (purpose, reason and so on) are made by Claude too and not checked by a teacher, and so are the rules that divide the text into sentences and clauses. Corrections are welcome.
 
 ## Sources and licences
 
@@ -46,5 +48,6 @@ The code is under the [MIT licence](LICENSE). It does not cover the Bible texts 
 | [Berean Standard Bible](https://berean.bible/) | English translation | public domain |
 | [Bible Word Alignments](https://github.com/Clear-Bible/Alignments), © 2022 Clear Bible, Inc. | links between the Greek and the English text, adjacent words merged; links corrected in some verses, on the page and in `data/john/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | SBL Greek New Testament, © 2010 Society of Biblical Literature and Logos Bible Software, from the same repository | matching the alignment's word numbers to the Nestle 1904 text | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [MACULA Greek](https://github.com/Clear-Bible/macula-greek), © 2022-2024 [Biblica, Inc](https://biblica.com) | syntax trees of the Nestle 1904 text, from which the sentences and clauses are made by rules of this project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-The alignment data asks to be credited as: MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/.
+The alignment data and the syntax trees ask to be credited as: MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/.

@@ -21,7 +21,14 @@ Names as they appear in the data and the code.
 | **notice** | A hint about something worth seeing. |
 | **watch-out** | A hint about a place where it is easy to go wrong. The page calls it "Watch out". |
 | **topic** | What a hint is about, from the closed list in `topics.txt`. |
-| **checked** | A teacher has confirmed the links of a verse, or a hint. |
+| **sentence** | What a reader takes apart at a time: a main clause, or several joined, with all that hangs on them; direct speech is a sentence apart from the words that report it. It may run over verses. In the JSON: `sentences` (ADR 0010). |
+| **clause** | The words around one verb, with the relative clauses, participles and infinitives that belong to it. It is **main**, or **dependent** when it is under a linking word. |
+| **depth** | How many clauses stand above a clause: 0 for a main clause, and for a dependent one that stands alone. |
+| **linking word** (`link`) | The word that opens a dependent clause, such as ὅτι or ἵνα. Not the same as a **link** to a translation. |
+| **kind** (`kinds`) | What a linking word says: purpose, result, reason, content, condition, time or comparison. More than one where scholars differ, then with a `note`. A hint has a `kind` of its own: notice or watch-out. |
+| **label** | A row of `backbone/NN.tsv`: the kinds and the note of one linking word. |
+| **postpositive** | A word that never stands first in its clause, such as δέ, γάρ and οὖν (`POSTPOSITIVES`). |
+| **checked** | A teacher has confirmed the links of a verse, a hint, or a label. |
 | **own translation** | What the reader writes in the third column, as plain text (`mine`). |
 | **record** | What the browser keeps of one chapter, under `tripla-john-N`: the own translation and the opened verses. |
 | **unsaved** | Changed in the page but not yet in the record, because the storage failed. The bar shows a notice while there is any. |

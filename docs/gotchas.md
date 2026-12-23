@@ -10,10 +10,18 @@ Behaviour that is correct but surprising.
 - **Some words show another tag than the source.** `tools/john/build.py` corrects a lemma everywhere (`CORRECTED`) or one word in one verse (`CORRECTED_AT`); see ADR 0004.
 - **εὐθέως and εὐθύς are two lemmas** with one meaning. The source files both under εὐθέως; 13:30, 13:32 and 19:34 are corrected.
 - **Parsing comes from `func_morph`, not `form_morph`.** Only the former separates middle from passive by meaning.
+- **"He said to them" is a sentence of its own**, and the speech after it is another. After ὅτι the speech is a clause of "said" (ADR 0010).
+- **A sentence can be interrupted by another one**, when a speech stands inside the words that report it: 18:6 "When he said to them, 'I am he', they drew back". Its words are then not in one piece.
+- **A sentence may have no main verb.** The copula is left out (20:19 Εἰρήνη ὑμῖν), or the sentence is only a dependent clause (1:16, 6:62). Such a clause has depth 0 and still a link.
+- **A sentence may have several main verbs**, joined by καί, or two in one clause: 4:29 Δεῦτε ἴδετε.
+- **εἰ μή is a link only where it has a verb.** In 3:13 it means "except", and there is nothing to ask about it.
+- **ὃ ἐάν and ὃς ἄν are "whatever" and "whoever"**, so their ἐάν and ἄν are not links. ἄν at the head of a clause is one, because it stands for ἐάν (20:23).
 
 ## Building
 - **`checked` is set in the hand-written files**, never in the JSON, which the next build overwrites.
 - **A chapter with hints but no links is refused.** With neither file it is skipped, and an older JSON of that chapter stays where it is.
+- **A chapter without labels gets no `sentences`.** With labels it needs one for every linking word: one that is missing stops the build.
+- **A linking word can come or go when the rules in `syntax.py` change**, and the build then refuses the labels of that chapter until they are set right.
 - **Files must be named `NN.tsv`**, with two digits. `1.tsv` is refused, because ignoring it would lose its hints without a word.
 - **A correction of English links replaces the whole verse**, and its text joined together must equal the BSB exactly.
 - **Lists of words without a counterpart are not errors.** They are printed to be read.

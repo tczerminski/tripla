@@ -6,6 +6,8 @@ import unicodedata
 import urllib.request
 from pathlib import Path
 
+from syntax import syntax
+
 # Pinned to commits: a later upstream change must not alter the text or renumber words
 # under the hand-written links and hints.
 NESTLE = (
@@ -19,6 +21,10 @@ ALIGNMENTS = (
 BIBLES = (
     "https://raw.githubusercontent.com/scrollmapper/bible_databases/"
     "59b18c5af5845728c275d5b7178ad0d024172b1f/formats/csv/"
+)
+TREES = (
+    "https://raw.githubusercontent.com/Clear-Bible/macula-greek/"
+    "8423afe47b9e8f24b7772e808af45c7159a6fe7e/Nestle1904/lowfat/"
 )
 
 
@@ -57,12 +63,14 @@ def main(root, fetch=download):
 
     # Everything is downloaded before anything is written, so that a failed download
     # cannot leave extracts from two different versions side by side.
+    nestle = john_lines(read(NESTLE + "morph/Nestle1904.csv"), "John ")
     extracts = {
-        "nestle1904.tsv": john_lines(read(NESTLE + "morph/Nestle1904.csv"), "John "),
+        "nestle1904.tsv": nestle,
         "sblgnt.tsv": john_lines(read(ALIGNMENTS + "sources/SBLGNT.tsv"), "n43"),
         "bsb.tsv": john_lines(read(ALIGNMENTS + "eng/targets/BSB/nt_BSB.tsv"), "43"),
         "bsb-links.json": john_links(read(ALIGNMENTS + "eng/alignments/BSB/SBLGNT-BSB-manual.json")),
         "ubg.tsv": john_polish(read(BIBLES + "PolUGdanska.csv")),
+        "syntax.tsv": syntax(read(TREES + "04-john.xml"), nestle),
     }
     folder = Path(root) / "data" / "john" / "sources"
     folder.mkdir(parents=True, exist_ok=True)
