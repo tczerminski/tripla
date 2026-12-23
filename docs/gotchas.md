@@ -46,6 +46,10 @@ Behaviour that is correct but surprising.
 - **The notice about unsaved work stays after "Save to file"**, because the browser still does not store the work.
 - **"Is the file saved?" is asked only after a download.** After the "Save as" window the page knows, and opens the other file at once.
 - **The question "Save your current work first?" can come back** after an answer. The work here is then no longer what the question showed.
+- **A file without `review` is not a file with no reviews.** The first leaves the reviews here alone, the second replaces them with none.
+- **"My work" can say "nothing yet" and still offer to save**, when all the reviews are of words or places that this data does not have. They are in the file.
+- **Damaged items of the record are not in the file**, and nothing says so: the file would be refused with them.
+- **"Last saved to a file" counts a download that was never kept**, and the opening of a file. The page cannot follow a download.
 - **A refused opening can leave empty records** (`{}`) for chapters that had none. Without them another tab could keep text of the refused file (ADR 0007).
 - **A file saved again in another encoding is refused**, also in UTF-16, which some editors call "Unicode".
 - **"Is the file saved?" has the focus on "Cancel"**, and the second click of a double click does nothing in the dialog. Otherwise a held Enter could replace the work before the question is read.

@@ -33,9 +33,10 @@ Names as they appear in the data and the code.
 | **own translation** | What the reader writes in the third column, as plain text (`mine`). |
 | **record** | What the browser keeps of one chapter, under `tripla-john-N`: the own translation and the opened verses. The reviews have a record of their own, `tripla-review`. |
 | **unsaved** | Changed in the page but not yet in the record, because the storage failed. The bar shows a notice while there is any. |
-| **work** | The own translation of all chapters. The dialog "My work" says how much there is; only verses with text count. |
-| **work file** | The work as a file, `tripla-john-YYYY-MM-DD.txt`, with `format`, `version`, `saved` and `chapters` (ADR 0007). |
+| **work** | The own translation of all chapters and the reviews. The dialog "My work" says how much there is; only verses with text count, and only items that the data knows. |
+| **work file** | The work as a file, `tripla-john-YYYY-MM-DD.txt`, with `format`, `version`, `saved`, `chapters` (ADR 0007) and `review` (ADR 0013). |
 | **copy** | The work file saved before another file is opened. The page is sure of it only after the "Save as" window. |
+| **last copy** | The day on which the work was last saved to a file, shared or opened from one (`tripla-saved`). After 14 days without one the end of a review shows the **reminder**. |
 | **address** | The part of the page's URL after `#`: `#6` is a chapter, `#6:44` a verse. |
 | **bar** | The strip at the bottom that describes the lit Greek words. Several stand in columns: three in a row, two up to 1120 px, one up to 680 px. |
 | **Check yourself** | The dialog with the exercises on the open chapter: "Match the pairs" and "Take a word apart" on its words (ADR 0009), "Find the backbone" on its sentences (ADR 0011). |

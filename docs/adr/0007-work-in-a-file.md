@@ -1,9 +1,11 @@
 # 0007. The reader's work in a file
 
-Status: accepted; the links of the own translation are removed by [0008](0008-own-translation-is-plain-text.md)
+Status: accepted; the links of the own translation are removed by [0008](0008-own-translation-is-plain-text.md), the reviews are added by [0013](0013-reviews-in-the-file.md)
 Date: 2026-12-22
 
 > Since ADR 0008 a chapter in a file holds only `mine`. The example below shows a file of an older page; its `links` are ignored.
+>
+> Since ADR 0013 a file also holds the reviews, under `review`. "Work" below then means both, and a file without any text can still be opened if it has reviews.
 
 ## Context
 

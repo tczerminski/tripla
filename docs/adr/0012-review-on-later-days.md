@@ -9,7 +9,7 @@ The three exercises of "Check yourself" (ADR 0009, ADR 0011) forgot everything w
 
 Practice that is spread over days, and in which the answer has to be recalled, leaves more behind than the same practice in one sitting. For that the page has to remember what went wrong and when to ask again.
 
-ADR 0009 stored nothing, because a history needs a record, a place in the work file and rules for several tabs. This decision takes on the record and the rules for tabs. The work file does not hold the reviews.
+ADR 0009 stored nothing, because a history needs a record, a place in the work file and rules for several tabs. This decision takes on the record and the rules for tabs. The place in the work file is a decision of its own (ADR 0013).
 
 ## Options
 
@@ -86,7 +86,6 @@ How a review asks about a chapter that is not the open one: by opening that chap
 
 ## Consequences
 
-- The reviews are kept in one browser only. The work file does not carry them to another device.
 - A mistake that was only a slip costs four reviews. There is no way to take an item out by hand.
 - An item that is known can enter again with its next mistake, from the start.
 - After a long break the oldest items come first, ten a day, and the others wait. The page says how many.

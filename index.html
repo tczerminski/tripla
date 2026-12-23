@@ -241,6 +241,8 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .tree li>span{font:15px/1.3 "Alegreya Sans",sans-serif;color:var(--soft);text-align:end}
 #ex .again li{grid-template-columns:minmax(0,1fr) auto}
 #ex .wide{grid-template-columns:minmax(0,1fr) auto}
+#ex .remind{border-top:1px solid #bfa67e80;padding-top:18px;width:min(700px,100%)}
+#ex .remind .b{margin-top:10px}
 #ex .by{font-size:14px;color:var(--soft)}
 @media(max-width:680px){#ex h2{font-size:22px}#ex .top{gap:0 8px;font-size:15px}#ex .mid{padding-top:16px;gap:16px}#ex .verse{text-align:start}
 #ex .col button{font-size:15px;padding-inline:10px}#ex .col[lang] button{font-size:21px}#ex li{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}#ex .refs{grid-column:1/-1}
@@ -1391,7 +1393,7 @@ addEventListener('hashchange',place);
 addEventListener('storage',e=>{if(e.key===key(C))sync(C)});
 $('ch').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(C-1);$('next').onclick=()=>go(C+1);
 place();
-// The whole translation in a file (ADR 0007): saved, shared, and opened in place of the one here.
+// The whole work in a file (ADR 0007, ADR 0013), the translation and the reviews: saved, shared, and opened in place of what is here.
 const D=$('dlg'),CANCEL='<button class="off" data-b="x">Cancel</button>';
 // Reading a file, sharing and saving take time. turn grows with every step and every chosen file, so what ends late can tell that
 // the reader has moved on or left, and does nothing. Coming back is a new step.
@@ -1413,6 +1415,7 @@ function step(title,html,buttons,on={}){
 }
 // All chapters with text, and the numbers of those that could never be read. Such a chapter is named even if something was typed
 // in it since: the new text is in the file, but what the record holds is not. stale: some chapter could not be read just now.
+// items: the reviews, or nothing if they could not be read just now. None at all would be taken for "no reviews" in the file.
 function work(){
   const chapters={},missing=[];let stale=false;
   J.forEach((_,c)=>{
@@ -1421,7 +1424,7 @@ function work(){
     if(h.mine.some(t=>t.trim()))chapters[c+1]={mine:h.mine};
     if(!h.read)missing.push(c+1);
   });
-  return{chapters,missing,stale};
+  return{chapters,missing,stale,items:look()?soundItems(record().items):undefined};
 }
 const verses=chapters=>Object.values(chapters).flatMap(o=>o.mine).filter(t=>t.trim()).length;
 const many=(n,what)=>`${n} ${what}${n===1?'':'s'}`;
@@ -1429,18 +1432,27 @@ function amount(chapters){
   const v=verses(chapters);
   return v?`${many(Object.values(chapters).filter(o=>verses([o])).length,'chapter')}, ${many(v,'verse')}`:'nothing yet';
 }
+const reviews=items=>tally(Object.keys(items).filter(isKnown))||'nothing yet';
+// Whether there is anything to save.
+const isWork=({chapters,items})=>verses(chapters)>0||Object.keys(items||{}).length>0;
+const LONG={day:'numeric',month:'long',year:'numeric'};
+// The day of the last copy in a file, or nothing. A note and not a part of the work: if it cannot be stored, the copy is still there.
+const SAVED='tripla-saved',copied=()=>{try{localStorage.setItem(SAVED,now())}catch(e){}};
+function lastCopy(){try{const day=localStorage.getItem(SAVED);return plus(day,0)===day?day:null}catch(e){return null}}
+const lastSaved=day=>`Last saved to a file: ${day?new Date(day).toLocaleDateString('en-GB',{...LONG,timeZone:'UTC'}):'never'}.`;
 // Opened verses and the language stay out: a file from someone else must not uncover a translation or switch the page.
 // JSON in a .txt, because messengers and phones take text files more readily. The Swedish date is YYYY-MM-DD in local time.
-const file=chapters=>new File([JSON.stringify({format:'tripla',version:1,saved:new Date().toISOString(),chapters},null,2)],
+const file=({chapters,items})=>new File([JSON.stringify({format:'tripla',version:1,saved:new Date().toISOString(),chapters,review:items&&{items}},null,2)],
   `tripla-john-${new Date().toLocaleDateString('sv')}.txt`,{type:'text/plain'});
-// Saves a copy of these chapters. Where the browser has a "Save as" window, the reader picks the place and the page learns that the
+// Saves a copy of this work, as work() gives it. Where the browser has a "Save as" window, the reader picks the place and the page learns that the
 // file is there: sure. Elsewhere, and when the window or the writing fails, it is a download, which the page cannot follow.
 // Returns nothing if the reader closed the window. The copy is made before the first wait, because the lists change in place.
-async function keep(chapters){
-  const f=file(chapters);let place;
+async function keep(work){
+  const f=file(work);let place;
   if(window.showSaveFilePicker)try{
     place=await showSaveFilePicker({suggestedName:f.name,types:[{accept:{'text/plain':['.txt']}}]});
     await f.stream().pipeTo(await place.createWritable());
+    copied();
     return{name:place.name,sure:true};
   // Once a place is chosen, an AbortError comes from the browser and not from the reader.
   }catch(e){if(!place&&e.name==='AbortError')return}
@@ -1448,55 +1460,66 @@ async function keep(chapters){
   a.href=URL.createObjectURL(f);a.download=f.name;a.click();
   // The browser may still be reading it, and nothing tells the page when it has finished.
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  copied();
   return{name:f.name};
 }
+const told=kept=>kept.sure?`Saved: ${esc(kept.name)}.`:`Saving ${kept.name}. Look for it in your downloads.`;
 // Emptied first: a browser says nothing when the same file is chosen again.
 const choose=()=>{$('file').value='';$('file').click()};
 function menu(note){
-  const{chapters,missing}=work(),any=verses(chapters)>0;
-  step('My work',`<p>Your translation: ${amount(chapters)}.</p>`
-    +'<p class="s">It is kept only in this browser. A file is your copy: keep it, move it to another device, or send it to your teacher.</p>'
+  const here=work(),{chapters,missing,items}=here,any=isWork(here);
+  step('My work',`<p><span>Your translation: ${amount(chapters)}.</span>${items?`<br><span>Your reviews: ${reviews(items)}.</span>`:''}${any?`<br><span>${lastSaved(lastCopy())}</span>`:''}</p>`
+    +'<p class="s">Your work is kept only in this browser. A file is your copy: keep it, move it to another device, or send it to your teacher.</p>'
     // With no storage at all, a list of every chapter would name those written here too, which are in the file.
     +(missing.length===J.length?'<p>Nothing that this browser may have kept earlier could be read. The file holds only what was written since this page was opened.</p>'
-      :missing.length?`<p>John ${missing.join(', ')} could not be read and ${missing.length===1?'is':'are'} not in the file.</p>`:'')
+      :(missing.length?`<p>John ${missing.join(', ')} could not be read and ${missing.length===1?'is':'are'} not in the file.</p>`:'')
+        +(items?'':'<p>Your reviews could not be read and are not in the file.</p>'))
     +(note?`<p role="status"><b>${note}</b></p>`:''),
-    (any?`<button class="main" data-b="save">Save to file</button>${navigator.canShare?.({files:[file(chapters)]})?'<button data-b="share">Share</button>':''}`:'')
+    (any?`<button class="main" data-b="save">Save to file</button>${navigator.canShare?.({files:[file(here)]})?'<button data-b="share">Share</button>':''}`:'')
     +`<button data-b="open"${any?'':' class="main"'}>Open from file</button><button class="off" data-b="x">Close</button>`,{
     save:async()=>{
-      const t=turn,kept=await keep(work().chapters);
-      if(kept&&live(t))menu(kept.sure?`Saved: ${esc(kept.name)}.`:`Saving ${kept.name}. Look for it in your downloads.`);
+      const t=turn,kept=await keep(work());
+      if(kept&&live(t))menu(told(kept));
     },
     // An AbortError means that the reader has closed the share window.
     share:()=>{
       const t=turn;
-      return navigator.share({files:[file(work().chapters)]}).catch(e=>{
+      return navigator.share({files:[file(work())]}).then(()=>{copied();if(live(t))menu()},e=>{
         if(e.name!=='AbortError'&&live(t))menu('Sharing did not work here. Save to a file and attach it to a message.')});
     },
     open:choose});
 }
-// The chapters of a file and its date, or an error if anything in it is wrong. Stricter than sound(): a record is the only copy, so
+// The items of a record or a file that are sound, also those that this data does not know: another version of it may.
+const soundItems=items=>Object.fromEntries(Object.entries(items).filter(([id,x])=>/^(w:.+|[fs]:\d+:\d+:\d+)$/.test(id)&&dueDay(x,now())));
+// The chapters and the reviews of a file and its date, or an error if anything in it is wrong. Stricter than sound(): a record is the only copy, so
 // whatever can be is used, but a file that is damaged in one place must not replace good work with the rest. What the page does not
 // know, such as the links of older files, is ignored.
 function parse(text){
-  const{format,version,saved,chapters}=JSON.parse(text),all=Object.entries(chapters);
-  if(format!=='tripla'||version!==1||!all.length||!all.every(([n,o])=>{
+  const o=JSON.parse(text),{format,version,saved,chapters}=o,all=Object.entries(chapters);
+  // A file of an older page has no reviews. That is not the same as none: opened, it leaves those here alone.
+  let items;
+  if('review' in o){
+    items=o.review.items;
+    if(!isPlain(items)||Object.keys(soundItems(items)).length<Object.keys(items).length)throw Error('not the reviews of Tripla');
+  }
+  if(format!=='tripla'||version!==1||!all.length&&!Object.keys(items||{}).length||!all.every(([n,o])=>{
     const t=String(+n)===n&&J[n-1];
     return t&&Array.isArray(o.mine)&&o.mine.length<=t.length&&o.mine.every(x=>typeof x==='string');
   }))throw Error('not a Tripla file');
   // Only a date as this page writes it: Date would read null or "5" as a year too.
   const day=new Date(saved);
-  return{chapters,when:day.toJSON()===saved?day.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''};
+  return{chapters,items,when:day.toJSON()===saved?day.toLocaleDateString('en-GB',LONG):''};
 }
-// Puts these chapters in place of the whole translation, or changes nothing. They are held as if every verse had just been changed
+// Puts these chapters in place of the whole translation, and these reviews, if there are any, in place of those here, or changes nothing. They are held as if every verse had just been changed
 // here, and stored like any other change. All chapters get a record, the empty ones too: a tab takes a missing record for a loss
 // and would write its old text again. Returns whether it was done.
-function replace(chapters){
+function replace(chapters,items){
   const mark=h=>{h.mine.forEach((_,v)=>{h.text.add(v);h.eyes.add(v)});return h},all=J.map((_,c)=>c),was={};
   // What cannot be read could not be put back either.
   let old;try{old=all.map(c=>localStorage.getItem(key(c)))}catch(e){return false}
   for(const c of all){sync(c);was[c]=held[c];held[c]=mark(fresh(c,JSON.stringify({...chapters[c+1],open:[]})))}
   store();
-  const written=all.filter(c=>!unsaved(held[c])),done=written.length===all.length;
+  const written=all.filter(c=>!unsaved(held[c])),done=written.length===all.length&&(!items||putItems(items));
   if(done){load(C);draw()}
   else{
     Object.assign(held,was);
@@ -1511,24 +1534,31 @@ function replace(chapters){
   notice();
   return done;
 }
-// stale: a chapter could not be read when the reader answered. Another tab may have saved something there that nobody was asked about,
+// here: the work when the reader answered. If a chapter of it could not be read, or the reviews that the file replaces, nothing is opened. Another tab may have saved something there that nobody was asked about,
 // so nothing is replaced, even if an older text of it is held here and it can be read a moment later.
-function finish({chapters},{stale}){
-  if(!stale&&replace(chapters))step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>`,'<button class="main" data-b="x">Done</button>');
+function finish({chapters,items},here){
+  if(!here.stale&&(!items||here.items)&&replace(chapters,items)){
+    // The file is a copy of what is here now.
+    copied();
+    step('Opened',`<p>Your translation is now what the file holds: ${amount(chapters)}.</p>${items?`<p>So are your reviews: ${reviews(items)}.</p>`:''}`,'<button class="main" data-b="x">Done</button>');
+  }
   else step('The file could not be opened','<p>This browser cannot store it. Nothing was changed.</p>','<button class="main" data-b="x">Close</button>');
 }
 // Asks before work is replaced. Nothing is merged: the saved file is the way back.
 function offer(f){
   const here=work();
-  if(!verses(here.chapters)){finish(f,here);return}
+  // Without reviews of its own the file does not replace those here, so nobody is asked about them.
+  if(!isWork({...here,items:f.items&&here.items})){finish(f,here);return}
   // A file replaces only the work that the reader was asked about, or has a copy of. That work is kept as text, because the lists change
   // in place. If it is another by now, from another tab or a storage that can be read again, the question comes back.
-  const open=known=>{const now=work();if(now.stale||JSON.stringify(now)===known)finish(f,now);else offer(f)},asked=JSON.stringify(here);
-  step('Save your current work first?',`<p>Opening the file replaces your whole translation in this browser.</p><dl><dt>Now here</dt><dd>${amount(here.chapters)}</dd><dt>In the file</dt><dd>${amount(f.chapters)}${f.when&&', saved '+f.when}</dd></dl>`,
+  const seen=({items,...rest})=>JSON.stringify([rest,f.items&&items]);
+  const open=known=>{const now=work();if(now.stale||seen(now)===known)finish(f,now);else offer(f)},asked=seen(here);
+  const both=({chapters,items},none)=>`Translation: ${amount(chapters)}<br>Reviews: ${items?reviews(items):none}`;
+  step('Save your current work first?',`<p>Opening the file replaces your whole translation${f.items?' and your reviews':''} in this browser.</p><dl><dt>Now here</dt><dd>${both(here,'could not be read')}</dd><dt>In the file</dt><dd>${both(f,'none, yours stay as they are')}${f.when&&'<br>Saved '+f.when}</dd></dl>`,
     `<button class="main" data-b="save">Save and open</button><button data-b="skip">Open without saving</button>${CANCEL}`,{
     skip:()=>open(asked),
     save:async()=>{
-      const t=turn,now=work(),copy=JSON.stringify(now),kept=await keep(now.chapters);
+      const t=turn,now=work(),copy=seen(now),kept=await keep(now);
       if(!kept||!live(t))return;
       if(kept.sure){open(copy);return}
       step('Is the file saved?',`<p>Check that <b>${kept.name}</b> is in your downloads. The page cannot see that for you.</p>`,
@@ -2009,11 +2039,12 @@ function dueDay(x,day){
 // kept: the text of the record when it could last be read. waiting: the changes that the storage has not taken yet. They are kept
 // as changes and not as a result, because another tab may have changed the record by the time they are stored.
 let kept=null,waiting=[];
+const isPlain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const look=()=>{try{kept=localStorage.getItem(RECORD);return true}catch(e){return false}};
 function record(){
   let o;try{o=JSON.parse(kept)}catch(e){}
   const items=o?.items,[day,n]=Array.isArray(o?.today)?o.today:[],today=now();
-  const r={items:items&&typeof items==='object'&&!Array.isArray(items)?items:{},today:[today,day===today&&Number.isInteger(n)&&n>0?n:0]};
+  const r={items:isPlain(items)?items:{},today:[today,day===today&&Number.isInteger(n)&&n>0?n:0]};
   waiting.forEach(change=>change(r));
   return r;
 }
@@ -2028,9 +2059,18 @@ function mark(id,right,inReview){
     // Not due any more: another tab was faster.
     else if(due){const step=x[0]+1;if(step<GAPS.length)items[id]=[step,plus(day,GAPS[step])];else delete items[id]}
   });
-  if(look())try{const text=JSON.stringify(record());localStorage.setItem(RECORD,text);kept=text;waiting=[]}catch(e){}
+  if(look())put(record());
   badge();
 }
+// Stores the record. Nothing waits after that: it is in it, or it was replaced with the rest.
+function put(o){
+  const text=JSON.stringify(o);
+  try{localStorage.setItem(RECORD,text)}catch(e){return false}
+  kept=text;waiting=[];
+  return true;
+}
+// The reviews of a file in place of those here. The count of the day stays: it is about the day and not about the items.
+function putItems(items){const done=put({...record(),items});badge();return done}
 const formOf=id=>{const[c,v,n]=id.slice(2).split(':').map(Number);return id===`f:${c}:${v}:${n}`?formAt(c-1,v-1,n-1):undefined};
 // A form is one item wherever it stands, under the place where it went wrong first.
 function sameForm(items,id){
@@ -2120,11 +2160,25 @@ function review(){
       return id[0]==='f'?`<li>${greek(x.t)}<span>${esc(x.f)}</span>${refs([x.v])}</li>`:`<li class="wide"><span lang="grc">${line(x.words)}</span>${refs([x.v-1])}</li>`;
     };
     const right=ids.length-missed.length,more=agenda().portion.length;
+    // Without a copy for two weeks the work is at risk, and this is the moment when it has grown. A day still to come is from a clock
+    // that was wrong.
+    const day=lastCopy(),remind=isWork(work())&&!(day<=now()&&plus(day,14)>now());let busy=false;
     view(REVIEW,'Finished',`<h3>${right} of ${ids.length} right the first time</h3>`
       +(missed.length?`<p class="s">These come back tomorrow:</p><ul>${missed.map(row).join('')}</ul>`:'')
       +(right>known.length?'<p class="s">The others come back later: each time after a longer break.</p>':'')
       +(known.length?`<p class="s">${tally(known)} right four times in a row, the last time after three weeks. You know ${known.length===1?'it':'them'}: no more reviews.</p>`:'')
-      +`<div class="b"><button class="main" data-b="home">Done for today</button>${more?`<button data-b="review">Go on with ${more} more</button>`:''}</div>`,{review},'.main');
+      +`<div class="b"><button class="main" data-b="home">Done for today</button>${more?`<button data-b="review">Go on with ${more} more</button>`:''}</div>`
+      +(remind?`<div class="remind"><p class="s">Your work is kept only in this browser. ${lastSaved(day)}</p><div class="b"><button data-b="save">Save to file</button></div></div><p role="status"></p>`:''),
+      {review,async save(b){
+        // A second click must not open a second window.
+        if(busy)return;
+        busy=true;
+        const kept=await keep(work());
+        busy=false;
+        // The reader may have closed the window without saving, or left this screen.
+        if(!kept||!b.isConnected)return;
+        X.querySelector('.remind').remove();tell(told(kept));X.querySelector('.main').focus();
+      }},'.main');
   }
   next();
 }
