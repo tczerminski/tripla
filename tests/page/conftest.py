@@ -53,13 +53,26 @@ def lesson(john):
 
 @pytest.fixture
 def review(reader, lesson):
-    """Opens the page on a day, with these items and this count of the day in its record."""
+    """Opens the page on a day, with these items and this count of the day in its record, and
+    with other records beside it."""
 
-    def new(items=None, today=None, address="#6", day=TODAY, hour=12, zone=ZONE, **options):
+    def new(
+        items=None,
+        today=None,
+        address="#6",
+        day=TODAY,
+        hour=12,
+        zone=ZONE,
+        beside=None,
+        **options,
+    ):
         r = reader(**{"script": seeded(1), "zone": zone, **options})
         check = Review(r, lesson, zone).set_time(day, hour)
+        records = dict(beside or {})
         if items is not None:
-            r.seed({KEY: {"items": items, "today": today or [day.isoformat(), 0]}})
+            records[KEY] = {"items": items, "today": today or [day.isoformat(), 0]}
+        if records:
+            r.seed(records)
         r.open(address)
         return check
 

@@ -273,7 +273,7 @@ def test_the_file_holds_every_chapter_with_text_and_nothing_else(reader, zone, n
     r.expect_dialog("My work", name)
     file = json.loads(text)
     chapters = file.pop("chapters")
-    assert file == {"format": "tripla", "version": 1, "saved": now}
+    assert file == {"format": "tripla", "version": 1, "saved": now, "review": {"items": {}}}
     assert list(chapters) == ["1", "6", "10"]
     assert all(set(chapter) == {"mine"} for chapter in chapters.values())
     assert contents(chapters) == {n: content(HERE[key(n)]) for n in (1, 6, 10)}
