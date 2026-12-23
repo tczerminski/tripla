@@ -27,7 +27,7 @@ from backbone_player import (
     wrong_kind,
 )
 from exercises import APART, PAIRS, Check, once_per_chapter, seeded
-from pages import build_page
+from pages import build_page, split_page
 from reader import RED
 from test_layout import copy_of_the_page
 
@@ -96,7 +96,7 @@ def test_a_choice_tells_what_the_exercise_is(reader):
         ),
         (
             BACKBONE,
-            "The verb that carries the sentence, and what hangs on it.",
+            "The main verb, and what hangs on it.",
             "ἠγάπησεν ← ὥστε ← ἵνα",
         ),
     ]:
@@ -249,7 +249,7 @@ def test_every_wrong_word_gets_its_own_reason(played, sentences, chapter):
 
 
 @pytest.mark.parametrize("chapter", CHAPTERS)
-def test_every_verb_that_carries_the_sentence_is_asked_for(played, sentences, chapter):
+def test_every_main_verb_is_asked_for(played, sentences, chapter):
     for it in all_came(played, chapter):
         s = sentences[chapter][it["id"]]
         # The last one leads on.
@@ -329,7 +329,7 @@ def test_the_glance_shows_every_clause_in_its_place(played, sentences, chapter):
         steps = [place[depth] for depth in sorted(place)]
         assert all(b - a >= 12 for a, b in zip(steps, steps[1:], strict=False))
         assert CREDIT in it["glance"]["text"]
-        assert "In red: what carries the sentence." in it["glance"]["text"]
+        assert "In red: the main verbs." in it["glance"]["text"]
 
 
 @pytest.mark.parametrize("chapter", CHAPTERS)
@@ -662,10 +662,10 @@ def test_leaving_anywhere_and_coming_back_starts_afresh(reader, tmp_path):
             check.open(BACKBONE)
             # Afresh: nothing of the last visit is left.
             expect(check.dialog).to_contain_text("John 3:19 · 1 of 1")
-            check.question("Two verbs carry this sentence. Find both.")
+            check.question("This sentence has two main verbs. Find both.")
             expect(check.status).to_have_text(START)
             expect(check.dialog.locator("button:disabled, [aria-pressed=true]")).to_have_count(0)
-            assert r.in_focus() == "Two verbs carry this sentence. Find both."
+            assert r.in_focus() == "This sentence has two main verbs. Find both."
             go_to(check, step)
             if way == "Escape":
                 keyboard.press("Escape")
@@ -728,7 +728,7 @@ def words(check):
 
 def test_john_3_16(reader, sentences):
     check = at(reader, sentences, 3, "3:16:1")
-    check.question("Which verb carries the sentence?")
+    check.question("Which is the main verb?")
     expect(words(check)).to_have_count(25)
     expect(check.status).to_have_text(START)
     for word, reason in [
@@ -736,7 +736,7 @@ def test_john_3_16(reader, sentences):
         ("ἔδωκεν,", "ἔδωκεν stands in the clause that ὥστε opens."),
         (
             "πιστεύων",
-            "πιστεύων is a participle: it describes, it does not carry the sentence.",
+            "πιστεύων is a participle: it describes, it is not a main verb.",
         ),
         ("ἀπόληται", "ἀπόληται stands in the clause that ἵνα opens."),
         ("ἔχῃ", "ἔχῃ stands in the clause that ἵνα opens."),
@@ -747,7 +747,7 @@ def test_john_3_16(reader, sentences):
         expect(button).to_be_disabled()
         # On the question, or on a word that is still open.
         focus = check.r.in_focus()
-        assert focus == "Which verb carries the sentence?" or focus in sentences[3]["3:16:1"].words
+        assert focus == "Which is the main verb?" or focus in sentences[3]["3:16:1"].words
     check.button("ἠγάπησεν").click()
 
     check.question("What does ὥστε bring in?")
@@ -787,12 +787,12 @@ def test_john_3_16(reader, sentences):
 @pytest.mark.parametrize(("chosen", "other"), [("content", "reason"), ("reason", "content")])
 def test_john_3_19_is_an_open_question(reader, sentences, chosen, other):
     check = at(reader, sentences, 3, "3:19:1")
-    check.question("Two verbs carry this sentence. Find both.")
+    check.question("This sentence has two main verbs. Find both.")
     check.button("ἐστιν").click()
     expect(check.status).to_have_text(MORE)
     # The same word again is no second verb.
     check.button("ἐστιν").click()
-    check.question("Two verbs carry this sentence. Find both.")
+    check.question("This sentence has two main verbs. Find both.")
     expect(check.status).to_have_text(MORE)
     assert check.r.in_focus()
     check.button("ἦν").click()
@@ -818,8 +818,7 @@ def test_john_3_19_is_an_open_question(reader, sentences, chosen, other):
             3,
             "3:30:1",
             "αὐξάνειν,",
-            "αὐξάνειν is an infinitive: it depends on another word, "
-            "it does not carry the sentence.",
+            "αὐξάνειν is an infinitive: it depends on another word, it is not a main verb.",
         ),
         (
             3,
@@ -845,9 +844,7 @@ def test_an_infinitive_and_a_verb_inside_a_phrase(
         (21, 12, "Δεῦτε", "Δεῦτε points (“come!”)."),
     ],
 )
-def test_a_word_that_points_is_no_verb_that_carries(
-    reader, tmp_path, chapter, verse, pointer, reason
-):
+def test_a_word_that_points_is_no_main_verb(reader, tmp_path, chapter, verse, pointer, reason):
     path = copy_of_the_page(tmp_path).with_name(f"{chapter:02}.json")
     data = chapter_file(chapter)
     greek = data["verses"][verse - 1]["greek"]
@@ -865,7 +862,7 @@ def test_a_word_that_points_is_no_verb_that_carries(
     check = Check(reader(script=seeded(1)).open(f"#{chapter}", page=tmp_path / "index.html"))
     play(check, fitting(data), 100, stop=s["id"])
     words(check).get_by_text(greek[n - 1]["text"], exact=True).click()
-    expect(check.status).to_have_text(f"✗ Incorrect. {reason} It does not carry the sentence.")
+    expect(check.status).to_have_text(f"✗ Incorrect. {reason} It is not a main verb.")
 
 
 CONTRAST = r"""() => {
@@ -1242,6 +1239,22 @@ def test_a_verb_that_is_found_is_no_open_answer(reader, sentences):
     check.button("ἐστιν").click()
     check.button("δέ").click()
     expect(words(check).nth(3)).to_be_focused()
+
+
+# The term of the textbooks
+
+
+def test_no_verb_of_the_page_carries_a_sentence():
+    before, chapters, after = split_page()
+    # Of what is written by hand: the description of the page, its texts and its comments. The
+    # word may stand in the data, where people carry things: only hints and notes speak of verbs.
+    lines = after.split("\n")
+    [notes] = [line for line in lines if line.startswith("const Z=")]
+    by_hand = before + "\n".join(line for line in lines if line != notes)
+    assert re.findall(r".{0,60}\bcarr(?:y|ies|ied|ying)\b.{0,60}", by_hand, re.IGNORECASE) == []
+    hints = [hint[2] for verses in chapters for verse in verses for hint in verse["h"]]
+    picture = r"\bcarr(?:y|ies)\b[^.]*\b(?:sentence|clause)"
+    assert [text for text in [*hints, notes] if re.search(picture, text, re.IGNORECASE)] == []
 
 
 # Who made it

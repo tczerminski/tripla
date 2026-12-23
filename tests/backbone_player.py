@@ -31,12 +31,11 @@ KINDS = {
 }
 OPTIONS = [f"{kind.capitalize()}: {question}" for kind, question in KINDS.items()]
 QUESTIONS = {
-    1: "Which verb carries the sentence?",
-    2: "Two verbs carry this sentence. Find both.",
-    3: "Three verbs carry this sentence. Find all three.",
-    4: "Four verbs carry this sentence. Find all four.",
-    5: "Five verbs carry this sentence. Find all five.",
-    6: "Six verbs carry this sentence. Find all six.",
+    1: "Which is the main verb?",
+    2: "This sentence has two main verbs. Find both.",
+    3: "This sentence has three main verbs. Find all three.",
+    4: "This sentence has four main verbs. Find all four.",
+    5: "This sentence has five main verbs. Find all five.",
 }
 LEFT_OUT = "words left out"
 START = "Choose a word in the sentence."
@@ -123,19 +122,19 @@ class Sentence:
             return f"{word} stands in the clause that {bare(texts[tuple(verb['link'])])} opens."
         call = "come" if letters(word).startswith("δευ") else "look"
         return {
-            "participle": f"{word} is a participle: it describes, it does not carry the sentence.",
+            "participle": f"{word} is a participle: it describes, it is not a main verb.",
             "infinitive": f"{word} is an infinitive: it depends on another word, "
-            "it does not carry the sentence.",
+            "it is not a main verb.",
             # True of "whom God sent" and of "he knows who opened" alike.
             "relative": f"{word} stands in a clause that is only a part of another one.",
-            "pointer": f"{word} points (“{call}!”). It does not carry the sentence.",
+            "pointer": f"{word} points (“{call}!”). It is not a main verb.",
         }[verb["why"]]
 
     def bare_word(self, i):
         return bare(self.words[i])
 
     def named(self):
-        """The verbs that carry it, as the page names them when all are found."""
+        """Its main verbs, as the page names them when all are found."""
         return ", ".join(self.bare_word(i) for i in self.main)
 
 
@@ -166,7 +165,7 @@ LOOK = (
     SEE
     + r"""
 const HEADS = {
-  verbs: /^(Which verb carries the sentence\?|\w+ verbs carry this sentence\..*)$/,
+  verbs: /^(Which is the main verb\?|This sentence has \w+ main verbs\..*)$/,
   link: /^What does \S+ bring in\?$/,
   glance: /^The sentence at a glance$/,
   end: /^\d of \d right the first time$/,
