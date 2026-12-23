@@ -16266,6 +16266,10 @@
         [
           30,
           16
+        ],
+        [
+          31,
+          17
         ]
       ],
       "clauses": [
@@ -16329,7 +16333,7 @@
           "kinds": [
             "purpose"
           ],
-          "note": "The main clause is left out or comes only later; the clause gives the aim.",
+          "note": "The clause that ἵνα serves comes only later: οὕτως ποιῶ.",
           "checked": false
         },
         {
@@ -16377,7 +16381,7 @@
               17
             ]
           ],
-          "depth": 2
+          "depth": 0
         },
         {
           "words": [
@@ -16402,7 +16406,7 @@
               15
             ]
           ],
-          "depth": 3,
+          "depth": 1,
           "link": [
             31,
             11
@@ -16446,17 +16450,6 @@
           "link": [
             31,
             11
-          ]
-        },
-        {
-          "word": [
-            31,
-            17
-          ],
-          "why": "link",
-          "link": [
-            31,
-            6
           ]
         }
       ]

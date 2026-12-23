@@ -25,6 +25,7 @@ Behaviour that is correct but surprising.
 - **A chapter with hints but no links is refused.** With neither file it is skipped, and an older JSON of that chapter stays where it is.
 - **A chapter without labels gets no `sentences`.** With labels it needs one for every linking word: one that is missing stops the build.
 - **A linking word can come or go when the rules in `syntax.py` change**, and the build then refuses the labels of that chapter until they are set right.
+- **After a change of `syntax.py` run `extract.py`.** The tests read the committed `syntax.tsv`, because the trees are not in the repository. Without the run they check the old rows, and the change shows only in the small trees.
 - **Files must be named `NN.tsv`**, with two digits. `1.tsv` is refused, because ignoring it would lose its hints without a word.
 - **A correction of English links replaces the whole verse**, and its text joined together must equal the BSB exactly.
 - **Lists of words without a counterpart are not errors.** They are printed to be read.

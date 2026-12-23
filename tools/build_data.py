@@ -52,8 +52,11 @@ def row(verse):
 
 
 def number(word):
-    """A word [verse, number in it] as one number. No verse has as many as 100 words."""
+    """A word [verse, number in it] as one number."""
     verse, n = word
+    if n > 99:
+        # It would be read as a word of the next verse.
+        raise ValueError(f"word {n} of verse {verse}: only 99 words of a verse can be packed")
     return verse * 100 + n
 
 

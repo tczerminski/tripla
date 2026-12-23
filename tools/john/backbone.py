@@ -40,7 +40,8 @@ def _verb(word, clause, role, code, clauses):
         return {"word": word, "why": "link", "link": _link(clause, clauses)}
     if role == "pointer":
         return {"word": word, "why": "pointer"}
-    mood = re.match("V-2?..([PN])", code)
+    # Letters only: in V-2API-3S the P is the voice, and a dot would take the 2 for the tense.
+    mood = re.match("V-2?[A-Z]{2}([PN])", code)
     return {"word": word, "why": NOT_FINITE[mood[1]] if mood else "relative"}
 
 

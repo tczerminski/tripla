@@ -58,6 +58,8 @@ MAIN = {
     (14, 16, 8): "δώσει",
     # "Because I live, you also will live", as the BSB and the UBG have it.
     (14, 19, 18): "ζήσετε",
+    # "So I do" is not a part of what the world shall know.
+    (14, 31, 17): "ποιῶ",
     (16, 15, 7): "ἐστιν",
     # The verb of ἵνα, after ἣν ἠγάπησάς με.
     (17, 26, 17): "ᾖ",
@@ -99,6 +101,8 @@ HANGS_ON = {
     # "He was a thief and took what was put in": both are the reason why he said it.
     ((12, 6, 21), "ἐβάσταζεν"): ((12, 6, 1), "εἶπεν"),
     ((14, 19, 13), "ὅτι"): ((14, 19, 18), "ζήσετε"),
+    # "That the world may know ..., so I do."
+    ((14, 31, 2), "ἵνα"): ((14, 31, 17), "ποιῶ"),
     # "What is this that he says to us, 'A little while ...', and 'Because I go to the Father'?"
     # The tree joins the second quotation to the first; it goes with the question.
     ((16, 17, 27), "Ὅτι"): ((16, 17, 10), "ἐστιν"),
