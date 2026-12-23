@@ -2,8 +2,9 @@
 together with it. How a file is chosen, saved and refused at all is in test_files.py."""
 
 import json
+import random
 import re
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from hypothesis import event, example, given, settings
@@ -14,7 +15,7 @@ from backbone_player import BACKBONE
 from exercises import ENTRY, KEY, PAIRS, seeded
 from pages import page_of
 from reader import SAVED, Reader
-from review import ZONE, Review, after, held, tally
+from review import TODAY, ZONE, Review, after, held, tally
 from test_files import (
     HERE,
     OTHER,
@@ -33,7 +34,7 @@ from test_files import (
     was_opened,
 )
 from test_review_record import FORM, slip_in_backbone, slip_in_pairs
-from test_save_window import window
+from test_save_window import held_at, let_go, window
 from test_saved import faulty, set_fault
 
 QUESTION = "Save your current work first?"
@@ -43,6 +44,10 @@ BEFORE_REVIEWS = "c76070a"
 MINE = {"w:φῶς": [0, after(0)], FORM: [2, after(5)], "s:3:16:1": [3, after(-40)]}
 THEIRS = {"w:φῶς": [3, after(20)], "w:ζωή": [1, after(-1)]}
 MISSING = "Your reviews could not be read and are not in the file."
+UNREAD = (
+    "Your reviews in this browser could not be read, so a file cannot replace them. "
+    "Nothing was changed."
+)
 MINE_SAID, THEIRS_SAID = "1 word, 1 form and 1 sentence", "2 words"
 
 
@@ -211,6 +216,33 @@ def test_a_file_with_reviews_replaces_both(review, lesson):
     for one in (check, other):
         one.expect_disc(check.stored())
     r.open("#6")
+    assert check.disc() == f"{ENTRY} (1 to review today)"
+
+
+@pytest.mark.parametrize("count", [0, 4, 9, 10, 12])
+def test_opening_a_file_keeps_the_count_of_the_day(review, lesson, count):
+    # What was reviewed today stays reviewed, else a file would be a way to twenty items a day.
+    check = review(MINE, [after(0), count])
+    due = {i: [1, after(0)] for i in lesson.some(8, 4, 3)}
+    check.r.my_work().choose_file(with_reviews(due))
+    answer(check.r)
+    check.r.expect_dialog("Opened")
+    assert check.content() == (due, count)
+    left = f"{ENTRY} ({10 - count} to review today)" if count < 10 else ENTRY
+    assert check.disc() == left
+    close(check.r)
+    check.open()
+    check.expect_told()
+    check.r.open("#6")
+    assert check.disc() == left
+
+
+def test_opening_a_file_does_not_bring_a_count_of_yesterday_back(review):
+    check = review(MINE, [after(-1), 10])
+    check.r.my_work().choose_file(with_reviews(THEIRS))
+    answer(check.r)
+    check.r.expect_dialog("Opened")
+    assert check.content() == (THEIRS, 0)
     assert check.disc() == f"{ENTRY} (1 to review today)"
 
 
@@ -388,6 +420,44 @@ def test_an_answer_held_in_memory_does_not_come_back_after_a_file_was_opened(rev
     assert items(check.r) == THEIRS | {new: [0, after(1)]}
 
 
+@pytest.mark.parametrize("since", ["the choice of the file", "the answer"])
+def test_a_read_refused_at_any_moment_opens_all_of_a_file_or_nothing(review, since):
+    """The first, the second... read from this moment on fails."""
+    here = {k: json.dumps(v) for k, v in HERE.items()} | {KEY: ODD_RECORD}
+    r = review(beside=here, script=faulty() + seeded(1)).r
+    title, ends = r.dialog.get_by_role("heading"), set()
+    for nth in range(1, 200):
+        r.my_work()
+        if since == "the choice of the file":
+            fail_at(r, "getItem", nth)
+            r.choose_file(BOTH)
+        else:
+            r.choose_file(BOTH)
+            r.expect_dialog(QUESTION)
+            fail_at(r, "getItem", nth)
+            r.in_dialog("Open without saving").click()
+        expect(title).to_have_text(re.compile("^(Save your|Opened|The file could not)"))
+        calls = r.page.evaluate("calls.getItem")
+        r.page.evaluate("window.failing = []")
+        end = title.text_content()
+        ends.add(end)
+        if end == "Opened":
+            assert_replaced(r, BOTH)
+            assert items(r) == THEIRS, nth
+            r.seed(here).open("#6")
+        else:
+            assert end == QUESTION or "Nothing was changed." in r.dialog.inner_text(), nth
+            close(r)
+            assert_put_back(r, here)
+            assert r.fields()[:3] == ["Potem odszedł", "", "trzeci"], nth
+        if calls < nth:
+            break
+    # Every chapter is read, and the reviews.
+    assert 22 < nth < 199
+    whole = QUESTION if since == "the choice of the file" else "Opened"
+    assert {"The file could not be opened", whole} <= ends
+
+
 # Only the reviews that the reader was asked about
 
 
@@ -442,35 +512,75 @@ Storage.prototype.getItem = function (key) {{
 }};"""
 
 
-@pytest.mark.parametrize("since", ["the opening of the page", "the question", "the copy"])
-def test_reviews_out_of_reach_are_not_replaced(review, since):
-    first = since == "the opening of the page"
-    script = DENIED.replace("NOW", "true" if first else "false")
-    r = review(MINE, beside=HERE, script=script + seeded(1)).r
+def expect_reviews_unread(r):
+    """The end of an opening: the reader is told why, and nothing more is offered."""
+    r.expect_dialog("The file could not be opened")
+    expect_said(r, UNREAD)
+    assert names(r) == ["Close"]
+
+
+@pytest.mark.parametrize("translation", [HERE, {}], ids=["with a translation", "without"])
+@pytest.mark.parametrize("file", [BOTH, with_reviews({}, {6: ["dobry"]})], ids=["two", "none"])
+def test_a_file_with_reviews_is_not_offered_when_those_here_cannot_be_read(
+    review, translation, file
+):
+    # Every answer to the question would fail, so there is no question.
+    r = review(MINE, beside=translation, script=DENIED.replace("NOW", "true") + seeded(1)).r
+    before = r.storage()
+    r.my_work().choose_file(file)
+    expect_reviews_unread(r)
+    r.in_dialog("Close").click()
+    expect(r.dialog).to_have_count(0)
+    assert r.writes() == []
+    assert r.storage() == before
+    # As soon as they can be read, the same file is asked about.
+    r.page.evaluate("window.denied = false")
+    r.my_work().choose_file(file)
+    r.expect_dialog(QUESTION, MINE_SAID)
+
+
+def test_a_file_without_reviews_opens_though_those_here_cannot_be_read(review):
+    r = review(MINE, beside=HERE, script=DENIED.replace("NOW", "true") + seeded(1)).r
+    record = r.storage()[KEY]
+    r.my_work().choose_file(OTHER)
+    answer(r)
+    r.expect_dialog("Opened", "3 chapters, 4 verses")
+    assert_replaced(r, OTHER)
+    assert r.storage()[KEY] == record
+
+
+@pytest.mark.parametrize(
+    ("since", "button"),
+    [
+        ("the question", "Open without saving"),
+        ("the question", "Save and open"),
+        ("the copy", "It is there, open the other file"),
+        ("the saving", None),
+    ],
+)
+def test_reviews_out_of_reach_are_not_replaced(review, since, button):
+    script = DENIED.replace("NOW", "false") + seeded(1)
+    if since == "the saving":
+        script = window(wait="write") + script
+    r = review(MINE, beside=HERE, script=script).r
     before = r.storage()
     r.my_work().choose_file(BOTH)
     r.expect_dialog(QUESTION)
-    button = "Open without saving"
     if since == "the copy":
         r.save_file("Save and open")
         r.expect_dialog("Is the file saved?")
-        button = "It is there, open the other file"
+    if since == "the saving":
+        r.in_dialog("Save and open").click()
+        held_at(r, "write")
     r.page.evaluate("window.denied = true")
-    r.in_dialog(button).click()
-    # Asked again or refused: either way nobody said yes to losing what is there.
-    title = r.dialog.get_by_role("heading")
-    expect(title).to_have_text(re.compile(f"^(The file could not be opened|{re.escape(QUESTION)})"))
+    if since == "the saving":
+        let_go(r)
+    else:
+        r.in_dialog(button).click()
+    expect_reviews_unread(r)
+    assert r.writes() == []
     assert r.storage() == before
     assert r.fields()[:3] == ["Potem odszedł", "", "trzeci"]
-
-
-def test_reviews_out_of_reach_are_not_taken_for_none(review):
-    r = review(MINE, script=DENIED.replace("NOW", "true") + seeded(1)).r
-    before = r.storage()
-    r.my_work().choose_file(BOTH)
-    title = r.dialog.get_by_role("heading")
-    expect(title).to_have_text(re.compile(f"^(The file could not be opened|{re.escape(QUESTION)})"))
-    assert r.storage() == before
 
 
 # The first is kept from the page all the time, the second only after the page has read it.
@@ -510,18 +620,49 @@ def test_reviews_out_of_reach_are_said_to_be_missing_from_the_file(review, read)
     assert other.storage()[KEY] == record
 
 
-def test_reviews_missing_from_the_copy_are_asked_about_when_they_can_be_read(review):
-    r = review(MINE, beside=HERE, script=DENIED.replace("NOW", "true") + seeded(1)).r
-    before = r.storage()
-    r.my_work().choose_file(BOTH)
-    r.expect_dialog(QUESTION)
-    _, text = r.save_file("Save and open")
-    assert "review" not in json.loads(text)
-    r.expect_dialog("Is the file saved?")
-    r.page.evaluate("window.denied = false")
-    r.in_dialog("It is there, open the other file").click()
-    r.expect_dialog(QUESTION, MINE_SAID)
-    assert r.storage() == before
+# Weeks in two browsers
+
+
+@pytest.mark.parametrize("seed", range(2))
+def test_weeks_of_reviews_go_on_in_another_browser_and_back(review, lesson, seed):
+    """Random mistakes on random days. The file is carried to a second browser and later back to
+    the first, whose old reviews it replaces. The record is judged after every answer."""
+    chance = random.Random(seed)
+    kept = {i: [k % 4, after(0)] for k, i in enumerate(lesson.some(6, 5, 4))}
+    check, other = review(kept, beside=HERE), review()
+    day, seen = TODAY, {"wrong": 0, "known": 0, "steps": set()}
+    for part in range(3):
+        for _ in range(5):
+            day += timedelta(chance.choice([1, 2, 3, 8]))
+            check.set_time(day).look_again()
+            before = check.stored()
+            assert check.disc() == lesson.disc(before, day)
+            if lesson.portion(before, day):
+                check.start()
+                plan = {i: "first" for i in kept if chance.random() < 0.3}
+                log = check.play(plan=plan)
+                stored = check.expect_followed(before, log)
+                seen["wrong"] += sum(1 for it in log["askings"] if it["wrong"])
+                seen["known"] += len(held(before)["items"]) - len(held(stored)["items"])
+                seen["steps"] |= {step for step, _ in held(stored)["items"].values()}
+                check.page.keyboard.press("Escape")
+        if part == 2:
+            break
+        carried = items(check.r)
+        _, text = check.r.my_work().save_file()
+        close(check.r)
+        check, other = other, check
+        check.set_time(day).look_again()
+        count = check.content()[1]
+        check.r.my_work().choose_file(text)
+        if part == 1:
+            answer(check.r)
+        check.r.expect_dialog("Opened", "3 chapters, 5 verses")
+        close(check.r)
+        assert check.content() == (carried, count)
+        kept = carried
+    # The run has been through what it is meant to try.
+    assert seen["wrong"] > 3 and seen["known"] and len(seen["steps"]) > 2, seen
 
 
 # An older page
