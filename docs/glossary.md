@@ -45,7 +45,7 @@ Names as they appear in the data and the code.
 | **main verb** (`main`) | The verb without which the sentence falls apart: everything else hangs on it. One sentence can have several. |
 | **`why`** | Why a verb form is not a main verb: `relative` (in a relative clause or an indirect question), `participle`, `infinitive`, `pointer` (a pointing word), or `link` (under a linking word). Not the **kind** "reason". |
 | **open question** | A link with more than one right kind. |
-| **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth. |
+| **at a glance** | The end of a sentence in "Find the backbone": its clauses under one another, set in by their depth, and below them the translation (`said`, ADR 0016). |
 | **round** | One go at an exercise: up to six pairs, up to five words to take apart, or up to five sentences and those that come back. |
 | **review** | "Today's review" in "Check yourself": what went wrong in an exercise is asked again on later days (`review`, ADR 0012). |
 | **item** | A word, a form or a sentence that has gone wrong and waits for its next review. In the record `tripla-review`: `items`, by an id such as `w:φῶς`, `f:3:16:3` or `s:3:16:1`. |

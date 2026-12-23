@@ -78,6 +78,7 @@ Behaviour that is correct but surprising.
 - **A round can begin with a long sentence**, if the only short one closed the round before.
 - **A round can hold sentences that came up before.** The last few of a chapter are filled up to five, and the added ones then count for the next pass.
 - **The place of a sentence is the verse where it begins**, and its end can be verses away (13:2-4).
+- **The translation at a glance can have nothing in red**, where it has no word of its own for the main verb: 16:17:9 in the BSB, 7:36:1 in the UBG. It can also dim a whole verse that the sentence touches (4:35:28 in the BSB), and for 5:4 the BSB has none (ADR 0016).
 - **A status that is there from the start is not read out by a screen reader.** So "✓ Correct", which opens a new view, is the description of whatever has the focus there.
 - **`#ex [role=status]` has a `min-height`, so in the flex column it may shrink below its text.** Where it sticks to the lower edge it needs `flex-shrink:0`, or the second line stands on the answers behind it.
 
