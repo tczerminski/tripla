@@ -1,13 +1,14 @@
 """The number of today's review in the header: a small red disc that moves nothing."""
 
 import re
+from datetime import timedelta
 
 import pytest
 from playwright.sync_api import expect
 
 from exercises import ENTRY
 from reader import OUTSIDE
-from review import after, number_on_disc
+from review import TODAY, after, number_on_disc
 from test_layout import BUTTONS, middle
 
 WIDTHS = [375, 768, 1040, 1341, 1366, 1439, 1440, 1920, 2560]
@@ -72,3 +73,23 @@ def test_a_screen_reader_hears_what_the_number_is(review, lesson):
     expect(check.heading(ENTRY)).to_be_visible()
     check.page.keyboard.press("Escape")
     expect(entry).to_be_focused()
+
+
+@pytest.mark.parametrize("width", [375, 1440])
+@pytest.mark.parametrize("change", ["the same number", "another number"])
+def test_a_press_on_the_disc_opens_the_dialog_though_the_number_is_drawn_anew(
+    review, lesson, width, change
+):
+    # A press into a window without the focus brings the focus first, and with it the number of
+    # now. A click is one only when its two ends meet in an element that is still there.
+    items = {i: [1, after(k)] for k, i in enumerate(lesson.some(2))}
+    check = review(items, width=width, height=800)
+    disc = check.r.box(check.entry.get_by_text("1", exact=True))
+    check.page.mouse.move(*middle(disc))
+    check.page.mouse.down()
+    if change == "another number":
+        check.set_time(TODAY + timedelta(1))
+    check.look_again()
+    check.page.mouse.up()
+    expect(check.heading(ENTRY)).to_be_visible()
+    assert number_on_disc(check) == ("1" if change == "the same number" else "2")
