@@ -5,6 +5,7 @@ The player clicks inside the page, as those in exercises.py do, and writes down 
 the tests judge it. Besides what is said there, it relies on this:
 - in the first step the words of the sentence are buttons in a text with lang="grc";
 - the longest text with lang="grc" is the sentence, and its words are divided by spaces;
+- where words are left out stands "…", an image with the name "words left out";
 - a clause at a glance is a list item: its Greek has lang="grc", and what is not Greek is its label.
 """
 
@@ -37,6 +38,7 @@ QUESTIONS = {
     5: "Five verbs carry this sentence. Find all five.",
     6: "Six verbs carry this sentence. Find all six.",
 }
+LEFT_OUT = "words left out"
 START = "Choose a word in the sentence."
 MORE = "✓ Correct. One more."
 
@@ -69,13 +71,24 @@ class Sentence:
         texts = {(v["verse"], n): w["text"] for v in verses for n, w in enumerate(v["greek"], 1)}
         places = sorted(tuple(w) for c in data["clauses"] for w in c["words"])
         number = {place: i for i, place in enumerate(places)}
+        # Words that follow each other in the chapter, also over the end of a verse.
+        order = {place: i for i, place in enumerate(texts)}
+        near = [order[b] == order[a] + 1 for a, b in zip(places, places[1:], strict=False)]
 
         def numbers(words):
             return [number[tuple(w)] for w in words]
 
+        def shown(words):
+            """These words as they are shown: with a mark wherever the text between is missing."""
+            parts = [self.words[words[0]]]
+            for a, b in zip(words, words[1:], strict=False):
+                parts += [self.words[b]] if b == a + 1 and near[a] else ["…", self.words[b]]
+            return parts
+
         self.id = data["id"]
         self.words = [texts[place] for place in places]
-        self.text = " ".join(self.words)
+        self.shown = shown(list(range(len(places))))
+        self.text = " ".join(self.shown)
         self.place = "John " + self.id.rsplit(":", 1)[0]
         self.main = numbers(data["main"])
         self.verbs = {number[tuple(v["word"])]: v for v in data["verbs"]}
@@ -86,7 +99,7 @@ class Sentence:
             if "link" in c:
                 label = " or ".join(c["kinds"])
                 links.append(Link(number[tuple(c["link"])], c["kinds"], c["note"], words))
-            text = " ".join(self.words[i] for i in words)
+            text = " ".join(shown(words))
             main = [self.words[i] for i in words if i in self.main]
             self.clauses.append(Clause(text, label, c["depth"], main))
         self.links = sorted(links, key=lambda link: link.word)
@@ -181,10 +194,14 @@ const paint = e => {
   }
   return [color, opacity, under].join(' / ');
 };
+const isGap = n => n.data.trim() === '…';
+// Whether every mark of words left out has its name and is nothing to press.
+const gaps = () => textNodes(dialog()).filter(isGap).map(n => n.parentElement)
+  .map(e => e.matches('[role=img]') && e.ariaLabel === 'words left out' && !e.closest('button'));
 // The Greek words of an element, each with the paint of its first letter.
 const painted = root => {
   const letters = textNodes(root)
-    .filter(n => n.parentElement.closest('[lang]').lang === 'grc')
+    .filter(n => n.parentElement.closest('[lang]').lang === 'grc' || isGap(n))
     .flatMap(n => { const p = paint(n.parentElement); return [...n.data].map(c => [c, p]); });
   const words = [];
   let word = null;
@@ -235,16 +252,20 @@ const allFaults = () => {
 # Plays rounds from the start. sentences: by place and text, which words and which kinds are right.
 # A mistake is made only in the sentences with a number in "at" (all of them without it), and in
 # one that has come back only with "again": words, kinds = 'one' or 'all' of the wrong answers.
-# With stop, the player leaves the exercise at the first question about this sentence.
+# With luck, chance alone tells in which sentences, also those that have come back, and whether
+# with a word or a kind; it is a chance of the player's own, because the page needs that of the
+# browser. With stop, the player leaves the exercise at the first question about this sentence.
 PLAY = (
-    "async ({sentences, offered, rounds, words, kinds, at, again, layout, last, stop}) => {"
+    "async ({sentences, offered, rounds, words, kinds, at, again, layout, last, stop,"
+    " luck, seed = 1}) => {"
     + LOOK
     + r"""
   const log = [];
   const wrongs = (some, how) => how === 'all' ? some : how === 'one' ? some.slice(0, 1) : [];
+  const roll = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   const see = () => ({
     kind: kind(), head: head(), text: text(dialog()), place: place(), verdict: verdict(),
-    ink: ink(/✓|Correct/), heard: heard(), faults: layout ? allFaults() : [],
+    ink: ink(/✓|Correct/), heard: heard(), gaps: gaps(), faults: layout ? allFaults() : [],
   });
   // Clicks what is wrong and tells what came of it.
   const miss = async (b, more) => {
@@ -270,7 +291,8 @@ PLAY = (
       if (!own) throw Error(`not a sentence to ask about: ${place()} ${sentence}`);
       if (stop && own.id === stop) return log;
       const back = !/ · \d of \d$/.test(place()), number = +place().match(/ · (\d)|$/)[1];
-      const failing = back ? again : !at || at.includes(number);
+      const failing = luck ? roll() < luck : back ? again : !at || at.includes(number);
+      if (luck) [words, kinds] = roll() < .5 ? ['one', 'none'] : ['none', 'one'];
       const it = {
         id: own.id, back, verbs: step, sentence: painted(greek()), buttons: wordButtons().map(text),
         said: all('[role=status]').map(text), missed: [], found: [], links: [],
@@ -313,7 +335,8 @@ PLAY = (
         range.selectNodeContents(first);
         return {
           words,
-          label: textNodes(li).filter(n => n.parentElement.closest('[lang]').lang !== 'grc')
+          label: textNodes(li)
+            .filter(n => n.parentElement.closest('[lang]').lang !== 'grc' && !isGap(n))
             .map(n => n.data).join('').trim(),
           left: range.getBoundingClientRect().left,
         };
@@ -352,3 +375,91 @@ def play(check, sentences, rounds=1, **plan):
     return check.page.evaluate(
         PLAY, {"sentences": known, "offered": list(KINDS), "rounds": rounds, **plan}
     )
+
+
+def missed(it):
+    """Whether a sentence got a wrong answer when it came."""
+    return bool(it["missed"] or any(view["missed"] for view in it["links"]))
+
+
+class Rounds:
+    """The rules of the order, as a model beside the page: which sentences a chapter still has
+    waiting in this pass, which one closed the last round, and what is on its way back. The page
+    chooses by chance, so the model does not foretell a round; it says of each step whether the
+    rules allow it."""
+
+    def __init__(self, own):
+        self.own, self.closed = own, None
+        self.size = min(5, len(own))
+        self.start()
+
+    def start(self):
+        """Coming in from the choices: a new pass, but the last round is not forgotten."""
+        self.waiting = set(self.own)
+        self.passes = 0
+        # How often a long sentence was asked while short ones were left for later rounds.
+        self.long_early = 0
+
+    def follow(self, r):
+        came = r["came"]
+        new = [it["id"] for it in came if not it["back"]]
+        assert len(set(new)) == len(new) == self.size
+        spare = max(0, self.size - len(self.waiting))
+        filling = [i for i in new if i not in self.waiting]
+        assert len(filling) == spare, "a sentence comes again before all have come"
+        asked, coming_back = [], {}
+        for n, it in enumerate(came):
+            own = self.own[it["id"]]
+            for other in coming_back:
+                coming_back[other][0] += 1
+            if it["back"]:
+                others, enough = coming_back.pop(own.id)
+                # The count includes the sentence itself.
+                assert others - 1 >= enough, f"{own.id} came back after {others - 1} others"
+            else:
+                self._new(own, asked, new, filling)
+                asked.append(own.id)
+                if missed(it):
+                    pending = self.size - len(asked) + len(coming_back)
+                    coming_back[own.id] = [0, min(2, pending)]
+            assert it["verbs"]["place"].endswith(
+                " · again" if it["back"] else f" · {len(asked)} of {self.size}"
+            ), n
+        assert not coming_back
+        wrong = [it["id"] for it in came if not it["back"] and missed(it)]
+        assert r["end"]["head"] == f"{self.size - len(wrong)} of {self.size} right the first time"
+        assert [row["greek"] for row in r["end"]["rows"]] == [self.own[i].text for i in wrong]
+        self.closed = came[-1]["id"]
+        if spare:
+            self.waiting = set(self.own) - set(filling)
+            self.passes += 1
+            return
+        self.waiting -= set(new)
+        if any(self.own[i].long for i in new) and any(not self.own[i].long for i in self.waiting):
+            self.long_early += 1
+        if not self.waiting:
+            self.waiting = set(self.own)
+            self.passes += 1
+
+    def _new(self, own, asked, new, filling):
+        later = new[len(asked) + 1 :]
+        if not asked:
+            assert own.id != self.closed or self.size == 1, "it closed the last round"
+        # The sentence that closed the last round may be the only short one, and then waits.
+        short_later = [i for i in later if not self.own[i].long and i != self.closed]
+        assert not own.long or not short_later, f"{own.id} is long and comes before short ones"
+        before = self.own[asked[-1]] if asked else None
+        if not before or not own.first_link or before.first_link != own.first_link:
+            return
+        # Which others could stand here instead.
+        could = set(later)
+        if own.id in filling:
+            could |= set(self.own)
+        elif not filling:
+            could |= self.waiting
+        others = [
+            i
+            for i in could - set(asked) - {own.id}
+            if self.own[i].long == own.long and self.own[i].first_link != own.first_link
+        ]
+        assert not others, f"{own.id} has the same first link as {before.id} before it"

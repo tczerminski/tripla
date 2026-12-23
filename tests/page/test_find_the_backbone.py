@@ -15,10 +15,13 @@ from backbone_player import (
     MORE,
     OPTIONS,
     QUESTIONS,
+    LEFT_OUT,
     START,
+    Rounds,
     bare,
     chapter_file,
     fitting,
+    missed,
     play,
     sentences_of,
     wrong_kind,
@@ -221,7 +224,8 @@ def test_the_first_question_shows_the_words_and_gives_nothing_away(played, sente
         assert it["verbs"]["head"] == QUESTIONS[len(s.main)]
         assert it["said"] == [START]
         # Every word looks like the others.
-        assert len({w["paint"] for w in it["sentence"]}) == 1, s.id
+        assert [w["text"] for w in it["sentence"]] == s.shown
+        assert len({w["paint"] for w in it["sentence"] if w["text"] != "…"}) == 1, s.id
         left = it["verbs"]["text"]
         for known in ("All exercises", BACKBONE, it["verbs"]["place"], it["verbs"]["head"], START):
             left = left.replace(known, "", 1)
@@ -262,8 +266,8 @@ def test_the_first_three_links_are_asked_about_with_their_clause(played, sentenc
         for view, link in zip(it["links"], s.asked, strict=True):
             assert view["head"] == f"What does {s.bare_word(link.word)} bring in?"
             assert view["options"] == OPTIONS
-            assert [w["text"] for w in view["sentence"]] == s.words
-            paint = [w["paint"] for w in view["sentence"]]
+            assert [w["text"] for w in view["sentence"]] == s.shown
+            paint = [w["paint"] for w in view["sentence"] if w["text"] != "…"]
             clause = {paint[i] for i in link.clause if i != link.word}
             rest = {p for i, p in enumerate(paint) if i not in link.clause}
             assert len(clause) <= 1 and len(rest) <= 1, s.id
@@ -316,7 +320,7 @@ def test_the_glance_shows_every_clause_in_its_place(played, sentences, chapter):
             (c.text, c.label) for c in s.clauses
         ]
         for shown, clause in zip(clauses, s.clauses, strict=True):
-            red = [w["text"] for w in shown["words"] if w["paint"].startswith(RED)]
+            red = [w["text"] for w in shown["words"] if (w["paint"] or "").startswith(RED)]
             assert red == clause.main, s.id
         # One step further in for each step down.
         place = {c.depth: shown["left"] for shown, c in zip(clauses, s.clauses, strict=True)}
@@ -358,6 +362,95 @@ def test_every_view_fits_a_phone_and_none_names_its_makers(played, chapter):
         views += [view["open"] for view in it["links"] if "open" in view]
     assert [fault for view in views for fault in view["faults"]] == []
     assert not any(re.search("Claude|teacher", view["text"]) for view in views)
+
+
+# Words left out, because someone's speech or another clause stands between
+
+IN_A_SENTENCE = {
+    "18:6:1": "ὡς οὖν εἶπεν αὐτοῖς … ἀπῆλθαν εἰς τὰ ὀπίσω καὶ ἔπεσαν χαμαί.",
+    "4:53:1": "ἔγνω οὖν ὁ πατὴρ ὅτι ἐκείνῃ τῇ ὥρᾳ ἐν ᾗ εἶπεν αὐτῷ ὁ Ἰησοῦς … καὶ ἐπίστευσεν "
+    "αὐτὸς καὶ ἡ οἰκία αὐτοῦ ὅλη.",
+    "16:17:9": "Τί ἐστιν τοῦτο ὃ λέγει ἡμῖν … καί Ὅτι ὑπάγω πρὸς τὸν Πατέρα;",
+}
+IN_A_CLAUSE = {
+    "9:31:1": ["ἀλλ’ … τούτου ἀκούει."],
+    "1:31:1": ["ἀλλ’ … διὰ τοῦτο ἦλθον ἐγὼ ἐν ὕδατι βαπτίζων."],
+    "13:2:1": [
+        "καὶ δείπνου γινομένου, τοῦ διαβόλου ἤδη βεβληκότος εἰς τὴν καρδίαν … εἰδὼς … "
+        "ἐγείρεται ἐκ τοῦ δείπνου"
+    ],
+    "21:23:15": ["οὐκ εἶπεν δὲ αὐτῷ ὁ Ἰησοῦς … ἀλλ’"],
+}
+
+
+def joined(words):
+    return " ".join(w["text"] for w in words)
+
+
+@pytest.mark.parametrize("sentence", IN_A_SENTENCE)
+def test_a_sentence_shows_where_words_are_left_out(played, sentence):
+    text, chapter = IN_A_SENTENCE[sentence], int(sentence.split(":")[0])
+    [it, *_] = [it for it in all_came(played, chapter) if it["id"] == sentence]
+    assert joined(it["sentence"]) == text
+    assert "…" not in it["buttons"]
+    assert all(joined(view["sentence"]) == text for view in it["links"])
+    ends = [row["greek"] for r in played(chapter)["wrong"] for row in r["end"]["rows"]]
+    assert text in ends
+
+
+@pytest.mark.parametrize("sentence", IN_A_CLAUSE)
+def test_a_clause_shows_where_words_are_left_out(played, sentence):
+    chapter = int(sentence.split(":")[0])
+    [it, *_] = [it for it in all_came(played, chapter) if it["id"] == sentence]
+    texts = [joined(clause["words"]) for clause in it["glance"]["clauses"]]
+    assert [text for text in texts if "…" in text] == IN_A_CLAUSE[sentence]
+
+
+def test_a_screen_reader_hears_that_words_are_left_out(played, reader, sentences):
+    named = []
+    for chapter in CHAPTERS:
+        for rounds in played(chapter).values():
+            for it in (it for r in rounds for it in r["came"]):
+                for view in (it["verbs"], *it["links"], it["glance"]):
+                    named += view["gaps"]
+            named += [mark for r in rounds for mark in r["end"]["gaps"]]
+    assert named
+    assert all(named)
+    check = at(reader, sentences, 18, "18:6:1")
+    expect(check.dialog.get_by_role("img", name=LEFT_OUT, exact=True)).to_have_text("…")
+    # Between the words: not reached with Tab, and nothing to answer.
+    expect(words(check)).to_have_count(11)
+
+
+# The rounds against a model of their rules
+
+
+@pytest.mark.parametrize("chapter", CHAPTERS)
+def test_a_long_sentence_comes_while_short_ones_are_waiting(played, sentences, chapter):
+    model = Rounds(sentences[chapter])
+    early = 0
+    for rounds in played(chapter).values():
+        model.start()
+        for r in rounds:
+            model.follow(r)
+        early += model.long_early
+    assert early
+
+
+@pytest.mark.parametrize("chapter", [2, 6])
+def test_three_passes_with_random_mistakes_follow_the_rules(reader, sentences, chapter):
+    own = sentences[chapter]
+    check = Check(reader(script=seeded(chapter)).open(f"#{chapter}"))
+    model, slips = Rounds(own), 0
+    # Two starts in one visit: the second one begins where the first has ended.
+    for seed in (1, 2):
+        model.start()
+        for r in play(check, own, 3 * len(own) // 5 + 2, luck=0.4, seed=seed):
+            model.follow(r)
+            slips += sum(map(missed, r["came"]))
+        assert model.passes >= 3
+        assert model.long_early
+    assert slips >= 10
 
 
 # What went wrong
@@ -427,10 +520,10 @@ def test_a_sentence_comes_back_only_once(reader, sentences):
 # Chapters with hardly anything to ask
 
 
-def page_with_sentences(root, chosen):
-    """The page with only these sentences in John 2, which are its own or nobody's."""
-    path = copy_of_the_page(root)
-    data = chapter_file(2)
+def page_with_sentences(root, chosen, chapter=2):
+    """The page with only these sentences in this chapter, which are its own or nobody's."""
+    path = copy_of_the_page(root).with_name(f"{chapter:02}.json")
+    data = chapter_file(chapter)
     data["sentences"] = [s for s in data["sentences"] if chosen(fitting(data).get(s["id"]))]
     path.write_text(json.dumps(data), encoding="utf-8")
     build_page(root)
@@ -457,10 +550,13 @@ def test_a_round_never_opens_with_the_sentence_that_closed_the_last(reader, tmp_
     """With two sentences chance alone would do so in every second round."""
     page, own = page_with_sentences(tmp_path, few(2))
     check = Check(reader(script=seeded(1)).open("#2", page=page))
+    model = Rounds(own)
     # Neither after "Another round" nor after a new start from the choices.
-    rounds = play(check, own, 8) + [r for _ in range(8) for r in play(check, own, 1)]
-    for one, two in zip(rounds, rounds[1:], strict=False):
-        assert one["came"][-1]["id"] != two["came"][0]["id"]
+    for start in [8, *[1] * 8]:
+        model.start()
+        for r in play(check, own, start):
+            assert r["came"][0]["id"] != model.closed
+            model.follow(r)
 
 
 def test_a_sentence_with_nothing_to_find_is_not_asked_about(reader, tmp_path):
@@ -470,6 +566,19 @@ def test_a_sentence_with_nothing_to_find_is_not_asked_about(reader, tmp_path):
     check = Check(reader(script=seeded(1)).open("#2", page=page))
     # The player stops at any other sentence.
     assert [news(r) for r in play(check, own, 3)] == [list(own)] * 3
+
+
+def test_a_chapter_with_nothing_to_find_does_not_offer_the_exercise(reader, tmp_path):
+    page, own = page_with_sentences(tmp_path, lambda s: s is None)
+    assert own == {}
+    check = Check(reader().open("#2", page=page))
+    for chapter, heads in [(2, ["Words"]), (3, ["Words", "Sentences"]), (2, ["Words"])]:
+        check.r.go(f"#{chapter}")
+        check.open()
+        shown = check.dialog.get_by_role("heading").all_inner_texts()
+        assert shown == ["Check yourself", *heads]
+        expect(check.choice(BACKBONE)).to_have_count(len(heads) - 1)
+        check.button("Back to the text").click()
 
 
 def test_markup_in_the_data_is_shown_and_not_obeyed(reader, tmp_path):
@@ -496,6 +605,89 @@ def test_markup_in_the_data_is_shown_and_not_obeyed(reader, tmp_path):
             if it["links"]:
                 assert "<b>note</b> &amp; <img src=x onerror=boom()>" in it["glance"]["text"]
         expect_returns(r, own)
+
+
+# Leaving in the middle
+
+STEPS = ["a verb found", "a wrong word", "a link", "a wrong kind", "the open question"]
+STEPS += ["the glance", "the end"]
+
+
+def go_to(check, step):
+    """From the first question about 3:19 to this step, with a mistake on the way."""
+
+    def click(name):
+        # From the inside, which is faster; what follows is waited for.
+        check.button(name).evaluate("b => b.click()")
+
+    click("ἐστιν")
+    if step == "a verb found":
+        return
+    click("κρίσις,")
+    expect(check.button("κρίσις,")).to_be_disabled()
+    if step == "a wrong word":
+        return
+    click("ἦν")
+    check.question("What does ὅτι bring in?")
+    if step == "a link":
+        return
+    click("Time: when?")
+    expect(check.button("Time: when?")).to_be_disabled()
+    if step == "a wrong kind":
+        return
+    click("Reason: why?")
+    if step == "the open question":
+        expect(check.button("Go on")).to_be_visible()
+        return
+    click("Go on")
+    expect(check.heading("The sentence at a glance")).to_be_visible()
+    if step == "the end":
+        # The sentence comes back, and is right this time.
+        click("Next sentence")
+        for name in ("ἐστιν", "ἦν", "Reason: why?", "Go on", "See the result"):
+            click(name)
+        expect(check.heading("0 of 1 right the first time")).to_be_visible()
+
+
+def test_leaving_anywhere_and_coming_back_starts_afresh(reader, tmp_path):
+    page, own = page_with_sentences(tmp_path, lambda s: s and s.id == "3:19:1", 3)
+    assert list(own) == ["3:19:1"]
+    r = reader(script=seeded(1)).open("#3", page=page)
+    check, keyboard = Check(r), r.page.keyboard
+    for step in STEPS:
+        exits = ["Escape", "All exercises", "another chapter"]
+        exits += ["Back to the text"] if step in ("the glance", "the end") else []
+        exits += ["John 3:19"] if step == "the end" else []
+        for way in exits:
+            check.open(BACKBONE)
+            # Afresh: nothing of the last visit is left.
+            expect(check.dialog).to_contain_text("John 3:19 · 1 of 1")
+            check.question("Two verbs carry this sentence. Find both.")
+            expect(check.status).to_have_text(START)
+            expect(check.dialog.locator("button:disabled, [aria-pressed=true]")).to_have_count(0)
+            assert r.in_focus() == "Two verbs carry this sentence. Find both."
+            go_to(check, step)
+            if way == "Escape":
+                keyboard.press("Escape")
+            elif way == "another chapter":
+                r.go("#4")
+                r.expect_chapter(4)
+                check.expect_closed()
+                r.go("#3")
+                r.expect_chapter(3)
+                continue
+            else:
+                check.button(way).click()
+            if way == "All exercises":
+                expect(check.heading("Check yourself")).to_be_visible()
+                assert r.in_focus() == "Check yourself"
+                keyboard.press("Escape")
+            check.expect_closed()
+            if way == "John 3:19":
+                expect(r.greek(19, 1)).to_be_focused()
+            else:
+                expect(check.entry).to_be_focused()
+    assert r.writes() == []
 
 
 # Chance
@@ -768,7 +960,7 @@ def press_on(check, target, key):
 
 def test_a_round_from_the_keyboard(reader, sentences):
     check = Check(reader(script=seeded(1)).open("#3"))
-    own = {(s.place, s.text): s for s in sentences[3].values()}
+    own = {(s.place, " ".join(s.words)): s for s in sentences[3].values()}
     assert check.entry.count() == 1
     check.entry.press("Enter")
     assert check.choice(BACKBONE).count() == 1
@@ -835,7 +1027,8 @@ COVERED = (
   const answers = all('[lang=grc] button, button').filter(b => b.closest('[lang]').lang === 'grc'
     || /^[A-Z][a-z]+: .*\?$/.test(text(b)));
   let scroller = answers[0];
-  while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+    scroller = scroller.parentElement;
   const found = new Set(), frame = () => new Promise(requestAnimationFrame);
   // What lets a click through can still be painted over an answer.
   const solid = document.createElement('style');
@@ -1061,3 +1254,12 @@ def test_the_sources_say_who_made_the_kinds_of_link(reader):
     expect(about).to_contain_text("Claude, an AI model")
     expect(about).to_contain_text(re.compile("no teacher has checked them", re.IGNORECASE))
     expect(footer).to_contain_text(re.compile("syntax trees", re.IGNORECASE))
+
+
+def test_the_sources_say_how_the_sentences_are_divided(reader):
+    footer = reader().open().page.get_by_role("contentinfo")
+    about = footer.locator("p").filter(has_text="sentences and clauses")
+    expect(about).to_have_count(1)
+    expect(about).to_contain_text("rules of this project")
+    expect(about).to_contain_text("MACULA")
+    expect(about).to_contain_text(re.compile("no teacher has checked", re.IGNORECASE))
