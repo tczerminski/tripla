@@ -526,7 +526,9 @@ class Review(Check):
             )
         more = len(self.lesson.portion(stored, self.day))
         names = ["Done for today"] + [f"Go on with {more} more"] * bool(more)
-        assert end["buttons"][-len(names) :] == names
+        # A reminder to save the work may stand among them.
+        buttons = [name for name in end["buttons"] if name != "Save to file"]
+        assert buttons[-len(names) :] == names
         assert ("Go on with" in text) == bool(more)
 
     def _row(self, item):
