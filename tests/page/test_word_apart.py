@@ -41,15 +41,24 @@ Genitive and dative, not of nouns: masculine = neuter
   τούτου 8: pronoun; genitive; singular, masculine + singular, neuter
   τεθεραπευμένῳ 5: verb; participle; perfect; passive + middle; dative; singular, masculine + singular, neuter
   κόσμου 1: noun; genitive; singular, masculine
-Genitive plural of pronouns and of adjectives in -ος: all genders
+  ἐμαυτοῦ 5: pronoun; genitive; singular, masculine
+  σεαυτοῦ 8: pronoun; genitive; singular, masculine
+  σεαυτῷ 17: pronoun; dative; singular, masculine
+Genitive plural of pronouns, adjectives in -ος and participles in -μένων: all genders
   ὧν 7: pronoun; genitive; plural, neuter + plural, masculine + plural, feminine
   πτωχῶν 12: adjective; genitive; plural, masculine + plural, feminine + plural, neuter
   ἰδίων 8: adjective; genitive; plural, neuter + plural, masculine + plural, feminine
   πάντων 13: adjective; genitive; plural, masculine + plural, neuter
+  ἀνακειμένων 12: verb; participle; present; genitive; plural, masculine + plural, feminine + plural, neuter
+  κεκλεισμένων 20: verb; participle; perfect; passive + middle; genitive; plural, feminine + plural, masculine + plural, neuter
   ἀκολουθησάντων 1: verb; participle; aorist; active; genitive; plural, masculine + plural, neuter
-Adjectives in -ος, form in -ον
+Adjectives in -ος, form in -ον, and participles in -μενον
   καλὸν 2: adjective; accusative + nominative; singular, masculine + singular, neuter
   ἀληθινὸν 1: adjective; nominative + accusative; singular, neuter
+  ἄλλον 14: adjective; accusative; singular, masculine
+  ἐρχόμενον 1: verb; participle; present; accusative + nominative; singular, masculine + singular, neuter
+  κείμενον 20: verb; participle; present; accusative + nominative; singular, neuter + singular, masculine
+  γεγραμμένον 6: verb; participle; perfect; passive + middle; nominative + accusative; singular, neuter
   μεῖζόν 10: adjective; nominative + accusative; singular, neuter
   πλέον 21: adjective; accusative + nominative; singular, neuter
 Participles in -τα, τίνα and τινα
@@ -67,10 +76,13 @@ Feminine in -ας: genitive singular = accusative plural
   ἀληθείας 1: noun; genitive + accusative; singular, feminine
   ὑδρίας 2: noun; accusative + genitive; plural, feminine
   θύρας 10: noun; genitive + accusative; singular, feminine
+  ὀψίας 20: adjective; genitive + accusative; singular, feminine
   περιστερὰς 2: noun; accusative; plural, feminine
   τραπέζας 2: noun; accusative; plural, feminine
 A vocative equal to the dictionary form can be nominative, and not the other way round
   θυγάτηρ 12: noun; vocative + nominative; singular, feminine
+  τεκνία 13: noun; vocative + nominative + accusative; plural, neuter
+  παιδία 21: noun; vocative + nominative + accusative; plural, neuter
   κύριε 4: noun; vocative; singular, masculine
   ἄνθρωπος 1: noun; nominative; singular, masculine
 Present, 2nd person plural: indicative = imperative
@@ -91,6 +103,10 @@ Present of verbs in -άω: indicative = subjunctive
 In -σω: aorist subjunctive = future indicative
   λύσω 1: verb; subjunctive + indicative; aorist; active; 1st person singular
   ἐρωτήσω 14: verb; indicative + subjunctive; future; active; 1st person singular
+  θήσω 13: verb; indicative; future; active; 1st person singular
+  ἀφήσω 14: verb; indicative; future; active; 1st person singular
+  δώσω 4: verb; indicative; future; active; 1st person singular
+  ἀπολέσω 6: verb; subjunctive + indicative; aorist; active; 1st person singular
   κατηγορήσω 5: verb; indicative; future; active; 1st person singular
   ἐμφανίσω 14: verb; indicative; future; active; 1st person singular
 Imperfect in -ον, -ουν, -ων, second aorist in -ον: 1st person singular = 3rd person plural
@@ -110,7 +126,7 @@ Present, imperfect, perfect, pluperfect: middle = passive
   ἀπολλυμένην 6: verb; participle; present; middle + passive; accusative; singular, feminine
   ἐγεννήθησαν 1: verb; indicative; aorist; passive; 3rd person plural
 Two rules, one after the other
-  γεγραμμένον 2: verb; participle; perfect; middle + passive; accusative + nominative; singular, neuter
+  γεγραμμένον 2: verb; participle; perfect; middle + passive; nominative + accusative; singular, neuter
 Met elsewhere in John as something else
   δόξῃ 16: noun + verb; dative; singular, feminine
   ἀληθής 5: adjective; nominative; singular, feminine + singular, masculine
@@ -355,6 +371,17 @@ def test_the_word_stands_out_in_the_verse_and_above_the_question(reader, john, w
     assert size >= 1.4 * float(style(verse, "fontSize")[:-2])
     assert check.r.box(verse)["y"] < check.r.box(alone)["y"]
     assert check.r.box(alone)["y"] < check.r.box(check.heading("What is it?"))["y"]
+
+
+def test_entering_from_the_choices_starts_anew(reader, john):
+    """Not where the last round ended: every form of the chapter comes, five in a round."""
+    check = Check(reader(script=seeded(1)).open("#17"))
+    forms = set(forms_to_ask(john[17]))
+    check.take_apart(1)
+    rounds = check.take_apart(-(-len(forms) // 5))
+    came = [[letters(w["marked"][0]) for w in r["words"]] for r in rounds]
+    assert {len(r) for r in came[:-1]} == {5}
+    assert sorted(form for r in came for form in r) == sorted(forms)
 
 
 def test_the_whole_exercise_from_the_keyboard(reader):

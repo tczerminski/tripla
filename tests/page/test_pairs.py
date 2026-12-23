@@ -273,6 +273,39 @@ def test_the_exercise_starts_again_after_the_last_word(start, john):
     assert set(check.cards()[0]) == {w.lemma for w in next_round(list(words.values()))}
 
 
+@pytest.mark.parametrize(
+    ("after", "way"),
+    [
+        ("a mistake", "All exercises"),
+        ("a round", "All exercises"),
+        ("a new round", "Back to the text"),
+    ],
+)
+def test_entering_from_the_choices_starts_anew(start, after, way):
+    check, words = start()
+    first = [w.lemma for w in next_round(list(words.values()))]
+    if after == "a mistake":
+        g = first[0]
+        check.card(g).click()
+        check.card(next(m for m in check.cards()[1] if m != words[g].meaning)).click()
+    else:
+        finish(check, words, misses=first[2:4])
+    if after == "a new round":
+        check.button("Next round").click()
+        expect(check.dialog).not_to_contain_text("at the first try")
+    check.button("All exercises").click()
+    if way == "Back to the text":
+        check.button(way).click()
+        check.expect_closed()
+        check.open()
+    check.choice(PAIRS).click()
+    expect(check.heading(PAIRS)).to_be_visible()
+    assert set(check.cards()[0]) == set(first)
+    finish(check, words)
+    expect(check.heading("6 of 6 at the first try")).to_be_visible()
+    expect(check.dialog).to_contain_text(f"6 of {len(words)} words of this chapter matched.")
+
+
 # The last pair is seen for a moment before the end of the round, unless motion is reduced.
 
 

@@ -2,8 +2,8 @@
 
 This is code of the tests' own. The page has to come to the same answers by itself.
 
-Some forms are left open here (OPEN): a rule would give them a parsing that Greek does not have,
-or the rules do not reach one that it does have. The tests take either answer for that parsing.
+A form can be left open here (OPEN), when a rule would give it a parsing that Greek does not have.
+The tests take either answer for that parsing.
 """
 
 import re
@@ -167,15 +167,21 @@ def by_rules(form, lemma, p, stems):
     if gender == "neuter" and turned:
         yield p._replace(case=turned)
     # 2 Not nouns, genitive or dative: masculine = neuter.
-    if p.kind != "noun" and case in ("genitive", "dative") and gender in ("masculine", "neuter"):
+    # Not the reflexives of the 1st and 2nd person, which have no neuter.
+    oblique = p.kind != "noun" and case in ("genitive", "dative")
+    if oblique and gender in ("masculine", "neuter") and lemma not in ("ἐμαυτοῦ", "σεαυτοῦ"):
         yield p._replace(gender="neuter" if gender == "masculine" else "masculine")
-    # 3 Genitive plural of pronouns and of adjectives in -ος: all genders.
+    # 3 Genitive plural of pronouns, adjectives in -ος and participles in -μένων: all genders.
+    participle = p.mood == "participle"
     if (case, number) == ("genitive", "plural") and gender:
-        if p.kind == "pronoun" or p.kind == "adjective" and head.endswith("ος"):
+        regular = p.kind == "adjective" and head.endswith("ος")
+        if p.kind == "pronoun" or regular or participle and end.endswith("μενων"):
             yield from (p._replace(gender=g) for g in GENDERS)
-    # 4 Adjectives in -ος, form in -ον; 5 participles in -τα, and τίνα and τινα.
-    many = p.mood == "participle" and end.endswith("τα") or p.kind == "pronoun" and end == "τινα"
-    one = p.kind == "adjective" and head.endswith("ος") and end.endswith("ον")
+    # 4 Adjectives in -ος, form in -ον, but not ἄλλος with its neuter ἄλλο; participles in -μενον.
+    # 5 Participles in -τα, and τίνα and τινα.
+    many = participle and end.endswith("τα") or p.kind == "pronoun" and end == "τινα"
+    one = p.kind == "adjective" and head.endswith("ος") and end.endswith("ον") and lemma != "ἄλλος"
+    one = one or participle and end.endswith("μενον")
     if one or many:
         neuter = "plural" if many else "singular"
         if (case, number, gender) == ("accusative", "singular", "masculine"):
@@ -185,8 +191,10 @@ def by_rules(form, lemma, p, stems):
     # 6 Nouns and adjectives in -εις, plural: nominative = accusative.
     if p.kind in ("noun", "adjective") and end.endswith("εις") and number == "plural" and turned:
         yield p._replace(case=turned)
-    # 7 Feminine in -ας, not accented there: genitive singular = accusative plural.
-    if gender == "feminine" and re.search("[ριε]α$", head) and re.search("ας$", letters(form)):
+    # 7 Feminine in -ας, not accented there: genitive singular = accusative plural. An adjective
+    # is named by its masculine: ὄψιος, but ὀψία.
+    feminine = {"noun": "[ριε]α$", "adjective": "[ριε]ος$"}.get(p.kind)
+    if gender == "feminine" and re.search(feminine or "$^", head) and letters(form)[-2:] == "ας":
         other = {("genitive", "singular"): ("accusative", "plural")}
         other |= {there: here for here, there in other.items()}
         if (case, number) in other:
@@ -195,6 +203,9 @@ def by_rules(form, lemma, p, stems):
     # 8 A vocative equal to the dictionary form can be nominative; not the other way round.
     if p.case == "vocative" and letters(form) == letters(lemma):
         yield p._replace(case="nominative")
+    # So can every neuter vocative, and accusative too.
+    if (p.case, p.gender) == ("vocative", "neuter"):
+        yield from (p._replace(case=c) for c in STRAIGHT)
     if p.tense == "present" and p.person:
         # 9 The 2nd person plural: indicative = imperative.
         if p.person == "2nd person plural" and lemma != "εἰμί" and p.mood != "subjunctive":
@@ -208,7 +219,8 @@ def by_rules(form, lemma, p, stems):
         if p.person == FIRST and re.search("[σξψ]ω$", end):
             if (p.tense, p.mood) == ("aorist", "subjunctive"):
                 yield p._replace(tense="future", mood="indicative")
-            if p.tense == "future" and lemma in stems:
+            # Not for verbs in -μι: θήσω, but θῶ.
+            if p.tense == "future" and lemma in stems and not head.endswith("μι"):
                 yield p._replace(tense="aorist", mood="subjunctive")
         # 13 Imperfect in -ον, -ουν, -ων and second aorist in -ον: the 1st person singular = the
         # 3rd plural.
@@ -229,19 +241,10 @@ def by_rules(form, lemma, p, stems):
 
 # Left open, by the letters of the form and what is in doubt about it.
 OPEN = {
-    # The neuter of ἄλλος is ἄλλο, so rule 4 is wrong.
-    "ἄλλον": lambda p: p.gender == "neuter",
-    # These pronouns have no neuter, so rule 2 is wrong.
-    **dict.fromkeys(["ἐμαυτοῦ", "σεαυτοῦ", "σεαυτῷ"], lambda p: p.gender == "neuter"),
-    # The aorist in -κα has another subjunctive (θῶ, ἀφῶ, δῶ), so rule 12 is wrong; yet John 17:2
-    # has δώσῃ.
-    **dict.fromkeys(["δώσω", "θήσω", "ἀφήσω"], lambda p: p.tense == "aorist"),
-    # The dictionary form is the masculine ὄψιος, so rule 7 does not say whether it applies.
-    "ὀψίας": lambda p: p.case == "accusative",
-    # Vocatives that can be nominative and accusative too, but no rule says so.
-    **dict.fromkeys(["τεκνία", "παιδία"], lambda p: p.case in STRAIGHT),
+    # Rule 4 speaks of participles in -μενον, and this one only looks like them: it is the active
+    # participle of μένω, whose accusative masculine is μένοντα.
+    letters("μένον"): lambda p: p.gender == "masculine",
 }
-OPEN = {letters(form): doubt for form, doubt in OPEN.items()}
 
 
 class Gospel:
@@ -270,12 +273,7 @@ class Gospel:
 
     def sure_and_possible(self, form):
         """The parsings that must be right, and with them those that are left open."""
-        possible, doubt = self.parsings(form), OPEN.get(letters(form))
-        if not doubt:
-            return possible, possible
-        if letters(form) in (letters("τεκνία"), letters("παιδία")):
-            more = {p._replace(case=c) for p in possible for c in STRAIGHT}
-            return possible, possible | more
+        possible, doubt = self.parsings(form), OPEN.get(letters(form), lambda p: False)
         return {p for p in possible if not doubt(p)}, possible
 
 
