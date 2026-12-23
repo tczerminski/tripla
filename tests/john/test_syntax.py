@@ -831,6 +831,29 @@ def test_trees_of_another_text_are_refused(old, reason):
     assert held(old) == before
 
 
+def one_verse(place, words):
+    """The upstream files of a Gospel of one verse, its words under one node of the tree."""
+    numbered = [((*place, n), word) for n, word in enumerate(words, 1)]
+    tree = tree_xml(wg("ClCl", *range(1, len(words) + 1)), numbered)
+    verse = f"John {place[0]}:{place[1]}"
+    lines = [f"{verse}\t{w}\t{code}\t{code}\t0\t{lemma}\t{w}\t" for w, code, lemma in words]
+    return f"<book><sentence>{tree}</sentence></book>", "\n".join([NESTLE_HEADER, *lines, ""])
+
+
+# The trees mislead at a word of these verses, and only a correction by place can mend that. Where
+# both sources have lost a word before it, they still agree with each other, but the correction
+# would fall on the next word.
+@pytest.mark.parametrize("place", [(6, 46), (15, 6), (16, 17)])
+def test_a_correction_of_a_word_that_has_moved_is_refused(old, place):
+    words = [word for at, word in gospel().items() if at[:2] == place]
+    before = held(old)
+    with pytest.raises(ValueError, match=rf"(?<!\d){place[0]}:{place[1]}(?!\d)"):
+        extract(old, *one_verse(place, words[1:]))
+    assert held(old) == before
+    # The verse as it stands is read.
+    assert len(extract(old, *one_verse(place, words))) == len(words)
+
+
 @pytest.mark.parametrize("trees", ["", "not XML", SMALL["trees"][:-20], "<book>&unknown;</book>"])
 def test_broken_xml_is_refused(old, trees):
     before = held(old)
@@ -1030,28 +1053,33 @@ OPENED_BY_A_NOUN |= {(10, 20, 6), (10, 32, 5), (10, 34, 15), (10, 36, 16), (11, 
 OPENED_BY_A_NOUN |= {(11, 14, 8), (11, 43, 7), (12, 29, 13), (16, 17, 15), (16, 19, 17)}
 OPENED_BY_A_NOUN |= {(18, 5, 3), (18, 7, 10), (19, 21, 19), (20, 16, 4), (20, 19, 34)}
 OPENED_BY_A_NOUN |= {(20, 21, 7), (20, 26, 28), (21, 15, 10), (21, 16, 5), (21, 17, 5)}
+# οὐδείς has the code of an adjective: "Οὐδείς, Κύριε."
+OPENED_BY_A_NOUN |= {(8, 11, 4)}
 
 
 def speeches(words):
     """Where a speech begins after a verb of saying, by the capital letter of the edition.
 
-    The edition writes a capital there and no comma before it. Names and words such as Θεός
-    have one everywhere, so nouns and adjectives are left out, except a vocative. After ὅτι the
-    speech is a dependent clause.
+    The edition writes a capital there, mostly without a mark before it. In a few places, five of
+    them in 8:1-11, a comma or a colon stands right before the capital. Names and words such as
+    Θεός have a capital everywhere, so nouns and adjectives are left out, except a vocative. After
+    ὅτι the speech is a dependent clause.
     """
-    found, said, before = [], False, None
+    found, said, paused, before = [], False, False, None
     for place, (text, code, lemma) in words.items():
         capital = text[0].isupper() and lemma[0].islower()
         capital = capital and (code.startswith("N-V") or not code.startswith(("N-", "A-")))
         if capital and said and before != "ὅτι" and place not in GLOSSES:
             found.append(place)
-        if capital:
+        if capital or paused:
             said = False
         if text.startswith("("):
             said = False
         said = said or lemma in SAYING
-        if text[-1] in ",.·;)—":
+        if text[-1] in ".;)—":
             said = False
+        # A comma or a colon ends the wait, unless the speech is the very next word.
+        paused = text[-1] in ",·"
         before = lemma
     return found
 
@@ -1060,6 +1088,8 @@ def test_every_speech_of_john_is_a_sentence_of_its_own():
     words = gospel()
     found = speeches(words)
     assert len(found) > 300
+    after_a_mark = {(8, 4, 3), (8, 7, 10), (8, 10, 13), (8, 11, 11), (18, 36, 3), (20, 16, 10)}
+    assert after_a_mark <= set(found)
     assert all(words[place][0][0].isupper() for place in OPENED_BY_A_NOUN)
     found = sorted({*found, *OPENED_BY_A_NOUN})
     firsts, seen = set(), set()
@@ -1099,7 +1129,7 @@ def test_no_sentence_of_john_begins_in_the_middle_of_a_clause():
 # Every sentence that may be without a main verb, read one by one: a copula or a verb left out,
 # an answer or a greeting of a word or two, a dependent clause that stands alone.
 WITHOUT_A_MAIN_VERB = """
-1:16:1 1:21:4 1:21:19 1:23:2 6:46:1 6:62:1 12:13:13 13:9:5 13:18:10 15:4:7 15:25:1 16:9:1
+1:16:1 1:21:4 1:21:19 1:23:2 6:46:1 6:62:1 8:11:4 12:13:13 13:9:5 13:18:10 15:4:7 15:25:1 16:9:1
 18:5:3 18:7:10 18:32:1 18:40:5 20:16:4 20:16:10 20:19:34 20:26:28 20:28:6 21:5:12 21:21:9
 """
 
