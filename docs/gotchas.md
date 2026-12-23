@@ -11,7 +11,7 @@ Behaviour that is correct but surprising.
 - **εὐθέως and εὐθύς are two lemmas** with one meaning. The source files both under εὐθέως; 13:30, 13:32 and 19:34 are corrected.
 - **Parsing comes from `func_morph`, not `form_morph`.** Only the former separates middle from passive by meaning.
 - **"He said to them" is a sentence of its own**, and the speech after it is another. After ὅτι the speech is a clause of "said" (ADR 0010).
-- **A sentence can be interrupted by another one**, when a speech stands inside the words that report it: 18:6 "When he said to them, 'I am he', they drew back". Its words are then not in one piece.
+- **A sentence can be interrupted by another one**, when a speech stands inside the words that report it: 18:6 "When he said to them, 'I am he', they drew back". Its words are then not in one piece, and "Find the backbone" shows "…" in the gap. A clause can have such a gap too, where another clause stands inside it (9:31).
 - **A sentence may have no main verb.** The copula is left out (20:19 Εἰρήνη ὑμῖν), or the sentence is only a dependent clause (1:16, 6:62, 18:9). Such a clause has depth 0 and still a link.
 - **A sentence may have several main verbs**, joined by καί, or two in one clause: 4:16 Ὕπαγε φώνησον.
 - **"Look" and "come" are main verbs only where they stand alone.** In 4:29 Δεῦτε ἴδετε the main verb is ἴδετε, and δεῦτε gets the reason `pointer`; in 1:29 Ἴδε ὁ Ἀμνὸς τοῦ Θεοῦ nothing else carries the clause.

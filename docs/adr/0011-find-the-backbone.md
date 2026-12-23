@@ -33,6 +33,8 @@ How to show progress: points, streaks and badges, or a plain count.
 
 **A wrong word gets its own reason**: it is no verb, it is a participle or an infinitive, it only points (ἰδού), or it stands in the clause that a named word opens. The data knows why each verb form does not carry its sentence, so the reason is about this word. A wrong kind of link gets the question that it would answer ("what for?"), because trying that question on the sentence is the method to be learned.
 
+**Where words are left out, the page says so.** A speech can stand inside the sentence that reports it (18:6), and a clause inside another (9:31). The words around the gap would read as neighbours, so "…" stands between them. The words of the gap are not shown, because they belong to another sentence or line.
+
 **All seven kinds are offered, always in the same order.** They are a scale that should become familiar. Fewer or shuffled answers would invite guessing by elimination.
 
 **Every kind that the data gives is right.** Where there are several, the page says that the question is open, names the other readings and shows the note. Calling a defensible answer wrong would teach distrust of good reading.
@@ -49,7 +51,7 @@ How to show progress: points, streaks and badges, or a plain count.
 
 ## Consequences
 
-- `Z` and the exercise add about 115 kB (5.6%) to `index.html`. In Chromium on a laptop the page opens in 74 ms instead of 69 (medians of 60), 7% more; another measurement gave 9%. Another constant of this size should not be added without making the loading lazy.
+- `Z` and the exercise add about 116 kB (5.7%) to `index.html`. In Chromium on a laptop the page opens in 74 ms instead of 69 (medians of 60), 7% more; another measurement gave 9%. Another constant of this size should not be added without making the loading lazy.
 - The links after the third are shown at a glance but not asked about.
 - No teacher has checked the kinds. A kind that is defensible but missing in the data counts as wrong; the remedy is a row in `data/john/backbone/`.
 - The lists of kinds and reasons stand in `tools/build_data.py` and in the page, in the same order. The tests play every sentence, so a difference between the two is found.

@@ -131,7 +131,7 @@ footer a:hover{text-decoration-color:var(--red)}
 <h3>Berean Standard Bible</h3><p>Public domain. Word links by <a href="https://github.com/Clear-Bible/Alignments">Biblica/Clear Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>, adjacent words merged, links corrected in some verses. Credit: MACULA Greek Linguistic Datasets, available at <a href="https://github.com/Clear-Bible/macula-greek/">https://github.com/Clear-Bible/macula-greek/</a>.</p></section>
 <section><h2>Good to know</h2>
 <h3>Check with a teacher</h3><p>The Polish word links, corrections to the English ones, meanings and hints were prepared by Claude, an AI model.</p>
-<h3>Sentences in “Check yourself”</h3><p>Divided by rules from the syntax trees of <a href="https://github.com/Clear-Bible/macula-greek/">MACULA Greek</a>, © 2022–2024 Biblica, Inc, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>. The kinds of link between clauses were made by Claude, an AI model; no teacher has checked them.</p>
+<h3>Sentences in “Check yourself”</h3><p>Divided into sentences and clauses by rules of this project, from the syntax trees of <a href="https://github.com/Clear-Bible/macula-greek/">MACULA Greek</a>, © 2022–2024 Biblica, Inc, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>. The kinds of link between clauses were made by Claude, an AI model. As with the division, no teacher has checked them.</p>
 <h3>Lighter italics</h3><p>Words with no counterpart in this Greek text.</p>
 <h3>Your translation</h3><p>Saved only in this browser.</p></section>
 </footer>
@@ -216,6 +216,7 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 /* Not hidden, which would hide it from a screen reader too: only out of the way of the answers under it. */
 #ex .g~[role=status]:empty{background:none;pointer-events:none}
 #ex :is(.g,.list) button{scroll-margin-bottom:70px}
+#ex [role=img][lang]{font:inherit;color:var(--soft)}
 #ex .list{display:grid;gap:10px;width:min(700px,100%)}
 #ex .list button{min-height:52px;padding:10px 18px;text-align:start;background:var(--a);border:1px solid var(--line);border-radius:4px;cursor:pointer;font-size:18px;line-height:1.35}
 #ex .list button:hover:enabled{border-color:var(--red)}
@@ -228,7 +229,7 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .tree li{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;min-height:0;border:0;border-inline-start:2px solid var(--line);margin-inline-start:calc(var(--d)*clamp(18px,4vw,44px));padding:5px 0 5px 14px;font:400 22px/1.45 Cardo,serif}
 #ex .tree .top0{border-color:var(--red)}
 #ex .tree b{font-weight:400;color:var(--red)}
-#ex .tree li span{font:15px/1.3 "Alegreya Sans",sans-serif;color:var(--soft);text-align:end}
+#ex .tree li>span{font:15px/1.3 "Alegreya Sans",sans-serif;color:var(--soft);text-align:end}
 #ex .again li{grid-template-columns:minmax(0,1fr) auto}
 #ex .by{font-size:14px;color:var(--soft)}
 @media(max-width:680px){#ex h2{font-size:22px}#ex .top{gap:0 8px;font-size:15px}#ex .mid{padding-top:16px;gap:16px}#ex .verse{text-align:start}
@@ -237,7 +238,7 @@ dialog .b .off{border-color:#0000;color:var(--soft);text-decoration:underline;te
 #ex .g~[role=status]{min-height:calc(2.9em + 8px)}
 /* The title gives way: what stands beside it stays on one line. */
 #ex .top{grid-template-columns:auto minmax(0,1fr) auto}#ex h2{line-height:1.15;text-wrap:balance}#ex :is(.top .l,.at){white-space:nowrap}
-#ex .g{text-align:start}#ex :is(.tree,.again) li{grid-template-columns:1fr}#ex .tree li span{text-align:start}}
+#ex .g{text-align:start}#ex :is(.tree,.again) li{grid-template-columns:1fr}#ex .tree li>span{text-align:start}}
 </style>
 <dialog id="ex" aria-labelledby="ext"></dialog><dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgd"></dialog><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
 <aside id="info"><div id="unsaved" role="status"></div><div id="out" aria-live="polite"></div><button id="mean"></button></aside>
@@ -1576,9 +1577,9 @@ function strike(b,why){
 function home(){
   view('Check yourself',john(),`<section class="group"><h3>Words</h3><div class="two">
   <button data-b="pairs"><b>Match the pairs</b><span class="s">Six Greek words and their meanings.</span><i><span lang="grc">φῶς</span> — light</i></button>
-  <button data-b="drill"><b>Take a word apart</b><span class="s">What part of speech is it? Which case, which tense? One question at a time.</span><i><span lang="grc">φῶς</span> — noun, nominative…</i></button></div></section>
+  <button data-b="drill"><b>Take a word apart</b><span class="s">What part of speech is it? Which case, which tense? One question at a time.</span><i><span lang="grc">φῶς</span> — noun, nominative…</i></button></div></section>${sentences().length?`
   <section class="group"><h3>Sentences</h3><div class="two">
-  <button data-b="backbone"><b>Find the backbone</b><span class="s">The verb that carries the sentence, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`,
+  <button data-b="backbone"><b>Find the backbone</b><span class="s">The verb that carries the sentence, and what hangs on it.</span><i lang="grc">ἠγάπησεν ← ὥστε ← ἵνα</i></button></div></section>`:''}`,
   {pairs:()=>pairs(true),drill:()=>drill(true),backbone:()=>backbone(true)},'h2',['x','Back to the text']);
 }
 const entry=([t,d])=>{const[l,f,m]=d.split('|');return{t:bare(t),l,f,m}},isName=l=>/^\p{Lu}/u.test(l);
@@ -1849,14 +1850,18 @@ const SAYS=[['purpose','what for?'],['result','with what outcome?'],['reason','w
   ['condition','if what?'],['time','when?'],['comparison','like what?']];
 const cap=t=>t[0].toUpperCase()+t.slice(1),greek=t=>`<span lang="grc">${esc(t)}</span>`;
 // The text of a word of Z, and its name in a remark, without punctuation.
-const textOf=n=>T[Math.floor(n/100)-1].gr[n%100-1][0],named=n=>greek(bare(textOf(n)));
+const verseOf=n=>Math.floor(n/100),greekOf=n=>T[verseOf(n)-1].gr,textOf=n=>greekOf(n)[n%100-1][0],named=n=>greek(bare(textOf(n)));
+// Words side by side, each as show writes it. Where others stand between two of them in the text, such as the words of a speech, a mark says so.
+const isNext=(a,b)=>b===a+1||b===verseOf(a)*100+101&&a%100===greekOf(a).length;
+const line=(words,show=w=>esc(textOf(w)))=>words.map((w,i)=>
+  (i&&!isNext(words[i-1],w)?'<span role="img" aria-label="words left out" lang="en">…</span> ':'')+show(w)).join(' ');
 const spread=runs=>runs.flatMap((a,i)=>i%2?[]:Array.from({length:runs[i+1]-a+1},(_,k)=>a+k));
 // The sentences of the open chapter in which there is something to find. A sentence is known by its id, as in data/john:
 // the place of its first word.
 function sentences(){
   return Z[C].map(([first,main,clauses,verbs])=>{
-    const v=Math.floor(first/100),all=clauses.map(([depth,runs,link,kinds='',note=''])=>({depth,words:spread(runs),link,kinds:[...kinds].map(k=>SAYS[k][0]),note}));
-    const links=all.filter(c=>c.link).sort((a,b)=>a.link-b.link);
+    const v=verseOf(first),all=clauses.map(([depth,runs,link,kinds='',note=''])=>({depth,words:spread(runs),link,kinds:[...kinds].map(k=>SAYS[k][0]),note}));
+    const links=all.filter(c=>c.link);
     return{id:`${C+1}:${v}:${first%100}`,v,main,verbs:new Map(verbs),clauses:all,links,opens:links[0]&&letters(textOf(links[0].link)),
       words:all.flatMap(c=>c.words).sort((a,b)=>a-b),long:all.length>2};
   }).filter(s=>s.main.length&&(s.verbs.size||s.links.length));
@@ -1913,8 +1918,8 @@ function backbone(anew){
   const right=(what,note='')=>`<div id="ver"><p class="ver">✓ Correct: ${what}</p>${note&&`<p class="s">${esc(note)}</p>`}</div>`;
   const heard=ver=>ver&&' aria-describedby="ver"';
   function verbs(){
-    const{s}=queue[i],n=s.main.length,found=new Set(),count=['two','three','four','five','six'][n-2];
-    frame(`<h3 tabindex="-1">${n>1?`${cap(count)} verbs carry this sentence. Find ${n>2?`all ${count}`:'both'}.`:'Which verb carries the sentence?'}</h3><p class="g" lang="grc">${s.words.map(w=>`<button data-b="word" data-n="${w}">${esc(textOf(w))}</button>`).join(' ')}</p><p role="status">Choose a word in the sentence.</p>`,{word(b){
+    const{s}=queue[i],n=s.main.length,found=new Set(),count=['two','three','four','five'][n-2];
+    frame(`<h3 tabindex="-1">${n>1?`${cap(count)} verbs carry this sentence. Find ${n>2?`all ${count}`:'both'}.`:'Which verb carries the sentence?'}</h3><p class="g" lang="grc">${line(s.words,w=>`<button data-b="word" data-n="${w}">${esc(textOf(w))}</button>`)}</p><p role="status">Choose a word in the sentence.</p>`,{word(b){
       const w=+b.dataset.n;
       if(!s.main.includes(w)){miss();strike(b,reason(s,w));return}
       found.add(w);b.setAttribute('aria-pressed',true);
@@ -1925,7 +1930,7 @@ function backbone(anew){
   function link(k,ver){
     const{s}=queue[i],c=s.links[k];
     if(!c||k===3){glance(ver);return}
-    const text=`<p class="g" lang="grc">${s.words.map(w=>w===c.link?`<mark>${esc(textOf(w))}</mark>`:c.words.includes(w)?esc(textOf(w)):`<span class="dim">${esc(textOf(w))}</span>`).join(' ')}</p>`;
+    const text=`<p class="g" lang="grc">${line(s.words,w=>w===c.link?`<mark>${esc(textOf(w))}</mark>`:c.words.includes(w)?esc(textOf(w)):`<span class="dim">${esc(textOf(w))}</span>`)}</p>`;
     frame(`${ver}${text}<h3 tabindex="-1"${heard(ver)}>What does ${named(c.link)} bring in?</h3><div class="list">${SAYS.map(([kind,asks])=>`<button data-b="kind" data-k="${kind}">${cap(kind)}: ${asks}</button>`).join('')}</div><p role="status"></p>`,{kind(b){
       const kind=b.dataset.k,others=c.kinds.filter(x=>x!==kind);
       if(!c.kinds.includes(kind)){miss();strike(b,`${cap(kind)} would answer “${SAYS.find(([x])=>x===kind)[1]}”. Try that question on the sentence.`);return}
@@ -1936,12 +1941,12 @@ function backbone(anew){
   }
   function glance(ver){
     const{s}=queue[i];
-    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${c.words.map(w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w))).join(' ')}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: what carries the sentence. Further in: what hangs on another line.</p>${after(i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
+    frame(`${ver}<h3>The sentence at a glance</h3><ul class="tree" lang="grc">${s.clauses.map(c=>`<li class="top${c.depth}" style="--d:${c.depth}"><div>${line(c.words,w=>s.main.includes(w)?`<b>${esc(textOf(w))}</b>`:esc(textOf(w)))}</div><span lang="en">${c.kinds.join(' or ')||(c.depth?'goes on':'main statement')}</span></li>`).join('')}</ul><p class="s">In red: what carries the sentence. Further in: what hangs on another line.</p>${after(i+1<queue.length?'Next sentence':'See the result',heard(ver))}<p class="by">Structure from the syntax trees of MACULA Greek (CC BY 4.0).</p>`,{next(){i++;next()}},'.main');
   }
   function result(){
     closed=queue.at(-1).s.id;
     view('Find the backbone',john(),`<h3>${round.length-missed.length} of ${round.length} right the first time</h3>`
-      +(missed.length?`<p class="s">Worth another look:</p><ul class="again">${missed.map(s=>`<li><span lang="grc">${s.words.map(w=>esc(textOf(w))).join(' ')}</span>${refs([s.v-1])}</li>`).join('')}</ul>`:'')
+      +(missed.length?`<p class="s">Worth another look:</p><ul class="again">${missed.map(s=>`<li><span lang="grc">${line(s.words)}</span>${refs([s.v-1])}</li>`).join('')}</ul>`:'')
       +after('Another round'),{next:()=>backbone()},'.main');
   }
   next();
